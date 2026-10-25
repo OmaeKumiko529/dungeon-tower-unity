@@ -20,9 +20,9 @@ public class heroChanges : MonoBehaviour
     {
         //注册立绘
         characterArtList.Add("seletrea_normal",seletrea_normal);
-        characterArtList.Add("seletrea_shy",seletrea_normal);
+        characterArtList.Add("seletrea_shy",seletrea_shy);
 
-        heroChange("normal");
+        heroChange("seletrea_normal");
     }
 
     public void heroChange(string type)

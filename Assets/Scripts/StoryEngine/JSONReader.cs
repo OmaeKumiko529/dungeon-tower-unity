@@ -17,6 +17,7 @@ public class StoryNode
     public int nodeID;
     public string characterName;
     public string text;
+    public string artChanges;
 }
 
 public class JSONReader : MonoBehaviour
