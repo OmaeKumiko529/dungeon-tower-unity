@@ -81,6 +81,7 @@ public class storyEngine : MonoBehaviour
         StoryNode node = currentStory.nodes[currentNodeIndex];
 
         conversationWrite.WriteConv(node.characterName, node.text);
+        heroChanges.heroChange(node.artChanges);
     }
 
     void Start()

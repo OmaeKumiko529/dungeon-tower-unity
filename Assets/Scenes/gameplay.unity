@@ -935,8 +935,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 239ffe4790ae09043a10a3138f5fdfbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::heroChanges
-  seletrea_normal: {fileID: 0}
-  seletrea_shy: {fileID: 0}
+  seletrea_normal: {fileID: 919317516775547180, guid: 01576c48872eaaa4fab08abc1af33855, type: 3}
+  seletrea_shy: {fileID: -6766451453064406742, guid: ec02443633f17414ab75da85e4b17da1, type: 3}
   hero: {fileID: 1117095727}
 --- !u!114 &1117095727
 MonoBehaviour:
