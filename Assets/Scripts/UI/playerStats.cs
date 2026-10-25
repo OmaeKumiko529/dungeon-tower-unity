@@ -9,7 +9,8 @@ public enum StatType
 {
     HP,
     MP,
-    //测试阶段先维护2个
+    SD,
+    //最重要的三个先维护
 }
 
 //然后维护类型表的数值
@@ -30,7 +31,9 @@ public class StatEntry
 public class playerStats : MonoBehaviour
 {
 
-    [SerializeField] private Image hpBarFill; //血条填充物对象
+    [SerializeField] private Image hpBarFill; //HP填充物对象
+    [SerializeField] private Image mpBarFill; //MP填充物对象
+    [SerializeField] private Image sdBarFill; //SD填充物对象
 
     //Inspector初始值供Awake填充字典
     [SerializeField] private List<StatEntry> initialStats = new();
@@ -51,6 +54,8 @@ public class playerStats : MonoBehaviour
             };
         }
         RefreshHPBar();
+        RefreshMPBar();
+        RefreshSDBar();
     }
 
     //通用方法
@@ -66,6 +71,8 @@ public class playerStats : MonoBehaviour
 
         //然后刷新一遍
         RefreshHPBar();
+        RefreshMPBar();
+        RefreshSDBar();
     }
 
     public void RefreshHPBar()
@@ -77,5 +84,27 @@ public class playerStats : MonoBehaviour
         }
         
         Debug.Log($"HP:" + hp.current+"/" + hp.max);
+    }
+
+    public void RefreshMPBar()
+    {
+        if (mpBarFill == null) return;
+
+        if (Stats.TryGetValue(StatType.MP, out var mp) && mp.max > 0){
+            mpBarFill.fillAmount = (float) mp.current / mp.max;
+        }
+        
+        Debug.Log($"MP:" + mp.current+"/" + mp.max);
+    }
+
+    public void RefreshSDBar()
+    {
+        if (sdBarFill == null) return;
+
+        if (Stats.TryGetValue(StatType.SD, out var sd) && sd.max > 0){
+            sdBarFill.fillAmount = (float) sd.current / sd.max;
+        }
+        
+        Debug.Log($"SD:" + sd.current+"/" + sd.max);
     }
 }
