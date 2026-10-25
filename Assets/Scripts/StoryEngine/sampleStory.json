@@ -1,0 +1,15 @@
+{
+    "storyID":"intro",
+    "nodes":[
+        {
+            "nodeID":0,
+            "characterName":"塞莱特蕾雅",
+            "text":"还是回教堂吧。基拉神父和威廉牧师还在礼拜堂等我们。我想吃神父的酿肉卷了。"
+        },
+        {
+            "nodeID":1,
+            "characterName":"玛尼",
+            "text":"好哦。那我们抄近路回去吧。"
+        }
+    ]
+}

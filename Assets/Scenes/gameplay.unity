@@ -712,6 +712,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &989173395
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 989173398}
+  - component: {fileID: 989173397}
+  - component: {fileID: 989173396}
+  m_Layer: 0
+  m_Name: gameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &989173396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989173395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da236bbe97203714bbbf26b7ddc76c3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JSONReader
+--- !u!114 &989173397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989173395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 330c0d649d82ce2418c519e4265f7d0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::storyEngine
+  jsonReader: {fileID: 989173396}
+  indexJson: {fileID: 4900000, guid: 303e99f3307fa1b41802ecebc8fef514, type: 3}
+  conversationWrite: {fileID: 1774762376}
+  heroChanges: {fileID: 1117095726}
+--- !u!4 &989173398
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989173395}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1314.6194, y: 757.94476, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1053391815
 GameObject:
   m_ObjectHideFlags: 0
@@ -874,8 +935,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 239ffe4790ae09043a10a3138f5fdfbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::heroChanges
-  normal: {fileID: 919317516775547180, guid: 01576c48872eaaa4fab08abc1af33855, type: 3}
-  shy: {fileID: -6766451453064406742, guid: ec02443633f17414ab75da85e4b17da1, type: 3}
+  seletrea_normal: {fileID: 0}
+  seletrea_shy: {fileID: 0}
   hero: {fileID: 1117095727}
 --- !u!114 &1117095727
 MonoBehaviour:
@@ -1697,3 +1758,4 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 913329630}
   - {fileID: 1842758357}
+  - {fileID: 989173398}

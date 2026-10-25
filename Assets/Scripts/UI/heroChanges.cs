@@ -5,8 +5,8 @@ using UnityEngine.UI;
 public class heroChanges : MonoBehaviour
 {
     [Header("差分精灵图")]
-    [SerializeField] private Sprite normal;
-    [SerializeField] private Sprite shy;
+    [SerializeField] private Sprite seletrea_normal;
+    [SerializeField] private Sprite seletrea_shy;
 
     Dictionary<string, Sprite> characterArtList = new();
     //维护立绘差分表
@@ -19,8 +19,8 @@ public class heroChanges : MonoBehaviour
     private void Awake()
     {
         //注册立绘
-        characterArtList.Add("normal",normal);
-        characterArtList.Add("shy",shy);
+        characterArtList.Add("seletrea_normal",seletrea_normal);
+        characterArtList.Add("seletrea_shy",seletrea_normal);
 
         heroChange("normal");
     }
