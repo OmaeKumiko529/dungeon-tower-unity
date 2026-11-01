@@ -1,0 +1,73 @@
+using System;
+using UnityEngine;
+
+[Serializable]
+//用来存储装备库数据的对象
+public class equipLibraryFile
+{
+    public equipEffectData[] effects; //词条表
+    public equipData[] equips; //装备表
+}
+
+[Serializable]
+//词条本体（模板），装备只引用ID
+public class equipEffectData
+{
+    public string effectID; //词条ID
+    public string trigger; //触发时机 equip/unequip/takeDamage/dealDamage/turnStart/turnEnd
+    public string op; //作用方式 heal/damage/reduce/boost/special
+    public string handler; //op=special时填方法名
+    public string text; //面板显示的模板，{value}/{damageType}会被替换
+}
+
+[Serializable]
+//装备本体
+public class equipData
+{
+    public string equipID; //装备在表中的ID
+    public string equipName; //名称
+    public string slot; //穿戴槽位
+    public string desc; //描述，面板直接显示
+    public statModData[] mods; //静态数值修正，只改上限
+    public equipEffectRef[] effects; //触发式效果，引用词条
+}
+
+[Serializable]
+//一条数值修正
+public class statModData
+{
+    public string stat; //maxHp/maxMp/sdMax 先支持三个
+    public int value; //加减值
+}
+
+[Serializable]
+//装备身上的词条实例：词条模板 + 这次用的参数
+public class equipEffectRef
+{
+    public string effectID; //引用effects表
+    public int value; //这次用的数值
+    public string damageType; //这次用的伤害类型，可空
+}
+
+public class equipJSONReader : MonoBehaviour
+{
+    //这个脚本专门处理装备库的读取
+    [SerializeField] private TextAsset equipLibraryJson; //equipLibrary.json
+
+    public equipLibraryFile ReadEquipLibrary()
+    {
+        //先做所传入对象的初步类型判断
+        if (equipLibraryJson == null)
+        {
+            Debug.LogError("equipJSONReader.equipLibraryJson还没有在Inspector里指定");
+            return null;
+        }
+        //然后读JSON内容，实例化存储并返回参数
+        string json = equipLibraryJson.text;
+        equipLibraryFile file = JsonUtility.FromJson<equipLibraryFile>(json);
+
+        //最后返回装备库对象
+        if (file == null) Debug.LogError($"equipLibrary.json解析失败:{json}");
+        return file;
+    }
+}
