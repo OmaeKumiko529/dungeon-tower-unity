@@ -18,6 +18,8 @@ public class StoryNode
     public string characterName;
     public string text;
     public string artChanges;
+    public bool fight;
+    public string fightID;
 }
 
 public class JSONReader : MonoBehaviour
