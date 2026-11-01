@@ -28,5 +28,10 @@ public class testUI : MonoBehaviour
         if (Keyboard.current.fKey.wasPressedThisFrame) heroChanges.heroChange("seletrea_shy");
 
         if (Keyboard.current.gKey.wasPressedThisFrame) conversationWrite.WriteConv("塞莱特蕾雅","还是回教堂吧。基拉神父和威廉牧师还在礼拜堂等我们。我想吃神父的酿肉卷了。");
+
+        //测试穿装备/脱装备
+        if (Keyboard.current.hKey.wasPressedThisFrame) playerStats.SetEquip(new string[]{"drunk-coat"});
+
+        if (Keyboard.current.jKey.wasPressedThisFrame) playerStats.SetEquip(new string[0]);
     }
 }

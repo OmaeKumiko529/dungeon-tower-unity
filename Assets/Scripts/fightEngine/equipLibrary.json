@@ -1,0 +1,54 @@
+{
+    "effects": [
+        {
+            "effectID": "reduce-damage",
+            "trigger": "takeDamage",
+            "op": "reduce",
+            "text": "受到{damageType}伤害时，减少{value}点"
+        },
+        {
+            "effectID": "heal-on-equip",
+            "trigger": "equip",
+            "op": "heal",
+            "text": "穿上时回复{value}点HP"
+        }
+    ],
+    "equips": [
+        {
+            "equipID": "drunk-coat",
+            "equipName": "醉酒者的厚外套",
+            "slot": "chest.shirt",
+            "desc": "沾满酒气的厚外套，意外地挡打。",
+            "mods": [
+                { "stat": "maxHp", "value": 3 }
+            ],
+            "effects": [
+                { "effectID": "reduce-damage", "value": 4, "damageType": "physical" }
+            ]
+        },
+        {
+            "equipID": "holy-sword",
+            "equipName": "圣剑",
+            "slot": "hand.weapon",
+            "desc": "教堂祭坛上供着的剑。",
+            "mods": [
+                { "stat": "maxMp", "value": 4 }
+            ],
+            "effects": []
+        },
+        {
+            "equipID": "white-knight-armor",
+            "equipName": "白骑士甲",
+            "slot": "chest.armor",
+            "desc": "骑士团的制式胸甲，能挡住魔法。",
+            "mods": [
+                { "stat": "maxHp", "value": 8 },
+                { "stat": "sdMax", "value": 10 }
+            ],
+            "effects": [
+                { "effectID": "reduce-damage", "value": 2, "damageType": "magic" },
+                { "effectID": "heal-on-equip", "value": 5 }
+            ]
+        }
+    ]
+}
