@@ -12,6 +12,11 @@
             "characterName":"玛尼",
             "text":"好哦。那我们抄近路回去吧。",
             "artChanges":"seletrea_shy"
+        },
+        {
+            "nodeID":2,
+            "fight":true,
+            "fightID":"sampleFight"
         }
     ]
 }

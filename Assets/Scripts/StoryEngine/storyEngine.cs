@@ -79,9 +79,19 @@ public class storyEngine : MonoBehaviour
         }
 
         StoryNode node = currentStory.nodes[currentNodeIndex];
-
-        conversationWrite.WriteConv(node.characterName, node.text);
-        heroChanges.heroChange(node.artChanges);
+        
+        //优先做fight值判断
+        if(node.fight == true)
+        {
+            //传入给fightJSONReader
+        }
+        else
+        {
+            //正常写剧情
+            conversationWrite.WriteConv(node.characterName, node.text);
+            heroChanges.heroChange(node.artChanges);
+        }
+        
     }
 
     void Start()
