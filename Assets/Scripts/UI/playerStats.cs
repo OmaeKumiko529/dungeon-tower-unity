@@ -35,6 +35,11 @@ public class playerStats : MonoBehaviour
     [SerializeField] private Image mpBarFill; //MP填充物对象
     [SerializeField] private Image sdBarFill; //SD填充物对象
 
+    //数值条表现，挂上后走撕纸演出
+    [SerializeField] private statBarView hpBarView;
+    [SerializeField] private statBarView mpBarView;
+    [SerializeField] private statBarView sdBarView;
+
     //Inspector初始值供Awake填充字典
     [SerializeField] private List<StatEntry> initialStats = new();
 
@@ -44,8 +49,8 @@ public class playerStats : MonoBehaviour
     //初始化类型表对象
     private readonly Dictionary<StatType, StatData> Stats = new();
 
-    //身上穿着的装备ID，先支持一件
-    private string[] equippedIDs = new string[0];
+    //槽位->装备ID，一个槽位只能穿一件
+    private readonly Dictionary<string, string> equippedBySlot = new();
 
     //初始化时同步一次
     void Awake()
@@ -80,13 +85,83 @@ public class playerStats : MonoBehaviour
         RefreshSDBar();
     }
 
-    //穿戴/脱下装备的统一入口，传空数组就是全脱
-    public void SetEquip(string[] equipIDs)
+    //穿戴统一入口：装备按自己的适用位置上身，同槽旧装备被顶掉
+    public bool Equip(string equipID)
     {
-        equippedIDs = equipIDs == null ? new string[0] : equipIDs;
-        Debug.Log($"当前装备:{string.Join("、", equippedIDs)}");
+        //先做空引用判断
+        if (equipLibrary == null)
+        {
+            Debug.LogError("playerStats.equipLibrary还没有在Inspector里指定");
+            return false;
+        }
+
+        equipData equip = equipLibrary.GetEquip(equipID);
+        if (equip == null) return false;
+
+        //没有适用位置的装备不上身
+        if (string.IsNullOrWhiteSpace(equip.slot))
+        {
+            Debug.LogError($"装备{equipID}没有配置适用位置");
+            return false;
+        }
+
+        //然后同槽替换
+        if (equippedBySlot.TryGetValue(equip.slot, out var oldID))
+        {
+            Debug.Log($"槽位{equip.slot}替换装备:{oldID}->{equipID}");
+        }
+        equippedBySlot[equip.slot] = equipID;
+
+        //最后重算并刷条
+        RefreshStats();
+        return true;
+    }
+
+    //脱下指定槽位，脱完重算
+    public bool Unequip(string slotID)
+    {
+        if (!equippedBySlot.Remove(slotID))
+        {
+            Debug.LogWarning($"槽位{slotID}上没有装备");
+            return false;
+        }
 
         RefreshStats();
+        return true;
+    }
+
+    //查该槽位当前装备，没穿返回null
+    public string GetEquipped(string slotID)
+    {
+        equippedBySlot.TryGetValue(slotID, out var equipID);
+        return equipID;
+    }
+
+    //战斗JSON灌装入口，传空数组就是全脱，冲突按顺序后穿覆盖先穿
+    public void SetEquip(string[] equipIDs)
+    {
+        equippedBySlot.Clear();
+        if (equipIDs != null)
+        {
+            foreach (var equipID in equipIDs) Equip(equipID);
+        }
+
+        Debug.Log($"当前装备:{string.Join("、", equippedBySlot.Values)}");
+        RefreshStats();
+    }
+
+    //测试用：三条全部回满
+    public void FillUp()
+    {
+        foreach (var e in initialStats)
+        {
+            if (!Stats.TryGetValue(e.type, out var data)) continue;
+            data.current = data.max;
+        }
+
+        RefreshHPBar();
+        RefreshMPBar();
+        RefreshSDBar();
     }
 
     //装备变动就整一遍：重算上限 -> 夹取当前值 -> 刷三根条
@@ -94,7 +169,12 @@ public class playerStats : MonoBehaviour
     {
         //全量重算，不管刚脱的是哪件
         Dictionary<StatType, int> bonus = null;
-        if (equipLibrary != null) bonus = equipLibrary.SumMaxBonus(equippedIDs);
+        if (equipLibrary != null)
+        {
+            string[] ids = new string[equippedBySlot.Count];
+            equippedBySlot.Values.CopyTo(ids, 0);
+            bonus = equipLibrary.SumMaxBonus(ids);
+        }
 
         foreach (var e in initialStats)
         {
@@ -115,11 +195,15 @@ public class playerStats : MonoBehaviour
 
     public void RefreshHPBar()
     {
-        if (hpBarFill == null) return;
-
         if (!Stats.TryGetValue(StatType.HP, out var hp)) return;
 
-        if (hp.max > 0){
+        //有表现组件就交给它演，没有就退回直接填
+        if (hpBarView != null)
+        {
+            hpBarView.SetValue(hp.current, hp.max);
+        }
+        else if (hpBarFill != null && hp.max > 0)
+        {
             hpBarFill.fillAmount = (float) hp.current / hp.max;
         }
 
@@ -128,11 +212,14 @@ public class playerStats : MonoBehaviour
 
     public void RefreshMPBar()
     {
-        if (mpBarFill == null) return;
-
         if (!Stats.TryGetValue(StatType.MP, out var mp)) return;
 
-        if (mp.max > 0){
+        if (mpBarView != null)
+        {
+            mpBarView.SetValue(mp.current, mp.max);
+        }
+        else if (mpBarFill != null && mp.max > 0)
+        {
             mpBarFill.fillAmount = (float) mp.current / mp.max;
         }
 
@@ -141,11 +228,14 @@ public class playerStats : MonoBehaviour
 
     public void RefreshSDBar()
     {
-        if (sdBarFill == null) return;
-
         if (!Stats.TryGetValue(StatType.SD, out var sd)) return;
 
-        if (sd.max > 0){
+        if (sdBarView != null)
+        {
+            sdBarView.SetValue(sd.current, sd.max);
+        }
+        else if (sdBarFill != null && sd.max > 0)
+        {
             sdBarFill.fillAmount = (float) sd.current / sd.max;
         }
 

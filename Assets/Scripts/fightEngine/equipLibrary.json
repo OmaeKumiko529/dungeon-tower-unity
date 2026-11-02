@@ -1,10 +1,22 @@
 {
+    "slots": [
+        { "slotID": "hand.weapon", "slotName": "武器" },
+        { "slotID": "hand.ring", "slotName": "戒指" },
+        { "slotID": "chest.underwear","slotName":"内衣"},
+        { "slotID": "chest.shirt", "slotName": "内衬" },
+        { "slotID": "chest.armor", "slotName": "护甲" },
+        { "slotID": "buttock.underwear","slotName":"内裤"},
+        { "slotID": "legs.pants", "slotName": "裤子" },
+        { "slotID": "legs.armor", "slotName": "护腿" },
+        { "slotID": "head.helmet", "slotName": "头盔" },
+        { "slotID": "head.hat", "slotName": "帽子" }
+    ],
     "effects": [
         {
             "effectID": "reduce-damage",
             "trigger": "takeDamage",
             "op": "reduce",
-            "text": "受到{damageType}伤害时，减少{value}点"
+            "text": "受到{damageType}伤害时，减免{value}点"
         },
         {
             "effectID": "heal-on-equip",
@@ -30,9 +42,9 @@
             "equipID": "holy-sword",
             "equipName": "圣剑",
             "slot": "hand.weapon",
-            "desc": "教堂祭坛上供着的剑。",
+            "desc": "成年礼时被授予的圣剑，异常光辉。",
             "mods": [
-                { "stat": "maxMp", "value": 4 }
+                { "stat": "maxMp", "value": 20 }
             ],
             "effects": []
         },
@@ -40,14 +52,13 @@
             "equipID": "white-knight-armor",
             "equipName": "白骑士甲",
             "slot": "chest.armor",
-            "desc": "骑士团的制式胸甲，能挡住魔法。",
+            "desc": "骑士团的制式胸甲。",
             "mods": [
                 { "stat": "maxHp", "value": 8 },
                 { "stat": "sdMax", "value": 10 }
             ],
             "effects": [
                 { "effectID": "reduce-damage", "value": 2, "damageType": "magic" },
-                { "effectID": "heal-on-equip", "value": 5 }
             ]
         }
     ]

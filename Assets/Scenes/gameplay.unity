@@ -812,6 +812,7 @@ GameObject:
   - component: {fileID: 1053391816}
   - component: {fileID: 1053391818}
   - component: {fileID: 1053391817}
+  - component: {fileID: 1377000003}
   m_Layer: 5
   m_Name: sdBarFill
   m_TagString: Untagged
@@ -1015,6 +1016,7 @@ GameObject:
   - component: {fileID: 1133398583}
   - component: {fileID: 1133398585}
   - component: {fileID: 1133398584}
+  - component: {fileID: 1377000001}
   m_Layer: 5
   m_Name: hpBarFill
   m_TagString: Untagged
@@ -1145,6 +1147,9 @@ MonoBehaviour:
     max: 20
     initial: 5
   equipLibrary: {fileID: 989173400}
+  hpBarView: {fileID: 1377000001}
+  mpBarView: {fileID: 1377000002}
+  sdBarView: {fileID: 1377000003}
 --- !u!114 &1526735904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1246,6 +1251,7 @@ GameObject:
   - component: {fileID: 1608056584}
   - component: {fileID: 1608056586}
   - component: {fileID: 1608056585}
+  - component: {fileID: 1377000002}
   m_Layer: 5
   m_Name: mpBarFill
   m_TagString: Untagged
@@ -1788,3 +1794,145 @@ SceneRoots:
   - {fileID: 913329630}
   - {fileID: 1842758357}
   - {fileID: 989173398}
+--- !u!114 &1377000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1133398582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1133398584}
+  statType: 0
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.72, g: 0.11, b: 0.15, a: 1}
+  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
+  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
+  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
+  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
+--- !u!114 &1377000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608056583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1608056585}
+  statType: 1
+  arcane: 1
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.2980392, g: 0.2980392, b: 0.7215686, a: 1}
+  goldColor: {r: 0.55, g: 0.95, b: 1, a: 1}
+  hotColor: {r: 0.45, g: 0.95, b: 1, a: 1}
+  emberColor: {r: 0.55, g: 0.3, b: 1, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.92, b: 1, a: 1}
+  healNumberColor: {r: 0.55, g: 1, b: 0.92, a: 1}
+  ghostColor: {r: 0.55, g: 0.85, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
+--- !u!114 &1377000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053391815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1053391817}
+  statType: 2
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.7607843, g: 0.1058824, b: 0.5568628, a: 1}
+  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
+  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
+  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
+  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
