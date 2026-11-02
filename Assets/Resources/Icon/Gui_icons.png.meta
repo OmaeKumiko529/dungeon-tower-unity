@@ -1,0 +1,6799 @@
+fileFormatVersion: 2
+guid: 6cef8ac11d79ff94fa8516a703dadde1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4241312363945813451
+    second: Gui_icons_0
+  - first:
+      213: 4691949564640363251
+    second: Gui_icons_1
+  - first:
+      213: -2981995966544319694
+    second: Gui_icons_2
+  - first:
+      213: -4376165107212449583
+    second: Gui_icons_3
+  - first:
+      213: -6827266200710748437
+    second: Gui_icons_4
+  - first:
+      213: 3503656243850544913
+    second: Gui_icons_5
+  - first:
+      213: 5637577856936207611
+    second: Gui_icons_6
+  - first:
+      213: -3395354229383550703
+    second: Gui_icons_7
+  - first:
+      213: 422647840499986378
+    second: Gui_icons_8
+  - first:
+      213: 3951286226300975124
+    second: Gui_icons_9
+  - first:
+      213: 288029603414642862
+    second: Gui_icons_10
+  - first:
+      213: 8753373305028172610
+    second: Gui_icons_11
+  - first:
+      213: -744474530901159193
+    second: Gui_icons_12
+  - first:
+      213: 3105508611030417117
+    second: Gui_icons_13
+  - first:
+      213: -7275987432743972841
+    second: Gui_icons_14
+  - first:
+      213: 1914478881065548349
+    second: Gui_icons_15
+  - first:
+      213: 1148885227073834888
+    second: Gui_icons_16
+  - first:
+      213: 7682127172921720543
+    second: Gui_icons_17
+  - first:
+      213: 8368782987187986998
+    second: Gui_icons_18
+  - first:
+      213: -2198751890808502803
+    second: Gui_icons_19
+  - first:
+      213: -2899058766774061044
+    second: Gui_icons_20
+  - first:
+      213: 1562234400451320965
+    second: Gui_icons_21
+  - first:
+      213: -3521379686497691921
+    second: Gui_icons_22
+  - first:
+      213: -8380857055109800028
+    second: Gui_icons_23
+  - first:
+      213: -1823006854151782391
+    second: Gui_icons_24
+  - first:
+      213: -8772026935402035035
+    second: Gui_icons_25
+  - first:
+      213: 7533767449098400248
+    second: Gui_icons_26
+  - first:
+      213: -2658929499671105072
+    second: Gui_icons_27
+  - first:
+      213: 5595664995570889932
+    second: Gui_icons_28
+  - first:
+      213: -6591143606117775841
+    second: Gui_icons_29
+  - first:
+      213: -3425387265089660292
+    second: Gui_icons_30
+  - first:
+      213: 1018648377049972577
+    second: Gui_icons_31
+  - first:
+      213: 1672596705542700677
+    second: Gui_icons_32
+  - first:
+      213: 8702818436693217707
+    second: Gui_icons_33
+  - first:
+      213: -5498309830783870038
+    second: Gui_icons_34
+  - first:
+      213: -5669278069355211196
+    second: Gui_icons_35
+  - first:
+      213: -7062366880467775686
+    second: Gui_icons_36
+  - first:
+      213: -7244099371220694291
+    second: Gui_icons_37
+  - first:
+      213: -2483987180305983008
+    second: Gui_icons_38
+  - first:
+      213: 8464194865499309417
+    second: Gui_icons_39
+  - first:
+      213: 167671248579263899
+    second: Gui_icons_40
+  - first:
+      213: -6464650161662969234
+    second: Gui_icons_41
+  - first:
+      213: -1962055462994482883
+    second: Gui_icons_42
+  - first:
+      213: -3741180838864161775
+    second: Gui_icons_43
+  - first:
+      213: 5888993285556436900
+    second: Gui_icons_44
+  - first:
+      213: -983085452996597844
+    second: Gui_icons_45
+  - first:
+      213: 5710085695330883434
+    second: Gui_icons_46
+  - first:
+      213: 8201570741447044457
+    second: Gui_icons_47
+  - first:
+      213: -2135504402259949107
+    second: Gui_icons_48
+  - first:
+      213: -6090914593714237216
+    second: Gui_icons_49
+  - first:
+      213: 910196385314356354
+    second: Gui_icons_50
+  - first:
+      213: 8703562726888880052
+    second: Gui_icons_51
+  - first:
+      213: -7207823409079815970
+    second: Gui_icons_52
+  - first:
+      213: 6964572592751173052
+    second: Gui_icons_53
+  - first:
+      213: -7872569959494623854
+    second: Gui_icons_54
+  - first:
+      213: 3675694930223918045
+    second: Gui_icons_55
+  - first:
+      213: 642900720817767879
+    second: Gui_icons_56
+  - first:
+      213: -8088118792486020845
+    second: Gui_icons_57
+  - first:
+      213: 1491326094254088399
+    second: Gui_icons_58
+  - first:
+      213: -1824069131033857327
+    second: Gui_icons_59
+  - first:
+      213: 2634297033940036465
+    second: Gui_icons_60
+  - first:
+      213: 1119487891381966708
+    second: Gui_icons_61
+  - first:
+      213: -2487044760180369065
+    second: Gui_icons_62
+  - first:
+      213: -4556321196909950804
+    second: Gui_icons_63
+  - first:
+      213: 5534684277025885510
+    second: Gui_icons_64
+  - first:
+      213: 6055020902077153932
+    second: Gui_icons_65
+  - first:
+      213: 6562677271559202153
+    second: Gui_icons_66
+  - first:
+      213: -4437136269575372138
+    second: Gui_icons_67
+  - first:
+      213: -8989876428166902502
+    second: Gui_icons_68
+  - first:
+      213: -5539524738996378977
+    second: Gui_icons_69
+  - first:
+      213: 7924343196343741448
+    second: Gui_icons_70
+  - first:
+      213: 3597761441097639424
+    second: Gui_icons_71
+  - first:
+      213: -3428272964145038541
+    second: Gui_icons_72
+  - first:
+      213: 3283916868323190321
+    second: Gui_icons_73
+  - first:
+      213: -4056126224061523297
+    second: Gui_icons_74
+  - first:
+      213: 2661870629156975293
+    second: Gui_icons_75
+  - first:
+      213: -5353461152411235134
+    second: Gui_icons_76
+  - first:
+      213: -3200345058919179860
+    second: Gui_icons_77
+  - first:
+      213: 4920741004264911643
+    second: Gui_icons_78
+  - first:
+      213: 1862070237023635852
+    second: Gui_icons_79
+  - first:
+      213: 2937951137578082172
+    second: Gui_icons_80
+  - first:
+      213: -6988629369236754456
+    second: Gui_icons_81
+  - first:
+      213: 4010621179614567433
+    second: Gui_icons_82
+  - first:
+      213: -6711517834155255909
+    second: Gui_icons_83
+  - first:
+      213: 5931408622188681864
+    second: Gui_icons_84
+  - first:
+      213: -2762890803981859942
+    second: Gui_icons_85
+  - first:
+      213: 4978388178841836669
+    second: Gui_icons_86
+  - first:
+      213: -2561304436531753888
+    second: Gui_icons_87
+  - first:
+      213: -4152976784658374267
+    second: Gui_icons_88
+  - first:
+      213: -8960908336922249272
+    second: Gui_icons_89
+  - first:
+      213: 460114851516158302
+    second: Gui_icons_90
+  - first:
+      213: -24617215605210669
+    second: Gui_icons_91
+  - first:
+      213: -2012194805984892367
+    second: Gui_icons_92
+  - first:
+      213: 3471147288395134926
+    second: Gui_icons_93
+  - first:
+      213: -4811818441065103759
+    second: Gui_icons_94
+  - first:
+      213: 3858405594075076545
+    second: Gui_icons_95
+  - first:
+      213: 1286967665210981238
+    second: Gui_icons_96
+  - first:
+      213: -7475084822095706040
+    second: Gui_icons_97
+  - first:
+      213: -190324772364607195
+    second: Gui_icons_98
+  - first:
+      213: 8739029321544938385
+    second: Gui_icons_99
+  - first:
+      213: -6823921204430353426
+    second: Gui_icons_100
+  - first:
+      213: 414430208823699823
+    second: Gui_icons_101
+  - first:
+      213: -1502821980817097202
+    second: Gui_icons_102
+  - first:
+      213: 8440987197060965291
+    second: Gui_icons_103
+  - first:
+      213: 3254692223306136878
+    second: Gui_icons_104
+  - first:
+      213: 8573265611608351730
+    second: Gui_icons_105
+  - first:
+      213: -6433515480444518976
+    second: Gui_icons_106
+  - first:
+      213: 9209921772229022018
+    second: Gui_icons_107
+  - first:
+      213: -3155298023005830817
+    second: Gui_icons_108
+  - first:
+      213: -6120294834620340826
+    second: Gui_icons_109
+  - first:
+      213: -8174680267797906069
+    second: Gui_icons_110
+  - first:
+      213: -1588088144701295666
+    second: Gui_icons_111
+  - first:
+      213: -5117982976228079999
+    second: Gui_icons_112
+  - first:
+      213: -8187785645288459424
+    second: Gui_icons_113
+  - first:
+      213: 5416799319885367525
+    second: Gui_icons_114
+  - first:
+      213: 2418698956270629482
+    second: Gui_icons_115
+  - first:
+      213: -8974824905981937223
+    second: Gui_icons_116
+  - first:
+      213: 2614071990605051548
+    second: Gui_icons_117
+  - first:
+      213: 6532669924580663090
+    second: Gui_icons_118
+  - first:
+      213: -8046757755396182182
+    second: Gui_icons_119
+  - first:
+      213: -272422950202411208
+    second: Gui_icons_120
+  - first:
+      213: -3583318312773862471
+    second: Gui_icons_121
+  - first:
+      213: -6814529782736635239
+    second: Gui_icons_122
+  - first:
+      213: 7271784278287304442
+    second: Gui_icons_123
+  - first:
+      213: -3500116032222662681
+    second: Gui_icons_124
+  - first:
+      213: -1679577201816186084
+    second: Gui_icons_125
+  - first:
+      213: 4180807314893728300
+    second: Gui_icons_126
+  - first:
+      213: -8441314510753380504
+    second: Gui_icons_127
+  - first:
+      213: -1641077097818156274
+    second: Gui_icons_128
+  - first:
+      213: -4855144221087334451
+    second: Gui_icons_129
+  - first:
+      213: -5502562816062548057
+    second: Gui_icons_130
+  - first:
+      213: 5149464989784560371
+    second: Gui_icons_131
+  - first:
+      213: -5326393032227009558
+    second: Gui_icons_132
+  - first:
+      213: -8690719621850119116
+    second: Gui_icons_133
+  - first:
+      213: -4492944173491041579
+    second: Gui_icons_134
+  - first:
+      213: 4885725104374785699
+    second: Gui_icons_135
+  - first:
+      213: -2105965107718570309
+    second: Gui_icons_136
+  - first:
+      213: -2763734946712236266
+    second: Gui_icons_137
+  - first:
+      213: -1226965927957452368
+    second: Gui_icons_138
+  - first:
+      213: 8182585717241399161
+    second: Gui_icons_139
+  - first:
+      213: 7203139232485927848
+    second: Gui_icons_140
+  - first:
+      213: -3084059114891445880
+    second: Gui_icons_141
+  - first:
+      213: 5158551197419764095
+    second: Gui_icons_142
+  - first:
+      213: 2459999486035689622
+    second: Gui_icons_143
+  - first:
+      213: 3041659590578805486
+    second: Gui_icons_144
+  - first:
+      213: -8382087390316268585
+    second: Gui_icons_145
+  - first:
+      213: 8120771220675614684
+    second: Gui_icons_146
+  - first:
+      213: -2883032858651016959
+    second: Gui_icons_147
+  - first:
+      213: -8005813718258713932
+    second: Gui_icons_148
+  - first:
+      213: -7329550335950109352
+    second: Gui_icons_149
+  - first:
+      213: -8438761611835743342
+    second: Gui_icons_150
+  - first:
+      213: 1528555105441251372
+    second: Gui_icons_151
+  - first:
+      213: -9217399047620196399
+    second: Gui_icons_152
+  - first:
+      213: -4648422269752614471
+    second: Gui_icons_153
+  - first:
+      213: -1045404690537334377
+    second: Gui_icons_154
+  - first:
+      213: -1370676631254669418
+    second: Gui_icons_155
+  - first:
+      213: 7442796275225039397
+    second: Gui_icons_156
+  - first:
+      213: 170191604272472586
+    second: Gui_icons_157
+  - first:
+      213: -7688547179692950190
+    second: Gui_icons_158
+  - first:
+      213: -9062108754067757994
+    second: Gui_icons_159
+  - first:
+      213: 7704740997241853576
+    second: Gui_icons_160
+  - first:
+      213: 3652070632891688345
+    second: Gui_icons_161
+  - first:
+      213: 5454957183704480096
+    second: Gui_icons_162
+  - first:
+      213: 1306876995888596586
+    second: Gui_icons_163
+  - first:
+      213: -2336600672092748099
+    second: Gui_icons_164
+  - first:
+      213: 2216617840954174731
+    second: Gui_icons_165
+  - first:
+      213: -3406328323442268163
+    second: Gui_icons_166
+  - first:
+      213: -5941522568870053549
+    second: Gui_icons_167
+  - first:
+      213: 6277439116402429556
+    second: Gui_icons_168
+  - first:
+      213: 5670300035754290375
+    second: Gui_icons_169
+  - first:
+      213: 6298086783372833144
+    second: Gui_icons_170
+  - first:
+      213: -7697499310477108410
+    second: Gui_icons_171
+  - first:
+      213: -2484077308463020668
+    second: Gui_icons_172
+  - first:
+      213: 7462691890706205452
+    second: Gui_icons_173
+  - first:
+      213: 1317065860240222156
+    second: Gui_icons_174
+  - first:
+      213: -7055368104725900768
+    second: Gui_icons_175
+  - first:
+      213: -7480517847926752738
+    second: Gui_icons_176
+  - first:
+      213: -1185701230826268567
+    second: Gui_icons_177
+  - first:
+      213: 3604885979399341113
+    second: Gui_icons_178
+  - first:
+      213: -4781864380710500397
+    second: Gui_icons_179
+  - first:
+      213: 4525911631342993539
+    second: Gui_icons_180
+  - first:
+      213: 4452001672047833926
+    second: Gui_icons_181
+  - first:
+      213: -1084377743074182031
+    second: Gui_icons_182
+  - first:
+      213: 772487377435079903
+    second: Gui_icons_183
+  - first:
+      213: -5088033339269816895
+    second: Gui_icons_184
+  - first:
+      213: -7224974929282953562
+    second: Gui_icons_185
+  - first:
+      213: -510295718572584848
+    second: Gui_icons_186
+  - first:
+      213: 6351234428495177396
+    second: Gui_icons_187
+  - first:
+      213: -1302111042197658167
+    second: Gui_icons_188
+  - first:
+      213: -3050212940250639415
+    second: Gui_icons_189
+  - first:
+      213: 5792934617697306312
+    second: Gui_icons_190
+  - first:
+      213: 1913195802706683619
+    second: Gui_icons_191
+  - first:
+      213: 5076719346711486708
+    second: Gui_icons_192
+  - first:
+      213: -8066901566385311898
+    second: Gui_icons_193
+  - first:
+      213: -804568035648887714
+    second: Gui_icons_194
+  - first:
+      213: 4712098785774032121
+    second: Gui_icons_195
+  - first:
+      213: -3606994328292752828
+    second: Gui_icons_196
+  - first:
+      213: 2737949492650554086
+    second: Gui_icons_197
+  - first:
+      213: 3475801059725265120
+    second: Gui_icons_198
+  - first:
+      213: 3289928946986858760
+    second: Gui_icons_199
+  - first:
+      213: -3884063989645939331
+    second: Gui_icons_200
+  - first:
+      213: 2274870510850002594
+    second: Gui_icons_201
+  - first:
+      213: 2062250287025161574
+    second: Gui_icons_202
+  - first:
+      213: 3647372119861769325
+    second: Gui_icons_203
+  - first:
+      213: 59769604511160998
+    second: Gui_icons_204
+  - first:
+      213: -1470754435515083258
+    second: Gui_icons_205
+  - first:
+      213: -6708313126303318992
+    second: Gui_icons_206
+  - first:
+      213: -6292427271328702467
+    second: Gui_icons_207
+  - first:
+      213: 7018552599455870347
+    second: Gui_icons_208
+  - first:
+      213: 1928799814215086043
+    second: Gui_icons_209
+  - first:
+      213: 8280904277289168659
+    second: Gui_icons_210
+  - first:
+      213: -3044162357851894405
+    second: Gui_icons_211
+  - first:
+      213: 1544048329931977241
+    second: Gui_icons_212
+  - first:
+      213: -8049920651482338713
+    second: Gui_icons_213
+  - first:
+      213: -6230873783402569333
+    second: Gui_icons_214
+  - first:
+      213: -1821465311897584119
+    second: Gui_icons_215
+  - first:
+      213: -9182756337002738467
+    second: Gui_icons_216
+  - first:
+      213: -2840085104338871910
+    second: Gui_icons_217
+  - first:
+      213: -2838751942879180823
+    second: Gui_icons_218
+  - first:
+      213: 2865522569619123714
+    second: Gui_icons_219
+  - first:
+      213: -3975968670672182149
+    second: Gui_icons_220
+  - first:
+      213: 7033597513080488949
+    second: Gui_icons_221
+  - first:
+      213: -7278352743333847906
+    second: Gui_icons_222
+  - first:
+      213: -7923992981108274216
+    second: Gui_icons_223
+  - first:
+      213: 8500456835062732118
+    second: Gui_icons_224
+  - first:
+      213: -1283462954631628318
+    second: Gui_icons_225
+  - first:
+      213: 1345264545015289481
+    second: Gui_icons_226
+  - first:
+      213: -8025392434348084512
+    second: Gui_icons_227
+  - first:
+      213: -1448012426180128040
+    second: Gui_icons_228
+  - first:
+      213: 4566701617958748246
+    second: Gui_icons_229
+  - first:
+      213: 3051987708645884331
+    second: Gui_icons_230
+  - first:
+      213: -5470195166869878959
+    second: Gui_icons_231
+  - first:
+      213: 4590559248838364331
+    second: Gui_icons_232
+  - first:
+      213: 4887728783744408907
+    second: Gui_icons_233
+  - first:
+      213: -1911554589839372609
+    second: Gui_icons_234
+  - first:
+      213: 3506515945912124680
+    second: Gui_icons_235
+  - first:
+      213: -7002377615094647429
+    second: Gui_icons_236
+  - first:
+      213: 4536183110009194576
+    second: Gui_icons_237
+  - first:
+      213: 1541023073853979464
+    second: Gui_icons_238
+  - first:
+      213: 8027363898699653624
+    second: Gui_icons_239
+  - first:
+      213: -8238808177853147730
+    second: Gui_icons_240
+  - first:
+      213: -8715764166250620248
+    second: Gui_icons_241
+  - first:
+      213: -3739055312186330486
+    second: Gui_icons_242
+  - first:
+      213: -7634827890109182078
+    second: Gui_icons_243
+  - first:
+      213: 539674706058446407
+    second: Gui_icons_244
+  - first:
+      213: -5881543092403745446
+    second: Gui_icons_245
+  - first:
+      213: -7360185786881566101
+    second: Gui_icons_246
+  - first:
+      213: -2977294842003405869
+    second: Gui_icons_247
+  - first:
+      213: 1531405974788451943
+    second: Gui_icons_248
+  - first:
+      213: 5877802358324532674
+    second: Gui_icons_249
+  - first:
+      213: -4219275965479263618
+    second: Gui_icons_250
+  - first:
+      213: -7277800904103482081
+    second: Gui_icons_251
+  - first:
+      213: 4903873991293872512
+    second: Gui_icons_252
+  - first:
+      213: -2226256309544477867
+    second: Gui_icons_253
+  - first:
+      213: 43280907049249596
+    second: Gui_icons_254
+  - first:
+      213: 8252729194860977126
+    second: Gui_icons_255
+  - first:
+      213: 324379812730932583
+    second: Gui_icons_256
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gui_icons_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 306
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a998d50e4d325c0800000000000000
+      internalID: -4241312363945813451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 311
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f2007025472d1140800000000000000
+      internalID: 4691949564640363251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_2
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 305
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23b6a7cb772dd96d0800000000000000
+      internalID: -2981995966544319694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_3
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 311
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d8842a550db443c0800000000000000
+      internalID: -4376165107212449583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_4
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 305
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be6ea97109da041a0800000000000000
+      internalID: -6827266200710748437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_5
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 311
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1178ac56acc7f9030800000000000000
+      internalID: 3503656243850544913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_6
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 305
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf46a441133bc3e40800000000000000
+      internalID: 5637577856936207611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_7
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 311
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11929f6515741e0d0800000000000000
+      internalID: -3395354229383550703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_8
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 306
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acf661eb8fb8dd500800000000000000
+      internalID: 422647840499986378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_9
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 311
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418309453e9c5d630800000000000000
+      internalID: 3951286226300975124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_10
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 305
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea09354f5694ff300800000000000000
+      internalID: 288029603414642862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_11
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 311
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24b5790c4aa3a7970800000000000000
+      internalID: 8753373305028172610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_12
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 305
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e29f49cb581ba5f0800000000000000
+      internalID: -744474530901159193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_13
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 311
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dde7267c0abf81b20800000000000000
+      internalID: 3105508611030417117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_14
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 305
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 710d611daff760b90800000000000000
+      internalID: -7275987432743972841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_15
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 311
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a36e32668919a10800000000000000
+      internalID: 1914478881065548349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_16
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 307
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88f0e67e609a1ff00800000000000000
+      internalID: 1148885227073834888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_17
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 313
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdeff5d46f56c9a60800000000000000
+      internalID: 7682127172921720543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_18
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 305
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6322ca189c3e32470800000000000000
+      internalID: 8368782987187986998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_19
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 311
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de504270ec67c71e0800000000000000
+      internalID: -2198751890808502803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_20
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 305
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c083377596974c7d0800000000000000
+      internalID: -2899058766774061044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_21
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 311
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58cdbcef8eb2ea510800000000000000
+      internalID: 1562234400451320965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_22
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 306
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe6570b05db812fc0800000000000000
+      internalID: -3521379686497691921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_23
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 312
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4af9adc79e631bb80800000000000000
+      internalID: -8380857055109800028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_24
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9004e23cce063b6e0800000000000000
+      internalID: -1823006854151782391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_25
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 279
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a8043b7aff734680800000000000000
+      internalID: -8772026935402035035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_26
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f139ef44915d8860800000000000000
+      internalID: 7533767449098400248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_27
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d1fb4925b5991bd0800000000000000
+      internalID: -2658929499671105072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_28
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc437179aabc7ad40800000000000000
+      internalID: 5595664995570889932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_29
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1643c5cfcd8784a0800000000000000
+      internalID: -6591143606117775841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_30
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7a1f2e4e649670d0800000000000000
+      internalID: -3425387265089660292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_31
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16f77194d47f22e00800000000000000
+      internalID: 1018648377049972577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_32
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58e7c5687d1463710800000000000000
+      internalID: 1672596705542700677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_33
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba1d1d7324f96c870800000000000000
+      internalID: 8702818436693217707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_34
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aabd617175412b3b0800000000000000
+      internalID: -5498309830783870038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_35
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4469b2f02ada251b0800000000000000
+      internalID: -5669278069355211196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_36
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 274
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3f0c308dbe6dfd90800000000000000
+      internalID: -7062366880467775686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_37
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 280
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dea82c4b00ac77b90800000000000000
+      internalID: -7244099371220694291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_38
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e9dc3bf1da178dd0800000000000000
+      internalID: -2483987180305983008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_39
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96585cb826cd67570800000000000000
+      internalID: 8464194865499309417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_40
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 274
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9dfc9abc10b35200800000000000000
+      internalID: 167671248579263899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_41
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 280
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6a38ecdde2f846a0800000000000000
+      internalID: -6464650161662969234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_42
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d39699aa3f065c4e0800000000000000
+      internalID: -1962055462994482883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_43
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 114f00349d7a41cc0800000000000000
+      internalID: -3741180838864161775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_44
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4af70462138e9b150800000000000000
+      internalID: 5888993285556436900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_45
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca7a8463df06b52f0800000000000000
+      internalID: -983085452996597844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_46
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 273
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a679c33cfac4e3f40800000000000000
+      internalID: 5710085695330883434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_47
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 279
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d2034b225d1d170800000000000000
+      internalID: 8201570741447044457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_48
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc9430f7f0a2d52e0800000000000000
+      internalID: -2135504402259949107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_49
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e09b64b279b87ba0800000000000000
+      internalID: -6090914593714237216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_50
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28cb18e3acaa1ac00800000000000000
+      internalID: 910196385314356354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_51
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b7ba88cf2449c870800000000000000
+      internalID: 8703562726888880052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_52
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed07d025ccaa8fb90800000000000000
+      internalID: -7207823409079815970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_53
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbdda5b8fd127a060800000000000000
+      internalID: 6964572592751173052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_54
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29d59ee15530fb290800000000000000
+      internalID: -7872569959494623854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_55
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 247
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb63ba7011b20330800000000000000
+      internalID: 3675694930223918045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_56
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c58f22acca0ce800800000000000000
+      internalID: 642900720817767879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_57
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31995b89fca31cf80800000000000000
+      internalID: -8088118792486020845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_58
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc0294c6e2142b410800000000000000
+      internalID: 1491326094254088399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_59
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d2b8f62aca9fa6e0800000000000000
+      internalID: -1824069131033857327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_60
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 241
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17b6cdcf137ee8420800000000000000
+      internalID: 2634297033940036465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_61
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 247
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4775c205e48398f00800000000000000
+      internalID: 1119487891381966708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_62
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 242
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 759d3f0b7fd3c7dd0800000000000000
+      internalID: -2487044760180369065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_63
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 249
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca889970302b4c0c0800000000000000
+      internalID: -4556321196909950804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_64
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 241
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64d4114a6062fcc40800000000000000
+      internalID: 5534684277025885510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_65
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 247
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c82cfd7fd61c70450800000000000000
+      internalID: 6055020902077153932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_66
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 241
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 965e0da3530531b50800000000000000
+      internalID: 6562677271559202153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_67
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 247
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69245ff52102c62c0800000000000000
+      internalID: -4437136269575372138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_68
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 241
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1d447cd40b8d3380800000000000000
+      internalID: -8989876428166902502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_69
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 247
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f92e1ab7997af13b0800000000000000
+      internalID: -5539524738996378977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_70
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 241
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80c2a50f62ce8fd60800000000000000
+      internalID: 7924343196343741448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_71
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 247
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006e83b08f0dde130800000000000000
+      internalID: 3597761441097639424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_72
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 210
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33b3f0327e35c60d0800000000000000
+      internalID: -3428272964145038541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_73
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 217
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13621582ef0d29d20800000000000000
+      internalID: 3283916868323190321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_74
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 209
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a9aa280beb5b7c0800000000000000
+      internalID: -4056126224061523297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_75
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 215
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db272f8eb3dd0f420800000000000000
+      internalID: 2661870629156975293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_76
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 209
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ccccab127fa4b5b0800000000000000
+      internalID: -5353461152411235134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_77
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 216
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca9127400271693d0800000000000000
+      internalID: -3200345058919179860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_78
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 209
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b13b8e64fdbf94440800000000000000
+      internalID: 4920741004264911643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_79
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 215
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c890f90d30767d910800000000000000
+      internalID: 1862070237023635852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_80
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 210
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7fdbc26ef2b5c820800000000000000
+      internalID: 2937951137578082172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_81
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 215
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8efe7c3bd96630f90800000000000000
+      internalID: -6988629369236754456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_82
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 209
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90c9593b6b698a730800000000000000
+      internalID: 4010621179614567433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_83
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 215
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b971a77c616ebd2a0800000000000000
+      internalID: -6711517834155255909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_84
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 209
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88ade3747b8905250800000000000000
+      internalID: 5931408622188681864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_85
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 215
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a93c773c37d38a9d0800000000000000
+      internalID: -2762890803981859942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_86
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 209
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7c1fd90ca9c61540800000000000000
+      internalID: 4978388178841836669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_87
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 215
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c84e27f2b647cd0800000000000000
+      internalID: -2561304436531753888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_88
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 209
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5816ef52e99ad56c0800000000000000
+      internalID: -4152976784658374267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_89
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 215
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c7b9e0385574a380800000000000000
+      internalID: -8960908336922249272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_90
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 209
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5190880508a26600800000000000000
+      internalID: 460114851516158302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_91
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 215
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d10e78d5ca88aff0800000000000000
+      internalID: -24617215605210669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_92
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 209
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13a626a2c7f3314e0800000000000000
+      internalID: -2012194805984892367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_93
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 215
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec73adf511efb2030800000000000000
+      internalID: 3471147288395134926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_94
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 209
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ef3a83f9cf83db0800000000000000
+      internalID: -4811818441065103759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_95
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 215
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c79932f17fcb8530800000000000000
+      internalID: 3858405594075076545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_96
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 177
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67b705ad54a3cd110800000000000000
+      internalID: 1286967665210981238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_97
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 183
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 848421185f9234890800000000000000
+      internalID: -7475084822095706040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_98
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 521204fb0a4db5df0800000000000000
+      internalID: -190324772364607195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_99
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 193b868ddd4474970800000000000000
+      internalID: 8739029321544938385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_100
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 177
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb4caab1df8c41a0800000000000000
+      internalID: -6823921204430353426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_101
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 183
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f69a025441a50c500800000000000000
+      internalID: 414430208823699823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_102
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0e7fb8ee57e42be0800000000000000
+      internalID: -1502821980817097202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_103
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba3607a2229642570800000000000000
+      internalID: 8440987197060965291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_104
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2d736f355dfa2d20800000000000000
+      internalID: 3254692223306136878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_105
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f3ecf096ab5af670800000000000000
+      internalID: 8573265611608351730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_106
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cdb02bb1cf87b6a0800000000000000
+      internalID: -6433515480444518976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_107
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 241d8da3e0730df70800000000000000
+      internalID: 9209921772229022018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_108
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f51ce326a212634d0800000000000000
+      internalID: -3155298023005830817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_109
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a5ebcd4648501ba0800000000000000
+      internalID: -6120294834620340826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_110
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6db2859b93bd8e80800000000000000
+      internalID: -8174680267797906069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_111
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 183
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec3f1171f3af5f9e0800000000000000
+      internalID: -1588088144701295666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_112
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 177
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 186cd6f699549f8b0800000000000000
+      internalID: -5117982976228079999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_113
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 183
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 063f98b16542f5e80800000000000000
+      internalID: -8187785645288459424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_114
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 178
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e8485138465c2b40800000000000000
+      internalID: 5416799319885367525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_115
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a627e1bc2e1f09120800000000000000
+      internalID: 2418698956270629482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_116
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 177
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b93e957c44037380800000000000000
+      internalID: -8974824905981937223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_117
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 183
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c96ff4120ac074420800000000000000
+      internalID: 2614071990605051548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_118
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 177
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f12815fa4b8aa50800000000000000
+      internalID: 6532669924580663090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_119
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 183
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5fadfb747c245090800000000000000
+      internalID: -8046757755396182182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_120
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 837758825c8283cf0800000000000000
+      internalID: -272422950202411208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_121
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bb36f1dafe754ec0800000000000000
+      internalID: -3583318312773862471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_122
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99ab9ac744ded61a0800000000000000
+      internalID: -6814529782736635239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_123
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af6c59606419ae460800000000000000
+      internalID: 7271784278287304442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_124
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7efe7ba53071d6fc0800000000000000
+      internalID: -3500116032222662681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_125
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 152
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c13d6e80f61f0b8e0800000000000000
+      internalID: -1679577201816186084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_126
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2a689e1a16350a30800000000000000
+      internalID: 4180807314893728300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_127
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 867c13d2d2d6ada80800000000000000
+      internalID: -8441314510753380504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_128
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 145
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0315870319b939e0800000000000000
+      internalID: -1641077097818156274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_129
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 145
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcf7cc8fd001f9cb0800000000000000
+      internalID: -4855144221087334451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_130
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 151
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a7915ac548f2a3b0800000000000000
+      internalID: -5502562816062548057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_131
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 151
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f25b6b0023967740800000000000000
+      internalID: 5149464989784560371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_132
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 145
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeb4ef3f1c9d416b0800000000000000
+      internalID: -5326393032227009558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_133
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 151
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4344b11ac8c546780800000000000000
+      internalID: -8690719621850119116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_134
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dac76f241bd5a1c0800000000000000
+      internalID: -4492944173491041579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_135
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a6a774c8159dc340800000000000000
+      internalID: 4885725104374785699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_136
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 145
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbe311574eb16c2e0800000000000000
+      internalID: -2105965107718570309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_137
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 151
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61f42e775bd35a9d0800000000000000
+      internalID: -2763734946712236266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_138
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b9a6904df0f8fee0800000000000000
+      internalID: -1226965927957452368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_139
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 977cb5c4b526e8170800000000000000
+      internalID: 8182585717241399161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_140
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8abe004d7f0b6f360800000000000000
+      internalID: 7203139232485927848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_141
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 151
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 889f69633983335d0800000000000000
+      internalID: -3084059114891445880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_142
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f79fedd9bfad69740800000000000000
+      internalID: 5158551197419764095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_143
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 151
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6900dc8bf7ca32220800000000000000
+      internalID: 2459999486035689622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_144
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 145
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea1c104845263a20800000000000000
+      internalID: 3041659590578805486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_145
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 152
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d3faefbde7dcab80800000000000000
+      internalID: -8382087390316268585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_146
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd7d5964666c2b070800000000000000
+      internalID: 8120771220675614684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_147
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 119
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 101c358d3e86df7d0800000000000000
+      internalID: -2883032858651016959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_148
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 113
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba7d3107d2a5e090800000000000000
+      internalID: -8005813718258713932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_149
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85549569dc4384a90800000000000000
+      internalID: -7329550335950109352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_150
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 293e356460f73ea80800000000000000
+      internalID: -8438761611835743342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_151
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 119
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c208f6f05c4863510800000000000000
+      internalID: 1528555105441251372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_152
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 113
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d7039de668351080800000000000000
+      internalID: -9217399047620196399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_153
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b16165f29c7d7fb0800000000000000
+      internalID: -4648422269752614471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_154
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799bef509f9fd71f0800000000000000
+      internalID: -1045404690537334377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_155
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 119
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 697e224bdd06afce0800000000000000
+      internalID: -1370676631254669418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_156
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 522936857cf1a4760800000000000000
+      internalID: 7442796275225039397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_157
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a022a64cc54ac5200800000000000000
+      internalID: 170191604272472586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_158
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25df193631bcc4590800000000000000
+      internalID: -7688547179692950190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_159
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 119
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65465dde91cec3280800000000000000
+      internalID: -9062108754067757994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_160
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8865df29d1dbcea60800000000000000
+      internalID: 7704740997241853576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_161
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 995252024e2cea230800000000000000
+      internalID: 3652070632891688345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_162
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 069bbaf28a6e3bb40800000000000000
+      internalID: 5454957183704480096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_163
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 119
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a66c11124b5f22210800000000000000
+      internalID: 1306876995888596586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_164
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 113
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db609fd811ab29fd0800000000000000
+      internalID: -2336600672092748099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_165
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0dedd4ae2203ce10800000000000000
+      internalID: 2216617840954174731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_166
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 113
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df72fd4ff6a4ab0d0800000000000000
+      internalID: -3406328323442268163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_167
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 119
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 359b88104b87b8da0800000000000000
+      internalID: -5941522568870053549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_168
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 113
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47e0f48fd91fd1750800000000000000
+      internalID: 6277439116402429556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_169
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 120
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cce40907d3f0be40800000000000000
+      internalID: 5670300035754290375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_170
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871358f8f8c476750800000000000000
+      internalID: 6298086783372833144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_171
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 87
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64b9234092dfc2590800000000000000
+      internalID: -7697499310477108410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_172
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 81
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 485047269d8c68dd0800000000000000
+      internalID: -2484077308463020668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_173
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 88
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0b4bbd4cbec09760800000000000000
+      internalID: 7462691890706205452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_174
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc7a969fb68274210800000000000000
+      internalID: 1317065860240222156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_175
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 87
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0221136f61c461e90800000000000000
+      internalID: -7055368104725900768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_176
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1a3b5a96acdf2890800000000000000
+      internalID: -7480517847926752738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_177
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 88
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9685bde330b8b8fe0800000000000000
+      internalID: -1185701230826268567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_178
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93442e1e2b0270230800000000000000
+      internalID: 3604885979399341113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_179
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 87
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d748af5ea763adb0800000000000000
+      internalID: -4781864380710500397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_180
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 81
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 380020f36a44fce30800000000000000
+      internalID: 4525911631342993539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_181
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 88
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6433bd9deefa8cd30800000000000000
+      internalID: 4452001672047833926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_182
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17c39bd103483f0f0800000000000000
+      internalID: -1084377743074182031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_183
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 87
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4bd7d4d2d68ba00800000000000000
+      internalID: 772487377435079903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_184
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 81
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cd5a7fa2aca369b0800000000000000
+      internalID: -5088033339269816895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_185
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 88
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ae8cf4d49bbbbb90800000000000000
+      internalID: -7224974929282953562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_186
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07014146fb01be8f0800000000000000
+      internalID: -510295718572584848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_187
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 87
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b6afabff0e142850800000000000000
+      internalID: 6351234428495177396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_188
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c5e1bfe7e8fdede0800000000000000
+      internalID: -1302111042197658167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_189
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 88
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c39f07dd777ba5d0800000000000000
+      internalID: -3050212940250639415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_190
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c649eea753a46050800000000000000
+      internalID: 5792934617697306312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_191
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 87
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e6a91e22790d8a10800000000000000
+      internalID: 1913195802706683619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_192
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 81
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f067152951247640800000000000000
+      internalID: 5076719346711486708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_193
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 88
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66faf8104cb9c0090800000000000000
+      internalID: -8066901566385311898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_194
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e54a38562a995d4f0800000000000000
+      internalID: -804568035648887714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_195
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 55
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f45c9041ecb46140800000000000000
+      internalID: 4712098785774032121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_196
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4420343e4c161fdc0800000000000000
+      internalID: -3606994328292752828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_197
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 56
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e2b56aae862ff520800000000000000
+      internalID: 2737949492650554086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_198
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e8c9d2f5a68c3030800000000000000
+      internalID: 3475801059725265120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_199
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 55
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8093d6d42fc28ad20800000000000000
+      internalID: 3289928946986858760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_200
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 49
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7d644c4168091ac0800000000000000
+      internalID: -3884063989645939331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_201
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 56
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2aec9354da6f19f10800000000000000
+      internalID: 2274870510850002594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_202
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6650514b5b59e9c10800000000000000
+      internalID: 2062250287025161574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_203
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 55
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6436005e911e9230800000000000000
+      internalID: 3647372119861769325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_204
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 49
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aad04d732854d000800000000000000
+      internalID: 59769604511160998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_205
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 56
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6061b4f12a4d69be0800000000000000
+      internalID: -1470754435515083258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_206
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 49
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cb998f0c847e2a0800000000000000
+      internalID: -6708313126303318992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_207
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 55
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dffd8754cbecca8a0800000000000000
+      internalID: -6292427271328702467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_208
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8d26ff3768e66160800000000000000
+      internalID: 7018552599455870347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_209
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 56
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdf2129363974ca10800000000000000
+      internalID: 1928799814215086043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_210
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 49
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31f65dae09eabe270800000000000000
+      internalID: 8280904277289168659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_211
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 56
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7d4f95d676f0c5d0800000000000000
+      internalID: -3044162357851894405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_212
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 49
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91271ad76cf8d6510800000000000000
+      internalID: 1544048329931977241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_213
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 56
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76a605a51dfe84090800000000000000
+      internalID: -8049920651482338713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_214
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 49
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b81eefb7e4d7789a0800000000000000
+      internalID: -6230873783402569333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_215
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 55
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90ef5a903fad8b6e0800000000000000
+      internalID: -1821465311897584119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_216
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 49
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddc0cf983cb409080800000000000000
+      internalID: -9182756337002738467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_217
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 56
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a99d00025adf598d0800000000000000
+      internalID: -2840085104338871910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_218
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 17
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e78c37f52aba98d0800000000000000
+      internalID: -2838751942879180823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_219
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 24
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20e230a489164c720800000000000000
+      internalID: 2865522569619123714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_220
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b74a0824f8582d8c0800000000000000
+      internalID: -3975968670672182149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_221
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 24
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f3cb3c2cab5c9160800000000000000
+      internalID: 7033597513080488949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_222
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9c98970eb81efa90800000000000000
+      internalID: -7278352743333847906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_223
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 23
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8db4a56ed52580290800000000000000
+      internalID: -7923992981108274216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_224
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65594724470b7f570800000000000000
+      internalID: 8500456835062732118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_225
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 24
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e9feca2e39303ee0800000000000000
+      internalID: -1283462954631628318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_226
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 17
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9865096e9f65ba210800000000000000
+      internalID: 1345264545015289481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_227
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 23
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e2339fe91410a090800000000000000
+      internalID: -8025392434348084512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_228
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d29e2bce50a7ebe0800000000000000
+      internalID: -1448012426180128040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_229
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 24
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65002a51dee206f30800000000000000
+      internalID: 4566701617958748246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_230
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 17
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba142b0a6a6da5a20800000000000000
+      internalID: 3051987708645884331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_231
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 23
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15789a26a76f514b0800000000000000
+      internalID: -5470195166869878959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_232
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bac0563a051f4bf30800000000000000
+      internalID: 4590559248838364331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_233
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 24
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4d9989be63b4d340800000000000000
+      internalID: 4887728783744408907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_234
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 17
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbe4bd77a3bc875e0800000000000000
+      internalID: -1911554589839372609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_235
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 24
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 805c55baca5a9a030800000000000000
+      internalID: 3506515945912124680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_236
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 17
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b75f225c8ae82de90800000000000000
+      internalID: -7002377615094647429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_237
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 24
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 058893c3182c3fe30800000000000000
+      internalID: 4536183110009194576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_238
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 18
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84b3fbb2250d26510800000000000000
+      internalID: 1541023073853979464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_239
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 24
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f1a9c06fece66f60800000000000000
+      internalID: 8027363898699653624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_240
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 17
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5da720d9fd9ad80800000000000000
+      internalID: -8238808177853147730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_241
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 24
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8aa9d8c3ba26b0780800000000000000
+      internalID: -8715764166250620248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_242
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a82b89101053c1cc0800000000000000
+      internalID: -3739055312186330486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_243
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f0cc82c74ab0690800000000000000
+      internalID: -7634827890109182078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_244
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74680ec294f4d7700800000000000000
+      internalID: 539674706058446407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_245
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5d4f1e18bf806ea0800000000000000
+      internalID: -5881543092403745446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_246
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6a9b04d50e5bd990800000000000000
+      internalID: -7360185786881566101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_247
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d3c8c69d168ea6d0800000000000000
+      internalID: -2977294842003405869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_248
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76e2d2ece95a04510800000000000000
+      internalID: 1531405974788451943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_249
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c513eb5a16229150800000000000000
+      internalID: 5877802358324532674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_250
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e72e3443dde1275c0800000000000000
+      internalID: -4219275965479263618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_251
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d25ec13ae000b90800000000000000
+      internalID: -7277800904103482081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_252
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089295ac96f0e0440800000000000000
+      internalID: 4903873991293872512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_253
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55b11a28eafba11e0800000000000000
+      internalID: -2226256309544477867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_254
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b2a3271c3c99000800000000000000
+      internalID: 43280907049249596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_255
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6eb1f275a75978270800000000000000
+      internalID: 8252729194860977126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gui_icons_256
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76d822698bd608400800000000000000
+      internalID: 324379812730932583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gui_icons_0: -4241312363945813451
+      Gui_icons_1: 4691949564640363251
+      Gui_icons_10: 288029603414642862
+      Gui_icons_100: -6823921204430353426
+      Gui_icons_101: 414430208823699823
+      Gui_icons_102: -1502821980817097202
+      Gui_icons_103: 8440987197060965291
+      Gui_icons_104: 3254692223306136878
+      Gui_icons_105: 8573265611608351730
+      Gui_icons_106: -6433515480444518976
+      Gui_icons_107: 9209921772229022018
+      Gui_icons_108: -3155298023005830817
+      Gui_icons_109: -6120294834620340826
+      Gui_icons_11: 8753373305028172610
+      Gui_icons_110: -8174680267797906069
+      Gui_icons_111: -1588088144701295666
+      Gui_icons_112: -5117982976228079999
+      Gui_icons_113: -8187785645288459424
+      Gui_icons_114: 5416799319885367525
+      Gui_icons_115: 2418698956270629482
+      Gui_icons_116: -8974824905981937223
+      Gui_icons_117: 2614071990605051548
+      Gui_icons_118: 6532669924580663090
+      Gui_icons_119: -8046757755396182182
+      Gui_icons_12: -744474530901159193
+      Gui_icons_120: -272422950202411208
+      Gui_icons_121: -3583318312773862471
+      Gui_icons_122: -6814529782736635239
+      Gui_icons_123: 7271784278287304442
+      Gui_icons_124: -3500116032222662681
+      Gui_icons_125: -1679577201816186084
+      Gui_icons_126: 4180807314893728300
+      Gui_icons_127: -8441314510753380504
+      Gui_icons_128: -1641077097818156274
+      Gui_icons_129: -4855144221087334451
+      Gui_icons_13: 3105508611030417117
+      Gui_icons_130: -5502562816062548057
+      Gui_icons_131: 5149464989784560371
+      Gui_icons_132: -5326393032227009558
+      Gui_icons_133: -8690719621850119116
+      Gui_icons_134: -4492944173491041579
+      Gui_icons_135: 4885725104374785699
+      Gui_icons_136: -2105965107718570309
+      Gui_icons_137: -2763734946712236266
+      Gui_icons_138: -1226965927957452368
+      Gui_icons_139: 8182585717241399161
+      Gui_icons_14: -7275987432743972841
+      Gui_icons_140: 7203139232485927848
+      Gui_icons_141: -3084059114891445880
+      Gui_icons_142: 5158551197419764095
+      Gui_icons_143: 2459999486035689622
+      Gui_icons_144: 3041659590578805486
+      Gui_icons_145: -8382087390316268585
+      Gui_icons_146: 8120771220675614684
+      Gui_icons_147: -2883032858651016959
+      Gui_icons_148: -8005813718258713932
+      Gui_icons_149: -7329550335950109352
+      Gui_icons_15: 1914478881065548349
+      Gui_icons_150: -8438761611835743342
+      Gui_icons_151: 1528555105441251372
+      Gui_icons_152: -9217399047620196399
+      Gui_icons_153: -4648422269752614471
+      Gui_icons_154: -1045404690537334377
+      Gui_icons_155: -1370676631254669418
+      Gui_icons_156: 7442796275225039397
+      Gui_icons_157: 170191604272472586
+      Gui_icons_158: -7688547179692950190
+      Gui_icons_159: -9062108754067757994
+      Gui_icons_16: 1148885227073834888
+      Gui_icons_160: 7704740997241853576
+      Gui_icons_161: 3652070632891688345
+      Gui_icons_162: 5454957183704480096
+      Gui_icons_163: 1306876995888596586
+      Gui_icons_164: -2336600672092748099
+      Gui_icons_165: 2216617840954174731
+      Gui_icons_166: -3406328323442268163
+      Gui_icons_167: -5941522568870053549
+      Gui_icons_168: 6277439116402429556
+      Gui_icons_169: 5670300035754290375
+      Gui_icons_17: 7682127172921720543
+      Gui_icons_170: 6298086783372833144
+      Gui_icons_171: -7697499310477108410
+      Gui_icons_172: -2484077308463020668
+      Gui_icons_173: 7462691890706205452
+      Gui_icons_174: 1317065860240222156
+      Gui_icons_175: -7055368104725900768
+      Gui_icons_176: -7480517847926752738
+      Gui_icons_177: -1185701230826268567
+      Gui_icons_178: 3604885979399341113
+      Gui_icons_179: -4781864380710500397
+      Gui_icons_18: 8368782987187986998
+      Gui_icons_180: 4525911631342993539
+      Gui_icons_181: 4452001672047833926
+      Gui_icons_182: -1084377743074182031
+      Gui_icons_183: 772487377435079903
+      Gui_icons_184: -5088033339269816895
+      Gui_icons_185: -7224974929282953562
+      Gui_icons_186: -510295718572584848
+      Gui_icons_187: 6351234428495177396
+      Gui_icons_188: -1302111042197658167
+      Gui_icons_189: -3050212940250639415
+      Gui_icons_19: -2198751890808502803
+      Gui_icons_190: 5792934617697306312
+      Gui_icons_191: 1913195802706683619
+      Gui_icons_192: 5076719346711486708
+      Gui_icons_193: -8066901566385311898
+      Gui_icons_194: -804568035648887714
+      Gui_icons_195: 4712098785774032121
+      Gui_icons_196: -3606994328292752828
+      Gui_icons_197: 2737949492650554086
+      Gui_icons_198: 3475801059725265120
+      Gui_icons_199: 3289928946986858760
+      Gui_icons_2: -2981995966544319694
+      Gui_icons_20: -2899058766774061044
+      Gui_icons_200: -3884063989645939331
+      Gui_icons_201: 2274870510850002594
+      Gui_icons_202: 2062250287025161574
+      Gui_icons_203: 3647372119861769325
+      Gui_icons_204: 59769604511160998
+      Gui_icons_205: -1470754435515083258
+      Gui_icons_206: -6708313126303318992
+      Gui_icons_207: -6292427271328702467
+      Gui_icons_208: 7018552599455870347
+      Gui_icons_209: 1928799814215086043
+      Gui_icons_21: 1562234400451320965
+      Gui_icons_210: 8280904277289168659
+      Gui_icons_211: -3044162357851894405
+      Gui_icons_212: 1544048329931977241
+      Gui_icons_213: -8049920651482338713
+      Gui_icons_214: -6230873783402569333
+      Gui_icons_215: -1821465311897584119
+      Gui_icons_216: -9182756337002738467
+      Gui_icons_217: -2840085104338871910
+      Gui_icons_218: -2838751942879180823
+      Gui_icons_219: 2865522569619123714
+      Gui_icons_22: -3521379686497691921
+      Gui_icons_220: -3975968670672182149
+      Gui_icons_221: 7033597513080488949
+      Gui_icons_222: -7278352743333847906
+      Gui_icons_223: -7923992981108274216
+      Gui_icons_224: 8500456835062732118
+      Gui_icons_225: -1283462954631628318
+      Gui_icons_226: 1345264545015289481
+      Gui_icons_227: -8025392434348084512
+      Gui_icons_228: -1448012426180128040
+      Gui_icons_229: 4566701617958748246
+      Gui_icons_23: -8380857055109800028
+      Gui_icons_230: 3051987708645884331
+      Gui_icons_231: -5470195166869878959
+      Gui_icons_232: 4590559248838364331
+      Gui_icons_233: 4887728783744408907
+      Gui_icons_234: -1911554589839372609
+      Gui_icons_235: 3506515945912124680
+      Gui_icons_236: -7002377615094647429
+      Gui_icons_237: 4536183110009194576
+      Gui_icons_238: 1541023073853979464
+      Gui_icons_239: 8027363898699653624
+      Gui_icons_24: -1823006854151782391
+      Gui_icons_240: -8238808177853147730
+      Gui_icons_241: -8715764166250620248
+      Gui_icons_242: -3739055312186330486
+      Gui_icons_243: -7634827890109182078
+      Gui_icons_244: 539674706058446407
+      Gui_icons_245: -5881543092403745446
+      Gui_icons_246: -7360185786881566101
+      Gui_icons_247: -2977294842003405869
+      Gui_icons_248: 1531405974788451943
+      Gui_icons_249: 5877802358324532674
+      Gui_icons_25: -8772026935402035035
+      Gui_icons_250: -4219275965479263618
+      Gui_icons_251: -7277800904103482081
+      Gui_icons_252: 4903873991293872512
+      Gui_icons_253: -2226256309544477867
+      Gui_icons_254: 43280907049249596
+      Gui_icons_255: 8252729194860977126
+      Gui_icons_256: 324379812730932583
+      Gui_icons_26: 7533767449098400248
+      Gui_icons_27: -2658929499671105072
+      Gui_icons_28: 5595664995570889932
+      Gui_icons_29: -6591143606117775841
+      Gui_icons_3: -4376165107212449583
+      Gui_icons_30: -3425387265089660292
+      Gui_icons_31: 1018648377049972577
+      Gui_icons_32: 1672596705542700677
+      Gui_icons_33: 8702818436693217707
+      Gui_icons_34: -5498309830783870038
+      Gui_icons_35: -5669278069355211196
+      Gui_icons_36: -7062366880467775686
+      Gui_icons_37: -7244099371220694291
+      Gui_icons_38: -2483987180305983008
+      Gui_icons_39: 8464194865499309417
+      Gui_icons_4: -6827266200710748437
+      Gui_icons_40: 167671248579263899
+      Gui_icons_41: -6464650161662969234
+      Gui_icons_42: -1962055462994482883
+      Gui_icons_43: -3741180838864161775
+      Gui_icons_44: 5888993285556436900
+      Gui_icons_45: -983085452996597844
+      Gui_icons_46: 5710085695330883434
+      Gui_icons_47: 8201570741447044457
+      Gui_icons_48: -2135504402259949107
+      Gui_icons_49: -6090914593714237216
+      Gui_icons_5: 3503656243850544913
+      Gui_icons_50: 910196385314356354
+      Gui_icons_51: 8703562726888880052
+      Gui_icons_52: -7207823409079815970
+      Gui_icons_53: 6964572592751173052
+      Gui_icons_54: -7872569959494623854
+      Gui_icons_55: 3675694930223918045
+      Gui_icons_56: 642900720817767879
+      Gui_icons_57: -8088118792486020845
+      Gui_icons_58: 1491326094254088399
+      Gui_icons_59: -1824069131033857327
+      Gui_icons_6: 5637577856936207611
+      Gui_icons_60: 2634297033940036465
+      Gui_icons_61: 1119487891381966708
+      Gui_icons_62: -2487044760180369065
+      Gui_icons_63: -4556321196909950804
+      Gui_icons_64: 5534684277025885510
+      Gui_icons_65: 6055020902077153932
+      Gui_icons_66: 6562677271559202153
+      Gui_icons_67: -4437136269575372138
+      Gui_icons_68: -8989876428166902502
+      Gui_icons_69: -5539524738996378977
+      Gui_icons_7: -3395354229383550703
+      Gui_icons_70: 7924343196343741448
+      Gui_icons_71: 3597761441097639424
+      Gui_icons_72: -3428272964145038541
+      Gui_icons_73: 3283916868323190321
+      Gui_icons_74: -4056126224061523297
+      Gui_icons_75: 2661870629156975293
+      Gui_icons_76: -5353461152411235134
+      Gui_icons_77: -3200345058919179860
+      Gui_icons_78: 4920741004264911643
+      Gui_icons_79: 1862070237023635852
+      Gui_icons_8: 422647840499986378
+      Gui_icons_80: 2937951137578082172
+      Gui_icons_81: -6988629369236754456
+      Gui_icons_82: 4010621179614567433
+      Gui_icons_83: -6711517834155255909
+      Gui_icons_84: 5931408622188681864
+      Gui_icons_85: -2762890803981859942
+      Gui_icons_86: 4978388178841836669
+      Gui_icons_87: -2561304436531753888
+      Gui_icons_88: -4152976784658374267
+      Gui_icons_89: -8960908336922249272
+      Gui_icons_9: 3951286226300975124
+      Gui_icons_90: 460114851516158302
+      Gui_icons_91: -24617215605210669
+      Gui_icons_92: -2012194805984892367
+      Gui_icons_93: 3471147288395134926
+      Gui_icons_94: -4811818441065103759
+      Gui_icons_95: 3858405594075076545
+      Gui_icons_96: 1286967665210981238
+      Gui_icons_97: -7475084822095706040
+      Gui_icons_98: -190324772364607195
+      Gui_icons_99: 8739029321544938385
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
