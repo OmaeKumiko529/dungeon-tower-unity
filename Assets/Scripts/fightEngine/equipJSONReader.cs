@@ -5,8 +5,17 @@ using UnityEngine;
 //用来存储装备库数据的对象
 public class equipLibraryFile
 {
+    public equipSlotData[] slots; //槽位表
     public equipEffectData[] effects; //词条表
     public equipData[] equips; //装备表
+}
+
+[Serializable]
+//槽位本体（适用位置）
+public class equipSlotData
+{
+    public string slotID; //槽位ID，如chest.shirt
+    public string slotName; //面板显示名
 }
 
 [Serializable]
@@ -26,7 +35,7 @@ public class equipData
 {
     public string equipID; //装备在表中的ID
     public string equipName; //名称
-    public string slot; //穿戴槽位
+    public string slot; //适用位置，引用slots表
     public string desc; //描述，面板直接显示
     public statModData[] mods; //静态数值修正，只改上限
     public equipEffectRef[] effects; //触发式效果，引用词条

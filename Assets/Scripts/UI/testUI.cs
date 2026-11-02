@@ -29,9 +29,28 @@ public class testUI : MonoBehaviour
 
         if (Keyboard.current.gKey.wasPressedThisFrame) conversationWrite.WriteConv("塞莱特蕾雅","还是回教堂吧。基拉神父和威廉牧师还在礼拜堂等我们。我想吃神父的酿肉卷了。");
 
-        //测试穿装备/脱装备
-        if (Keyboard.current.hKey.wasPressedThisFrame) playerStats.SetEquip(new string[]{"drunk-coat"});
+        //数值条表现测试：1/2/3扣10 4/5/6回10 7全满
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) playerStats.Adjust(StatType.HP, -10);
 
-        if (Keyboard.current.jKey.wasPressedThisFrame) playerStats.SetEquip(new string[0]);
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) playerStats.Adjust(StatType.MP, -10);
+
+        if (Keyboard.current.digit3Key.wasPressedThisFrame) playerStats.Adjust(StatType.SD, -10);
+
+        if (Keyboard.current.digit4Key.wasPressedThisFrame) playerStats.Adjust(StatType.HP, +10);
+
+        if (Keyboard.current.digit5Key.wasPressedThisFrame) playerStats.Adjust(StatType.MP, +10);
+
+        if (Keyboard.current.digit6Key.wasPressedThisFrame) playerStats.Adjust(StatType.SD, +10);
+
+        if (Keyboard.current.digit7Key.wasPressedThisFrame) playerStats.FillUp();
+
+        //测试穿装备/脱装备：h内衬 j外甲 k武器 l全脱
+        if (Keyboard.current.hKey.wasPressedThisFrame) playerStats.Equip("drunk-coat");
+
+        if (Keyboard.current.jKey.wasPressedThisFrame) playerStats.Equip("white-knight-armor");
+
+        if (Keyboard.current.kKey.wasPressedThisFrame) playerStats.Equip("holy-sword");
+
+        if (Keyboard.current.lKey.wasPressedThisFrame) playerStats.SetEquip(new string[0]);
     }
 }

@@ -7,6 +7,9 @@ public class equipLibrary : MonoBehaviour
 
     [SerializeField] private equipJSONReader reader; //装备库读取器
 
+    //槽位表
+    private readonly Dictionary<string, equipSlotData> slotTable = new();
+
     //装备表
     private readonly Dictionary<string, equipData> equipTable = new();
 
@@ -23,15 +26,35 @@ public class equipLibrary : MonoBehaviour
         Load(reader.ReadEquipLibrary());
     }
 
-    //注册两张表，顺便把写错的ID先报出来
+    //注册三张表，顺便把写错的ID先报出来
     private void Load(equipLibraryFile file)
     {
         if (file == null) return;
 
         equipTable.Clear();
         effectTable.Clear();
+        slotTable.Clear();
 
-        //先注册词条
+        //先注册槽位
+        if (file.slots != null)
+        {
+            foreach (var slot in file.slots)
+            {
+                if (string.IsNullOrWhiteSpace(slot.slotID))
+                {
+                    Debug.LogError("equipLibrary.Load()里有槽位没有slotID");
+                    continue;
+                }
+                if (slotTable.ContainsKey(slot.slotID))
+                {
+                    Debug.LogError($"equipLibrary.Load()里槽位ID重复:{slot.slotID}");
+                    continue;
+                }
+                slotTable[slot.slotID] = slot;
+            }
+        }
+
+        //然后注册词条
         if (file.effects != null)
         {
             foreach (var effect in file.effects)
@@ -67,6 +90,16 @@ public class equipLibrary : MonoBehaviour
                 }
                 equipTable[equip.equipID] = equip;
 
+                //装备必须有一个存在的适用位置
+                if (string.IsNullOrWhiteSpace(equip.slot))
+                {
+                    Debug.LogError($"装备{equip.equipID}没有配置适用位置");
+                }
+                else if (!slotTable.ContainsKey(equip.slot))
+                {
+                    Debug.LogError($"装备{equip.equipID}引用了不存在的槽位:{equip.slot}");
+                }
+
                 if (equip.effects == null) continue;
                 foreach (var reference in equip.effects)
                 {
@@ -93,6 +126,14 @@ public class equipLibrary : MonoBehaviour
         if (effectTable.TryGetValue(effectID, out var effect)) return effect;
 
         Debug.LogError($"equipLibrary.GetEffect()未配置的词条ID:{effectID}");
+        return null;
+    }
+
+    public equipSlotData GetSlot(string slotID)
+    {
+        if (slotTable.TryGetValue(slotID, out var slot)) return slot;
+
+        Debug.LogError($"equipLibrary.GetSlot()未配置的槽位ID:{slotID}");
         return null;
     }
 
