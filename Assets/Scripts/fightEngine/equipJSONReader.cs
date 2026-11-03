@@ -35,10 +35,10 @@ public class equipData
 {
     public string equipID; //装备在表中的ID
     public string equipName; //名称
-    public string slot; //适用位置，引用slots表
-    public string desc; //描述，面板直接显示
+    public string slot; //适用位置
+    public string desc; //描述
     public statModData[] mods; //静态数值修正，只改上限
-    public equipEffectRef[] effects; //触发式效果，引用词条
+    public equipEffectRef[] effects; //效果
 }
 
 [Serializable]
@@ -50,11 +50,11 @@ public class statModData
 }
 
 [Serializable]
-//装备身上的词条实例：词条模板 + 这次用的参数
+//词条实例
 public class equipEffectRef
 {
     public string effectID; //引用effects表
-    public int value; //这次用的数值
+    public int value;
     public string damageType; //这次用的伤害类型，可空
 }
 

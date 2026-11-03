@@ -582,6 +582,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 659932910}
   m_CullTransparentMesh: 1
+--- !u!1 &740745925
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 740745926}
+  - component: {fileID: 740745928}
+  - component: {fileID: 740745927}
+  m_Layer: 5
+  m_Name: packageBase
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &740745926
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740745925}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1842758357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -0.000030518, y: 24.862}
+  m_SizeDelta: {x: 2480.6147, y: 1440}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &740745927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740745925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 1856577578585131990, guid: b2d54faafb570764bbacdc75bbacff0a, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &740745928
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740745925}
+  m_CullTransparentMesh: 1
 --- !u!1 &806356283
 GameObject:
   m_ObjectHideFlags: 0
@@ -760,6 +835,7 @@ MonoBehaviour:
   indexJson: {fileID: 4900000, guid: 303e99f3307fa1b41802ecebc8fef514, type: 3}
   conversationWrite: {fileID: 1774762376}
   heroChanges: {fileID: 1117095726}
+  playerStats: {fileID: 1526735903}
 --- !u!4 &989173398
 Transform:
   m_ObjectHideFlags: 0
@@ -944,13 +1020,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1572159819}
   m_Father: {fileID: 1842758357}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -911, y: -343}
-  m_SizeDelta: {x: 809.4899, y: 1698.0898}
+  m_AnchoredPosition: {x: -851, y: -282}
+  m_SizeDelta: {x: 979.0225, y: 2053.7231}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1117095726
 MonoBehaviour:
@@ -964,9 +1041,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 239ffe4790ae09043a10a3138f5fdfbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::heroChanges
-  seletrea_normal: {fileID: 919317516775547180, guid: 01576c48872eaaa4fab08abc1af33855, type: 3}
-  seletrea_shy: {fileID: -6766451453064406742, guid: ec02443633f17414ab75da85e4b17da1, type: 3}
   hero: {fileID: 1117095727}
+  heroMask: {fileID: 1572159820}
 --- !u!114 &1117095727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -987,7 +1063,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 919317516775547180, guid: 01576c48872eaaa4fab08abc1af33855, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ed66e8b33038ffe42a0b3f31cd746988, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1081,6 +1157,150 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1133398582}
   m_CullTransparentMesh: 1
+--- !u!114 &1377000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1133398582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1133398584}
+  statType: 0
+  arcane: 0
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.72, g: 0.11, b: 0.15, a: 1}
+  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
+  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
+  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
+  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
+--- !u!114 &1377000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608056583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1608056585}
+  statType: 1
+  arcane: 1
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.2980392, g: 0.2980392, b: 0.7215686, a: 1}
+  goldColor: {r: 0.55, g: 0.95, b: 1, a: 1}
+  hotColor: {r: 0.45, g: 0.95, b: 1, a: 1}
+  emberColor: {r: 0.55, g: 0.3, b: 1, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.92, b: 1, a: 1}
+  healNumberColor: {r: 0.55, g: 1, b: 0.92, a: 1}
+  ghostColor: {r: 0.55, g: 0.85, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
+--- !u!114 &1377000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053391815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::statBarView
+  fillImage: {fileID: 1053391817}
+  statType: 2
+  arcane: 0
+  numberFont: {fileID: 0}
+  paperColor: {r: 0.7607843, g: 0.1058824, b: 0.5568628, a: 1}
+  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
+  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
+  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
+  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
+  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
+  slope: 0.45
+  edgeY0: -24
+  edgeY1: 92
+  damageChaseTime: 0.12
+  healChaseTime: 0.35
+  ghostDelay: 0.12
+  ghostStiffness: 150
+  ghostDamping: 0.86
+  tearAmp: 0.035
+  tearFreq: 26
+  tearLife: 0.55
+  hotLife: 0.16
+  warpAmp: 10
+  warpLife: 0.3
+  idleAmp: 0.9
+  kintsugiLife: 0.9
+  seamWidth: 0.012
+  scarLife: 4
+  fiber: 0.15
+  numberSize: 42
+  numberRise: 48
+  numberLife: 0.62
+  mergeWindow: 0.2
+  flakeCount: 36
+  numberCount: 6
 --- !u!1 &1526735901
 GameObject:
   m_ObjectHideFlags: 0
@@ -1136,6 +1356,9 @@ MonoBehaviour:
   hpBarFill: {fileID: 1133398584}
   mpBarFill: {fileID: 1608056585}
   sdBarFill: {fileID: 1053391817}
+  hpBarView: {fileID: 1377000001}
+  mpBarView: {fileID: 1377000002}
+  sdBarView: {fileID: 1377000003}
   initialStats:
   - type: 0
     max: 20
@@ -1144,12 +1367,9 @@ MonoBehaviour:
     max: 20
     initial: 20
   - type: 2
-    max: 20
+    max: 100
     initial: 5
   equipLibrary: {fileID: 989173400}
-  hpBarView: {fileID: 1377000001}
-  mpBarView: {fileID: 1377000002}
-  sdBarView: {fileID: 1377000003}
 --- !u!114 &1526735904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1165,6 +1385,81 @@ MonoBehaviour:
   playerStats: {fileID: 1526735903}
   heroChanges: {fileID: 1117095726}
   conversationWrite: {fileID: 1774762376}
+--- !u!1 &1572159818
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1572159819}
+  - component: {fileID: 1572159821}
+  - component: {fileID: 1572159820}
+  m_Layer: 5
+  m_Name: mask
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1572159819
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572159818}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1117095725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0.00012207}
+  m_SizeDelta: {x: 979.0225, y: 2053.723}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1572159820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572159818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.6666667}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 0
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1572159821
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572159818}
+  m_CullTransparentMesh: 1
 --- !u!1 &1585340157
 GameObject:
   m_ObjectHideFlags: 0
@@ -1380,6 +1675,7 @@ GameObject:
   - component: {fileID: 1842758356}
   - component: {fileID: 1842758355}
   - component: {fileID: 1842758354}
+  - component: {fileID: 1842758358}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1467,6 +1763,8 @@ RectTransform:
   - {fileID: 1117095725}
   - {fileID: 1526735902}
   - {fileID: 1774762375}
+  - {fileID: 1941579694}
+  - {fileID: 740745926}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1474,6 +1772,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1842758358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842758353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5862037dee484790bb1fe78c1b31b4e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::packageUI
+  packageIcon: {fileID: 1941579694}
+  packageBase: {fileID: 740745927}
+  animTime: 0.3
+  iconMargin: 40
+  baseStartScale: 0.8
+  iconExitScale: 1.4
 --- !u!1 &1849031413
 GameObject:
   m_ObjectHideFlags: 0
@@ -1785,6 +2101,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1925726438}
   m_CullTransparentMesh: 1
+--- !u!1 &1941579693
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1941579694}
+  - component: {fileID: 1941579696}
+  - component: {fileID: 1941579695}
+  m_Layer: 5
+  m_Name: packageIcon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1941579694
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941579693}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1842758357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 1023, y: 596.5}
+  m_SizeDelta: {x: 514, y: 247}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1941579695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941579693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 3bd8775ab9ca4744b885ef4dee52a49d, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1941579696
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941579693}
+  m_CullTransparentMesh: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1794,145 +2185,3 @@ SceneRoots:
   - {fileID: 913329630}
   - {fileID: 1842758357}
   - {fileID: 989173398}
---- !u!114 &1377000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1133398582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::statBarView
-  fillImage: {fileID: 1133398584}
-  statType: 0
-  numberFont: {fileID: 0}
-  paperColor: {r: 0.72, g: 0.11, b: 0.15, a: 1}
-  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
-  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
-  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
-  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
-  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
-  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
-  slope: 0.45
-  edgeY0: -24
-  edgeY1: 92
-  damageChaseTime: 0.12
-  healChaseTime: 0.35
-  ghostDelay: 0.12
-  ghostStiffness: 150
-  ghostDamping: 0.86
-  tearAmp: 0.035
-  tearFreq: 26
-  tearLife: 0.55
-  hotLife: 0.16
-  warpAmp: 10
-  warpLife: 0.3
-  idleAmp: 0.9
-  kintsugiLife: 0.9
-  seamWidth: 0.012
-  scarLife: 4
-  fiber: 0.15
-  numberSize: 42
-  numberRise: 48
-  numberLife: 0.62
-  mergeWindow: 0.2
-  flakeCount: 36
-  numberCount: 6
---- !u!114 &1377000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1608056583}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::statBarView
-  fillImage: {fileID: 1608056585}
-  statType: 1
-  arcane: 1
-  numberFont: {fileID: 0}
-  paperColor: {r: 0.2980392, g: 0.2980392, b: 0.7215686, a: 1}
-  goldColor: {r: 0.55, g: 0.95, b: 1, a: 1}
-  hotColor: {r: 0.45, g: 0.95, b: 1, a: 1}
-  emberColor: {r: 0.55, g: 0.3, b: 1, a: 1}
-  damageNumberColor: {r: 0.62, g: 0.92, b: 1, a: 1}
-  healNumberColor: {r: 0.55, g: 1, b: 0.92, a: 1}
-  ghostColor: {r: 0.55, g: 0.85, b: 1, a: 0.3}
-  slope: 0.45
-  edgeY0: -24
-  edgeY1: 92
-  damageChaseTime: 0.12
-  healChaseTime: 0.35
-  ghostDelay: 0.12
-  ghostStiffness: 150
-  ghostDamping: 0.86
-  tearAmp: 0.035
-  tearFreq: 26
-  tearLife: 0.55
-  hotLife: 0.16
-  warpAmp: 10
-  warpLife: 0.3
-  idleAmp: 0.9
-  kintsugiLife: 0.9
-  seamWidth: 0.012
-  scarLife: 4
-  fiber: 0.15
-  numberSize: 42
-  numberRise: 48
-  numberLife: 0.62
-  mergeWindow: 0.2
-  flakeCount: 36
-  numberCount: 6
---- !u!114 &1377000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1053391815}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4692e08ad4653f48b837a8889be2a5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::statBarView
-  fillImage: {fileID: 1053391817}
-  statType: 2
-  numberFont: {fileID: 0}
-  paperColor: {r: 0.7607843, g: 0.1058824, b: 0.5568628, a: 1}
-  goldColor: {r: 1, g: 0.79, b: 0.36, a: 1}
-  hotColor: {r: 1, g: 0.96, b: 0.88, a: 1}
-  emberColor: {r: 1, g: 0.3, b: 0.12, a: 1}
-  damageNumberColor: {r: 0.62, g: 0.08, b: 0.12, a: 1}
-  healNumberColor: {r: 1, g: 0.87, b: 0.56, a: 1}
-  ghostColor: {r: 1, g: 1, b: 1, a: 0.3}
-  slope: 0.45
-  edgeY0: -24
-  edgeY1: 92
-  damageChaseTime: 0.12
-  healChaseTime: 0.35
-  ghostDelay: 0.12
-  ghostStiffness: 150
-  ghostDamping: 0.86
-  tearAmp: 0.035
-  tearFreq: 26
-  tearLife: 0.55
-  hotLife: 0.16
-  warpAmp: 10
-  warpLife: 0.3
-  idleAmp: 0.9
-  kintsugiLife: 0.9
-  seamWidth: 0.012
-  scarLife: 4
-  fiber: 0.15
-  numberSize: 42
-  numberRise: 48
-  numberLife: 0.62
-  mergeWindow: 0.2
-  flakeCount: 36
-  numberCount: 6
