@@ -1,16 +1,16 @@
 fileFormatVersion: 2
-guid: 611b23f2bcb7f6a478cf2fdeca395e1f
+guid: 616db4403bd660c4dbffd16d40b9eecc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2331246272242820871
-    second: SdBar_0
+      213: 7163218233476793913
+    second: statBar_0
   - first:
-      213: 6808393999246489610
-    second: SdBar_1
+      213: 1327393944073969896
+    second: statBar_1
   - first:
-      213: -7006836040460825483
-    second: SdBar_2
+      213: -6218321665263585006
+    second: statBar_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -106,13 +106,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SdBar_0
+      name: statBar_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 1
-        width: 28
-        height: 45
+        x: 20
+        y: 327
+        width: 661
+        height: 362
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -121,20 +121,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 707acf412204a5020800000000000000
-      internalID: 2331246272242820871
+      spriteID: 9364cfee70dd86360800000000000000
+      internalID: 7163218233476793913
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: SdBar_1
+      name: statBar_1
       rect:
         serializedVersion: 2
-        x: 36
-        y: 10
-        width: 38
-        height: 46
+        x: 30
+        y: 247
+        width: 651
+        height: 203
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,20 +143,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a08fcf715464c7e50800000000000000
-      internalID: 6808393999246489610
+      spriteID: 8e0a88162c9db6210800000000000000
+      internalID: 1327393944073969896
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: SdBar_2
+      name: statBar_2
       rect:
         serializedVersion: 2
-        x: 93
-        y: 33
-        width: 502
-        height: 217
+        x: 25
+        y: 63
+        width: 652
+        height: 187
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -165,8 +165,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 57c8de8beb7b2ce90800000000000000
-      internalID: -7006836040460825483
+      spriteID: 21939da346514b9a0800000000000000
+      internalID: -6218321665263585006
       vertices: []
       indices: 
       edges: []
@@ -185,9 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SdBar_0: 2331246272242820871
-      SdBar_1: 6808393999246489610
-      SdBar_2: -7006836040460825483
+      statBar_0: 7163218233476793913
+      statBar_1: 1327393944073969896
+      statBar_2: -6218321665263585006
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
