@@ -114,3 +114,8 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 # Private docs, do not commit
 /docs/
+
+# Sample Game
+/Degress Of Lewdity/
+# Affinity 临时锁文件
+*.af~lock~

@@ -68,8 +68,8 @@ public class playerStats : MonoBehaviour
         RefreshStats();
     }
 
-    //通用方法
-    public void Adjust(StatType type, int delta)
+    //通用方法，min为下限
+    public void Adjust(StatType type, int delta, int min = 0)
     {
         //先做类型判断
         if(!Stats.TryGetValue(type, out var data))
@@ -77,12 +77,31 @@ public class playerStats : MonoBehaviour
             Debug.LogWarning($"在StatType中未配置的数值类型:{type}");
             return;
         }
-        data.current = Mathf.Clamp(data.current + delta, 0, data.max);
+
+        //下限不能高过上限
+        int floor = Mathf.Min(min, data.max);
+        data.current = Mathf.Clamp(data.current + delta, floor, data.max);
 
         //然后刷新一遍
         RefreshHPBar();
         RefreshMPBar();
         RefreshSDBar();
+    }
+
+    //给剧情判定用，取当前值和上限
+    public bool TryGetStat(StatType type, out int current, out int max)
+    {
+        //没配置的数值直接返回
+        if(!Stats.TryGetValue(type, out var data))
+        {
+            current = 0;
+            max = 0;
+            return false;
+        }
+
+        current = data.current;
+        max = data.max;
+        return true;
     }
 
     //穿戴统一入口：装备按自己的适用位置上身，同槽旧装备被顶掉

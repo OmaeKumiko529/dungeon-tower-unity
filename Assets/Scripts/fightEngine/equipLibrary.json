@@ -58,7 +58,7 @@
                 { "stat": "sdMax", "value": 10 }
             ],
             "effects": [
-                { "effectID": "reduce-damage", "value": 2, "damageType": "magic" },
+                { "effectID": "reduce-damage", "value": 2, "damageType": "magic" }
             ]
         }
     ]
