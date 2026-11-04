@@ -53,7 +53,11 @@
             "nodeID":8,
             "characterName":"旁白",
             "text":"你背着背包走出内城，街道两旁是商店和酒馆，街道上人来人往，熙熙攘攘。",
-            "isMask":true
+            "isMask":true,
+            "addItem":[
+                { "id":"potion-hp", "count":2 },
+                { "id":"bandage", "count":3 }
+            ]
         },
         {
             "nodeID":9,

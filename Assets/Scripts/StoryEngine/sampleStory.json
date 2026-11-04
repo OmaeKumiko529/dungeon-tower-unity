@@ -183,6 +183,15 @@
         },
         {
             "nodeID":30,
+            "characterName":"玛尼",
+            "text":"对了，这个给你。是我从教堂的储藏室里偷出来的。",
+            "isMask":true,
+            "addItem":[
+                { "id":"potion-mp", "count":1 }
+            ]
+        },
+        {
+            "nodeID":31,
             "characterName":"塞莱特蕾雅",
             "text":"……谢谢你，玛尼。回去吧，神父该等急了。",
             "artChanges":"seletrea_normal"

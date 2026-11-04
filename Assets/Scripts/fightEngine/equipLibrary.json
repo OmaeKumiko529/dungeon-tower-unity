@@ -19,10 +19,25 @@
             "text": "受到{damageType}伤害时，减免{value}点"
         },
         {
-            "effectID": "heal-on-equip",
+            "effectID": "tease",
             "trigger": "equip",
-            "op": "heal",
-            "text": "穿上时回复{value}点HP"
+            "op": "tease",
+            "name": "挑逗",
+            "text": "由于衣物的特殊材质，你的身体部位无时无刻不在被刺激。你的SD将会持续增长。"
+        },
+        {
+            "effectID":  "temptation",
+            "trigger": "equip",
+            "op": "temptation",
+            "name": "诱惑",
+            "text": "理论上来说也算色情制品。"
+        },
+        {
+            "effectID": "holiness",
+            "trigger": "equip",
+            "op": "holiness",
+            "name": "圣洁",
+            "text": "装备提供的加成会依据贞洁情况而变化。使用者越贞洁，装备就越强大。"
         }
     ],
     "equips": [
@@ -31,6 +46,8 @@
             "equipName": "醉酒者的厚外套",
             "slot": "chest.shirt",
             "desc": "沾满酒气的厚外套，意外地挡打。",
+            "icon": 66,
+            "prop": "charm",
             "mods": [
                 { "stat": "maxHp", "value": 3 }
             ],
@@ -43,22 +60,43 @@
             "equipName": "圣剑",
             "slot": "hand.weapon",
             "desc": "成年礼时被授予的圣剑，异常光辉。",
+            "icon": 40,
+            "prop": "holy",
             "mods": [
                 { "stat": "maxMp", "value": 20 }
             ],
-            "effects": []
+            "effects": [
+                { "effectID": "holiness", "level": 5 }
+            ]
         },
         {
             "equipID": "white-knight-armor",
             "equipName": "白骑士甲",
             "slot": "chest.armor",
             "desc": "骑士团的制式胸甲。",
+            "icon": 78,
+            "prop": "physical",
             "mods": [
                 { "stat": "maxHp", "value": 8 },
                 { "stat": "sdMax", "value": 10 }
             ],
             "effects": [
                 { "effectID": "reduce-damage", "value": 2, "damageType": "magic" }
+            ]
+        },
+        {
+            "equipID": "tentacles-cloth-shirt",
+            "equipName": "触手服上装",
+            "slot": "chest.shirt",
+            "desc": "由触手制成的神秘服装。滑腻的触手会一直挑逗娇嫩的乳头。",
+            "icon": 80,
+            "prop": "charm",
+            "mods": [
+                { "stat": "maxMp", "value": 20 },
+                { "stat": "maxHp", "value": 30 }
+            ],
+            "effects": [
+                { "effectID": "tease", "level": 3 }
             ]
         }
     ]
