@@ -21,6 +21,7 @@ public class StoryNode
     public bool fight;
     public string fightID;
     public StoryStatAdjust[] adjust; //数值变化列表
+    public StoryItemAdd[] addItem; //发放物品列表，道具和装备都走这里
     public bool isMask; //是否显示立绘遮罩
     public StoryTextRule[] textRules; //按数值切换文案
 }
@@ -32,6 +33,14 @@ public class StoryStatAdjust
     public string stat; //HP/MP/SD
     public int value; //增减量
     public int min; //调整后的下限
+}
+
+[Serializable]
+//单条物品发放
+public class StoryItemAdd
+{
+    public string id; //道具填itemID，装备填equipID，类型以packageSystem的index为准
+    public int count; //数量，<=0或不写按1处理
 }
 
 [Serializable]

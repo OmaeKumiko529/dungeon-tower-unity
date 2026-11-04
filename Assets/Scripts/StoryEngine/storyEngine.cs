@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 [Serializable]
@@ -23,6 +24,12 @@ public class storyEngine : MonoBehaviour
 
     [Header("数值变化")]
     [SerializeField] private playerStats playerStats;
+
+    [Header("背包")]
+    [SerializeField] private packageSystem packageSystem;
+
+    [Header("获得物品提示")]
+    [SerializeField] private getBoxUI getBoxUI;
 
     //当前加载的剧情
     private StoryFile currentStory;
@@ -98,8 +105,11 @@ public class storyEngine : MonoBehaviour
             if(!string.IsNullOrWhiteSpace(node.artChanges)) heroChanges.heroChange(node.artChanges);
         }
 
-        //最后结算数值变化
+        //结算数值变化
         applyAdjust(node.adjust);
+
+        //结算物品发放
+        applyAddItem(node.addItem);
 
         //最后结算遮罩
         applyMask(node.isMask);
@@ -143,6 +153,61 @@ public class storyEngine : MonoBehaviour
             }
             playerStats.Adjust(type, item.value, item.min);
         }
+    }
+
+    //应用剧情节点的物品发放
+    private void applyAddItem(StoryItemAdd[] addItem)
+    {
+        //没配置就跳过
+        if (addItem == null || addItem.Length == 0) return;
+
+        if (packageSystem == null)
+        {
+            Debug.LogError("剧情节点配置了addItem，但尚未指定packageSystem");
+            return;
+        }
+
+        //这次实际放进背包的条目，用于弹窗提示
+        List<string> gotLines = new List<string>();
+
+        foreach (StoryItemAdd item in addItem)
+        {
+            if (item == null) continue;
+            if (string.IsNullOrWhiteSpace(item.id))
+            {
+                Debug.LogWarning("剧情addItem里有一条记录没有id");
+                continue;
+            }
+
+            //不写count时按1处理
+            int count = item.count > 0 ? item.count : 1;
+
+            //类型以背包index为准，未登记的ID由packageSystem报错
+            if (!packageSystem.TryGetType(item.id, out ItemType type)) continue;
+
+            //按实际放进背包的数量提示，堆叠溢出时不会虚报
+            int granted = type == ItemType.Equipment
+                ? packageSystem.AddEquip(item.id, count)
+                : packageSystem.AddItem(item.id, count);
+
+            //一件都没放进去就不提示
+            if (granted <= 0) continue;
+
+            string name = packageSystem.GetDisplayName(item.id);
+            gotLines.Add($"获得了{granted}个{name}");
+        }
+
+        if (gotLines.Count == 0) return;
+
+        //提示窗没连线就只发物品不弹窗
+        if (getBoxUI == null)
+        {
+            Debug.LogWarning("剧情发放了物品，但尚未指定getBoxUI，获得物品提示不会显示");
+            return;
+        }
+
+        //一次获得多条就换行展示
+        getBoxUI.Show(string.Join("\n", gotLines));
     }
 
     //解析节点最终显示的文本
@@ -258,6 +323,9 @@ public class storyEngine : MonoBehaviour
         if (Keyboard.current != null &&
             Keyboard.current.enterKey.wasPressedThisFrame)
         {
+            //弹窗还占着时，这一下Enter交给弹窗关闭，不推进剧情
+            if (getBoxUI != null && getBoxUI.IsBlockingInput) return;
+
             currentNodeIndex++;
             writeStory();
         }

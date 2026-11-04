@@ -1,0 +1,49 @@
+{
+    "index": [
+        { "type": "Consumable", "id": "potion-hp" },
+        { "type": "Consumable", "id": "potion-mp" },
+        { "type": "Consumable", "id": "bandage" },
+        { "type": "Quest", "id": "iron-key" },
+        { "type": "Material", "id": "torn-page" },
+        { "type": "Equipment", "id": "holy-sword" },
+        { "type": "Equipment", "id": "drunk-coat" },
+        { "type": "Equipment", "id": "white-knight-armor" }
+    ],
+    "items": [
+        {
+            "itemID": "potion-hp",
+            "itemName": "治疗药水",
+            "itemDescription": "回复少量HP。",
+            "maxStack": 99,
+            "icon": 60
+        },
+        {
+            "itemID": "potion-mp",
+            "itemName": "魔力药水",
+            "itemDescription": "回复少量MP。",
+            "maxStack": 99,
+            "icon": 210
+        },
+        {
+            "itemID": "bandage",
+            "itemName": "绷带",
+            "itemDescription": "止血用的绷带。",
+            "maxStack": 20,
+            "icon": 235
+        },
+        {
+            "itemID": "iron-key",
+            "itemName": "铁钥匙",
+            "itemDescription": "能打开某扇铁门的旧钥匙。",
+            "maxStack": 0,
+            "icon": 110
+        },
+        {
+            "itemID": "torn-page",
+            "itemName": "残页",
+            "itemDescription": "从旧书上撕下来的一页。",
+            "maxStack": 50,
+            "icon": 214
+        }
+    ]
+}

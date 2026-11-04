@@ -100,6 +100,9 @@ public class packageUI : MonoBehaviour
         //收好装饰并排到底图之上
         prepareDecor();
 
+        //背包底图上的物品格子
+        buildGrid();
+
         //记录两个按键的原位
         iconHome = packageIcon.anchoredPosition;
         iconHomeScale = packageIcon.localScale;
@@ -110,6 +113,19 @@ public class packageUI : MonoBehaviour
         openAmount = 0f;
         applyOpen(openAmount);
         packageBase.gameObject.SetActive(false);
+    }
+
+    //背包底图上挂着的物品格子组件，打开时初始化
+    private void buildGrid()
+    {
+        packageGridUI grid = packageBase.GetComponent<packageGridUI>();
+        if (grid == null)
+        {
+            Debug.LogError("packageBase上没有挂packageGridUI，背包格子不会显示");
+            return;
+        }
+
+        grid.Initialize();
     }
 
     private void Update()
@@ -172,14 +188,13 @@ public class packageUI : MonoBehaviour
         packageKey.localScale = packageIcon.localScale;
     }
 
-    //自动建一层全屏遮罩，盖住背景但低于背包键
+    //自动建一层全屏遮罩，盖住背景和立绘，但压在背包纸面之下
     private void buildMask()
     {
         GameObject maskObject = new GameObject("packageMask", typeof(RectTransform));
-        maskObject.transform.SetParent(packageIcon.parent, false);
-        //压在底图与按键之下，只盖背景画面
-        int panelIndex = Mathf.Min(packageIcon.GetSiblingIndex(), packageBase.transform.GetSiblingIndex());
-        maskObject.transform.SetSiblingIndex(panelIndex);
+        //挂在Canvas下才能铺满整屏；排在背包纸面前面，纸面保持原样
+        maskObject.transform.SetParent(transform, false);
+        maskObject.transform.SetSiblingIndex(packageBase.transform.GetSiblingIndex());
 
         packageMask = maskObject.AddComponent<Image>();
         //黑色底，靠alpha控制浓淡

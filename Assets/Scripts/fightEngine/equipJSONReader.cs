@@ -37,6 +37,8 @@ public class equipData
     public string equipName; //名称
     public string slot; //适用位置
     public string desc; //描述
+    public int icon; //图标：Gui_icons里切出来的精灵序号
+    public string prop; //词条标签：holy/physical/charm，对应Resources/UI/equipProp里的三张图
     public statModData[] mods; //静态数值修正，只改上限
     public equipEffectRef[] effects; //效果
 }
