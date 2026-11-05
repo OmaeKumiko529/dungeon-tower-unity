@@ -5,7 +5,16 @@
             "nodeID":0,
             "characterName":"塞莱特蕾雅",
             "text":"还是回教堂吧。基拉神父和威廉牧师还在礼拜堂等我们。我想吃神父的酿肉卷了。",
-            "artChanges":"seletrea_normal"
+            "artChanges":"seletrea_normal",
+            "addItem":[
+                { "id":"holy-sword", "count":1 },
+                { "id":"potion-mp", "count":5 },
+                { "id":"torn-page", "count":22 },
+                { "id":"bandage", "count":3 },
+                { "id":"white-knight-armor", "count":1 },
+                { "id":"drunk-coat", "count":1 },
+                { "id":"iron-key", "count":1 }
+            ]
         },
         {
             "nodeID":1,
