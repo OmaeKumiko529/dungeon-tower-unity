@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -11,6 +12,7 @@ public class packageUI : MonoBehaviour
     [SerializeField] private RectTransform packageIcon; //背包底板
     [SerializeField] private RectTransform packageKey; //B键底板，没指定就自动叠
     [SerializeField] private Image packageBase; //背包底图
+    [SerializeField] private Transform gameplayHud; //打开背包时要收起来的HUD根节点
 
     [Header("动画参数")]
     [SerializeField] private float animTime = 0.42f; //单程时长
@@ -39,18 +41,6 @@ public class packageUI : MonoBehaviour
     [Header("背景遮罩")]
     [SerializeField] private float maskOpacity = 0.6f; //遮罩不透明度
 
-    [Header("底板装饰")]
-    [SerializeField] private RectTransform packageArt; //装饰容器，留空自动找父节点
-    [SerializeField] private RectTransform[] decorations = new RectTransform[0]; //叠在底图上的装饰
-    [SerializeField] private float decorDelay = 0.22f; //装饰滞后于底图的比例
-    [SerializeField] private float decorStagger = 0.12f; //装饰之间错开的比例
-    [SerializeField] private float decorScaleFrom = 0.82f; //装饰起始缩放
-    [SerializeField] private float decorRise = 30f; //装饰起跳高度
-    [SerializeField] private float decorSlide = 60f; //装饰横向滑入距离
-    [SerializeField] private float decorAngle = 4f; //装饰起跳旋转
-    [SerializeField] private float decorIdleAngle = 0.8f; //打开后装饰呼吸扭动
-    [SerializeField] private float decorIdleBob = 2f; //打开后装饰呼吸浮动
-
     //开合进度，0关1开
     private float openAmount;
     //开合目标
@@ -75,12 +65,8 @@ public class packageUI : MonoBehaviour
     private Image packageMask;
     //待机微动淡入进度
     private float idleFade;
-    //装饰原位
-    private Vector2[] decorHome;
-    //装饰原始缩放
-    private Vector3[] decorHomeScale;
-    //装饰淡入组件
-    private CanvasGroup[] decorGroups;
+    //HUD里除背包按键外的子节点
+    private Transform[] hudParts = new Transform[0];
 
     private void Start()
     {
@@ -97,11 +83,11 @@ public class packageUI : MonoBehaviour
         //先铺背景遮罩，再关底图
         buildMask();
 
-        //收好装饰并排到底图之上
-        prepareDecor();
-
         //背包底图上的物品格子
         buildGrid();
+
+        //先缓存HUD，开背包时整块收起来
+        cacheHudParts();
 
         //记录两个按键的原位
         iconHome = packageIcon.anchoredPosition;
@@ -134,12 +120,6 @@ public class packageUI : MonoBehaviour
         if (toggleRoutine == null && openAmount <= 0f && packageIcon != null && packageKey != null)
         {
             applyIdle();
-        }
-
-        //打开后装饰轻轻呼吸
-        if (toggleRoutine == null && openAmount >= 1f)
-        {
-            applyDecorIdle();
         }
 
         //B键开合背包
@@ -209,57 +189,6 @@ public class packageUI : MonoBehaviour
         maskRect.offsetMax = Vector2.zero;
     }
 
-    //收装饰：记原位、补淡入组件、排到底图之上
-    private void prepareDecor()
-    {
-        if (decorations == null || decorations.Length == 0) return;
-
-        decorHome = new Vector2[decorations.Length];
-        decorHomeScale = new Vector3[decorations.Length];
-        decorGroups = new CanvasGroup[decorations.Length];
-
-        //没填容器就自动认装饰的父节点
-        if (packageArt == null && decorations[0] != null)
-        {
-            RectTransform parent = decorations[0].parent as RectTransform;
-            if (parent != null && parent != packageBase.transform.parent) packageArt = parent;
-        }
-
-        //装饰要压在底图之上，按键之下
-        int baseIndex = packageBase.transform.GetSiblingIndex();
-        if (packageArt != null)
-        {
-            //装饰挂在一个容器下，只排容器
-            packageArt.SetSiblingIndex(baseIndex + 1);
-            packageArt.gameObject.SetActive(false);
-        }
-        else
-        {
-            for (int i = 0; i < decorations.Length; i++)
-            {
-                if (decorations[i] == null) continue;
-                decorations[i].SetSiblingIndex(baseIndex + 1 + i);
-            }
-        }
-
-        //记下原样，默认关掉
-        for (int i = 0; i < decorations.Length; i++)
-        {
-            if (decorations[i] == null) continue;
-            decorHome[i] = decorations[i].anchoredPosition;
-            decorHomeScale[i] = decorations[i].localScale;
-
-            CanvasGroup group = decorations[i].GetComponent<CanvasGroup>();
-            if (group == null) group = decorations[i].gameObject.AddComponent<CanvasGroup>();
-            group.alpha = 0f;
-            group.interactable = false;
-            group.blocksRaycasts = false;
-            decorGroups[i] = group;
-
-            decorations[i].gameObject.SetActive(false);
-        }
-    }
-
     //退出落点=画布右上角外侧
     private void buildIconOutPoint()
     {
@@ -286,7 +215,6 @@ public class packageUI : MonoBehaviour
                            area.rect.height / 2 + size.y / 2 + iconMargin);
     }
 
-    //开合动画
     private IEnumerator toggleAnim(float target)
     {
         //打开时先显示底图
@@ -370,25 +298,6 @@ public class packageUI : MonoBehaviour
                                              iconHomeScale.z);
     }
 
-    //打开后装饰轻轻呼吸，从原位算出，不会越漂越远
-    private void applyDecorIdle()
-    {
-        if (decorations == null || decorations.Length == 0 || decorHome == null) return;
-
-        float time = Time.time * idleSpeed;
-        for (int i = 0; i < decorations.Length; i++)
-        {
-            if (decorations[i] == null) continue;
-            //每件装饰错开相位
-            float seed = 3.1f + i * 7.3f;
-            float sway = (Mathf.PerlinNoise(time, seed) - 0.5f) * 2f * decorIdleAngle;
-            float bob = (Mathf.PerlinNoise(time * 0.8f, seed + 2.5f) - 0.5f) * 2f * decorIdleBob;
-
-            decorations[i].anchoredPosition = decorHome[i] + new Vector2(0f, bob);
-            decorations[i].localRotation = Quaternion.Euler(0f, 0f, sway);
-        }
-    }
-
     //按进度摆放两段按键、遮罩与底图
     private void applyOpen(float amount)
     {
@@ -427,51 +336,40 @@ public class packageUI : MonoBehaviour
         packageMask.color = maskColor;
         packageMask.gameObject.SetActive(amount > 0f);
 
-        //装饰跟底图一起收，但比底图晚到
-        applyDecor(amount);
+        //打开背包时HUD整块收起
+        applyHud(amount);
     }
 
-    //装饰的淡入淡出与弹跳
-    private void applyDecor(float amount)
+    //缓存HUD里除背包按键以外的子节点
+    private void cacheHudParts()
     {
-        if (decorations == null || decorations.Length == 0 || decorGroups == null) return;
-
-        //容器整体跟着开合显隐，编辑器里默认是关的
-        if (packageArt != null)
+        if (gameplayHud == null)
         {
-            if (amount > 0f && !packageArt.gameObject.activeSelf) packageArt.gameObject.SetActive(true);
-            if (amount <= 0f && packageArt.gameObject.activeSelf) packageArt.gameObject.SetActive(false);
+            Debug.LogWarning("packageUI.gameplayHud还没有在Inspector里指定，开背包时HUD不会收起");
+            return;
         }
 
-        for (int i = 0; i < decorations.Length; i++)
+        List<Transform> parts = new List<Transform>();
+        for(int i = 0; i < gameplayHud.childCount; i++)
         {
-            if (decorations[i] == null || decorGroups[i] == null) continue;
-
-            //每件装饰再错开一点，先后入场
-            float delay = Mathf.Min(decorDelay + i * decorStagger, 0.9f);
-            float p = Mathf.Clamp01((amount - delay) / (1f - delay));
-
-            //完全收起后就关掉，省掉绘制
-            if (amount <= 0f)
-            {
-                decorations[i].gameObject.SetActive(false);
-                continue;
-            }
-            if (!decorations[i].gameObject.activeSelf) decorations[i].gameObject.SetActive(true);
-
-            //先淡后弹，淡入比缩放快一点
-            decorGroups[i].alpha = Mathf.Clamp01(p * 2.4f);
-
-            //从小到大弹回原位，中途冲过头
-            float pop = easeOutBack(p, 2.6f);
-            Vector2 startOffset = new Vector2(-Mathf.Sign(decorHome[i].x) * decorSlide, -decorRise);
-            decorations[i].anchoredPosition = decorHome[i] + startOffset * (1f - pop);
-            decorations[i].localScale = decorHomeScale[i] * Mathf.Lerp(decorScaleFrom, 1f, pop);
-            decorations[i].localRotation = Quaternion.Euler(0f, 0f, -decorAngle * (1f - pop));
+            Transform child = gameplayHud.GetChild(i);
+            if (child == packageIcon.transform) continue;
+            parts.Add(child);
         }
+        hudParts = parts.ToArray();
     }
 
+    //遮罩压下来时把HUD收掉，画面上只留背包
+    private void applyHud(float amount)
+    {
+        bool visible = amount <= 0.002f;
+        for(int i = 0; i < hudParts.Length; i++)
+        {
+            if (hudParts[i] != null) hudParts[i].gameObject.SetActive(visible);
+        }
+    }
     //蓄力缓动，先往回顿一下再冲出去
+
     private static float easeInBack(float t, float strength)
     {
         return (strength + 1f) * t * t * t - strength * t * t;

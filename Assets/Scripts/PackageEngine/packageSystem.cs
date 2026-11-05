@@ -161,6 +161,32 @@ public class packageSystem : MonoBehaviour
         return equipCount;
     }
 
+    //对外移除道具，返回实际移除的数量；装备一件一条，移除一件就整条删掉
+    public int RemoveItem(string id, int itemCount)
+    {
+        if (itemCount <= 0) return 0;
+
+        int removed = 0;
+        for (int i = bag.Count - 1; i >= 0 && removed < itemCount; i--)
+        {
+            if (bag[i].id != id) continue;
+
+            int take = Math.Min(itemCount - removed, bag[i].count);
+            bag[i].count -= take;
+            removed += take;
+            if (bag[i].count <= 0) bag.RemoveAt(i);
+        }
+
+        if (removed <= 0)
+        {
+            Debug.LogWarning($"packageSystem.RemoveItem()背包里没有{id}可以移除");
+            return 0;
+        }
+
+        Debug.Log($"从背包移除{removed}个物品{id}，当前{GetCount(id)}");
+        return removed;
+    }
+
     //外部查数量用，道具返回堆叠数，装备返回件数
     public int GetCount(string id)
     {
