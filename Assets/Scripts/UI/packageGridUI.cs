@@ -54,6 +54,7 @@ public class packageGridUI : MonoBehaviour
 
     //配色
     private static readonly Color TextColor = new(0.08f, 0.08f, 0.08f, 1f);
+    private const float CursorAlpha = 0.25f; //光标行的白块透明度
 
     [Header("背包数据")]
     [SerializeField] private packageSystem system; //背包数据来源，没连时自动在场景里找
@@ -100,7 +101,11 @@ public class packageGridUI : MonoBehaviour
 
     //放射菜单
     private RectTransform radialGroup;
+    private CanvasGroup hubGroup;
+    private bool radialWanted; //有选中项时菜单才展开
+    private bool radialShown; //刀片当前是否处于展开状态
     private RectTransform bandRect;
+    private RectTransform cursorRect;
     private TMP_Text capacityValue;
     private TMP_Text goldText;
     private TMP_Text expText;
@@ -123,10 +128,13 @@ public class packageGridUI : MonoBehaviour
     private TMP_FontAsset numberFont;
     private bool ready;
     private bool detailOpen;
-    private int selected = -1; //选中的行，-1表示背包空
+    private int selected = -1; //确认选中的行，-1表示没选中
+    private int cursor = -1; //光标停的行，挪过去不算选中
     private int windowStart; //列表第一行对应背包里的第几条
     private float rowOffset; //白条和放射菜单当前对齐的行中心
     private float rowOffsetTarget;
+    private float cursorOffset; //光标白块当前对齐的行中心
+    private float cursorOffsetTarget;
 
     //背包界面打开时由packageUI调用：整个界面在这里生成
     public void Initialize()
@@ -166,6 +174,9 @@ public class packageGridUI : MonoBehaviour
 
         detailOpen = false;
         if (detailPanel != null) detailPanel.gameObject.SetActive(false);
+        //每次打开都不算选中，光标也还没落到任何一行
+        selected = -1;
+        cursor = -1;
         playOpenAnims();
         Refresh();
         playDetailPanelAnim();
@@ -179,6 +190,7 @@ public class packageGridUI : MonoBehaviour
         float t = 1f - Mathf.Exp(-18f * Time.deltaTime);
         rowOffset = Mathf.Lerp(rowOffset, rowOffsetTarget, t);
         applyRowOffset();
+        updateCursorHighlight();
         animateBlades(Time.deltaTime);
         animateRows(Time.deltaTime);
         animateDetailPanel(Time.deltaTime);
@@ -282,6 +294,12 @@ public class packageGridUI : MonoBehaviour
         Image band = createImage("band", root, designSize(BandRight - BandLeft, BandBottom - BandTop),
             designPoint((BandLeft + BandRight) * 0.5f, (BandTop + BandBottom) * 0.5f), Color.white);
         bandRect = band.rectTransform;
+
+        //光标行的高亮白块，跟着鼠标和键盘走
+        Image cursorMark = createImage("cursor", root, designSize(BandRight - BandLeft, BandBottom - BandTop),
+            designPoint((BandLeft + BandRight) * 0.5f, (BandTop + BandBottom) * 0.5f), new Color(1f, 1f, 1f, CursorAlpha));
+        cursorRect = cursorMark.rectTransform;
+        cursorRect.gameObject.SetActive(false);
 
         //放射菜单整体：底图+刀片+hub，随选中行上下滑
         radialGroup = createRect("radial", root, new Vector2(950f, 720f), designPoint(RadialCenterX, RadialCenterY));
@@ -407,6 +425,9 @@ public class packageGridUI : MonoBehaviour
         Image hub = createImage("hub", radialGroup, new Vector2(70f, 61f), new Vector2(-236f, 51.5f), Color.white);
         hub.sprite = getTag("hub");
         hubRect = hub.rectTransform;
+        //没有选中项时连hub一起淡掉
+        hubGroup = hub.gameObject.AddComponent<CanvasGroup>();
+        hubGroup.alpha = 0f;
     }
 
     private void addBlade(string key, Vector2 position, Vector2 size, RadialAction action)
@@ -435,8 +456,16 @@ public class packageGridUI : MonoBehaviour
         if (system != null) slots.AddRange(system.GetBagSnapshot());
         capacityValue.text = slots.Count + "\\" + CapacityTotal;
 
-        if (slots.Count == 0) selected = -1;
-        else selected = Mathf.Clamp(selected, 0, slots.Count - 1);
+        if (slots.Count == 0)
+        {
+            selected = -1;
+            cursor = -1;
+        }
+        else
+        {
+            selected = Mathf.Clamp(selected, -1, slots.Count - 1);
+            cursor = Mathf.Clamp(cursor, -1, slots.Count - 1);
+        }
         int oldStart = windowStart;
         clampWindow();
         //翻页后整页行重新滑入，别让内容硬跳
@@ -512,7 +541,7 @@ public class packageGridUI : MonoBehaviour
         tag.rectTransform.anchoredPosition = designPoint(left - 1 + size.x * 0.5f, top - 1 + size.y * 0.5f);
     }
 
-    //缩动窗口，保证选中的行在屏幕里
+    //窗口跟着光标走，保证光标那行在屏幕里
     private void clampWindow()
     {
         if (slots.Count <= VisibleRows)
@@ -520,28 +549,32 @@ public class packageGridUI : MonoBehaviour
             windowStart = 0;
             return;
         }
-        if (selected < 0) selected = 0;
-        if (selected < windowStart) windowStart = selected;
-        if (selected >= windowStart + VisibleRows) windowStart = selected - VisibleRows + 1;
+        int focus = cursor >= 0 ? cursor : selected;
+        if (focus >= 0)
+        {
+            if (focus < windowStart) windowStart = focus;
+            if (focus >= windowStart + VisibleRows) windowStart = focus - VisibleRows + 1;
+        }
         windowStart = Mathf.Clamp(windowStart, 0, slots.Count - VisibleRows);
     }
 
     //按当前选中行摆白条和放射菜单
     private void applyLayout()
     {
-        if (slots.Count == 0 || selected < 0 || selected >= slots.Count)
+        bool valid = slots.Count > 0 && selected >= 0 && selected < slots.Count
+            && selected >= windowStart && selected < windowStart + VisibleRows;
+        radialWanted = valid;
+        if (!valid)
         {
             bandRect.gameObject.SetActive(false);
-            radialGroup.gameObject.SetActive(false);
             setMarkerRow(-1);
 
             return;
         }
 
-        int row = Mathf.Clamp(selected - windowStart, 0, VisibleRows - 1);
+        int row = selected - windowStart;
         rowOffsetTarget = rowCenter(row) - BandBaseY;
         bandRect.gameObject.SetActive(true);
-        radialGroup.gameObject.SetActive(true);
         setMarkerRow(row);
         applyRowOffset();
     }
@@ -556,6 +589,33 @@ public class packageGridUI : MonoBehaviour
 
         Vector2 radialHome = designPoint(RadialCenterX, RadialCenterY);
         radialGroup.anchoredPosition = radialHome + new Vector2(0f, -rowOffset);
+    }
+
+    //光标白块跟着光标行滑，不算选中
+    private void updateCursorHighlight()
+    {
+        if (cursorRect == null) return;
+
+        int row = cursor >= 0 ? cursor - windowStart : -1;
+        bool visible = row >= 0 && row < VisibleRows && cursor < slots.Count;
+        if (visible)
+        {
+            cursorOffsetTarget = rowCenter(row) - BandBaseY;
+            //从看不见变成看得见时直接落位，别从别的行滑过来
+            if (!cursorRect.gameObject.activeSelf) cursorOffset = cursorOffsetTarget;
+            else
+            {
+                float t = 1f - Mathf.Exp(-24f * Time.deltaTime);
+                cursorOffset = Mathf.Lerp(cursorOffset, cursorOffsetTarget, t);
+            }
+        }
+        else
+        {
+            cursorOffset = cursorOffsetTarget;
+        }
+        Vector2 cursorHome = designPoint((BandLeft + BandRight) * 0.5f, BandBaseY);
+        cursorRect.anchoredPosition = cursorHome + new Vector2(0f, -cursorOffset);
+        if (cursorRect.gameObject.activeSelf != visible) cursorRect.gameObject.SetActive(visible);
     }
 
     private static float rowCenter(int row)
@@ -652,6 +712,8 @@ public class packageGridUI : MonoBehaviour
         rowEnterTime = 0f;
         radialOpenTime = 0f;
         radialTuckTime = -1f;
+        radialWanted = false;
+        radialShown = false;
         bandPulse = 0f;
         markerRow = -1;
         removeRow = -1;
@@ -674,52 +736,65 @@ public class packageGridUI : MonoBehaviour
         //有行正在滑出时先不接受操作，避免列表刷到一半
         if (removeTime >= 0f) return;
 
-        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) moveSelection(-1);
-        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) moveSelection(1);
+        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) moveCursor(-1);
+        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) moveCursor(1);
 
-        //滚轮也能翻列表
+        //滚轮也能挪光标
         Mouse mouse = Mouse.current;
-        if (mouse != null && mouse.scroll.ReadValue().y > 0.1f) moveSelection(-1);
-        if (mouse != null && mouse.scroll.ReadValue().y < -0.1f) moveSelection(1);
+        if (mouse != null && mouse.scroll.ReadValue().y > 0.1f) moveCursor(-1);
+        if (mouse != null && mouse.scroll.ReadValue().y < -0.1f) moveCursor(1);
+
+        //回车才算选中，选中后刀片和白条才过来
+        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) selectCursor();
 
         if (keyboard.qKey.wasPressedThisFrame) doAction(RadialAction.Discard);
         if (keyboard.uKey.wasPressedThisFrame) doAction(RadialAction.Use);
         if (keyboard.aKey.wasPressedThisFrame) doAction(RadialAction.Detail);
     }
 
-    private void moveSelection(int step)
+    //光标上下挪：只走白块，不算选中
+    private void moveCursor(int step)
     {
         if (slots.Count == 0) return;
-        int next = Mathf.Clamp(selected + step, 0, slots.Count - 1);
-        if (next == selected) return;
+        int next = Mathf.Clamp(cursor + step, 0, slots.Count - 1);
+        if (next == cursor) return;
 
-        selected = next;
-        //滚出当前窗口时要整页重刷，否则列表内容和选中项会脱节
+        cursor = next;
+        //滚出当前窗口时要整页重刷，否则列表内容和光标会脱节
         Refresh();
-        playRadialSwitch();
     }
 
-    //鼠标移进某一行：行跟着亮，白条先跟着走
+    //回车确认光标那行被选中
+    private void selectCursor()
+    {
+        if (cursor < 0 || cursor >= slots.Count) return;
+        if (selected == cursor) return;
+
+        bool hadSelection = selected >= 0;
+        selected = cursor;
+        applyLayout();
+        if (detailOpen) updateDetail();
+        //已经展开过菜单的话先收回再展开
+        if (hadSelection) playRadialSwitch();
+    }
+
+    //鼠标移进某一行：只把光标白块挪过去，不算选中
     public void hoverRow(int index)
     {
         if (index < 0 || index >= VisibleRows) return;
         int itemIndex = windowStart + index;
         if (itemIndex >= slots.Count) return;
 
-        rowOffsetTarget = rowCenter(index) - BandBaseY;
-        setMarkerRow(index);
+        cursor = itemIndex;
     }
 
-    //鼠标移出：白条回到选中的行
+    //鼠标移出列表：光标白块也收起来
     public void leaveRow()
     {
-        if (slots.Count == 0 || selected < 0) return;
-        int row = Mathf.Clamp(selected - windowStart, 0, VisibleRows - 1);
-        rowOffsetTarget = rowCenter(row) - BandBaseY;
-        setMarkerRow(row);
+        cursor = -1;
     }
 
-    //鼠标点某一行：选中它
+    //鼠标左键点某一行：确认选中它
     public void clickRow(int index)
     {
         if (index < 0 || index >= VisibleRows) return;
@@ -727,10 +802,8 @@ public class packageGridUI : MonoBehaviour
         if (itemIndex >= slots.Count) return;
         if (removeTime >= 0f) return;
 
-        selected = itemIndex;
-        applyLayout();
-        if (detailOpen) updateDetail();
-        playRadialSwitch();
+        cursor = itemIndex;
+        selectCursor();
     }
 
     //鼠标移到刀片/离开刀片
@@ -1083,11 +1156,45 @@ public class packageGridUI : MonoBehaviour
         }
     }
 
-    //打开背包时刀片从中心依次甩出，悬停时轻微放大
+    //刀片只在选中后出现，切换选中时先收回hub再展开
     private void animateBlades(float deltaTime)
     {
-        radialOpenTime += deltaTime;
         Vector2 hubCenter = new Vector2(-236f, 51.5f);
+
+        //没有选中项：刀片和hub全藏起来，也不接鼠标
+        if (!radialWanted && !radialShown && radialTuckTime < 0f)
+        {
+            radialOpenTime = 0f;
+            for (int i = 0; i < blades.Count; i++)
+            {
+                packageRadialBlade blade = blades[i];
+                if (blade == null || blade.rect == null) continue;
+                blade.punch = 0f;
+                blade.rect.anchoredPosition = hubCenter;
+                blade.rect.localScale = new Vector3(0.5f, 0.5f, 1f);
+                if (blade.group != null)
+                {
+                    blade.group.alpha = 0f;
+                    blade.group.blocksRaycasts = false;
+                }
+            }
+            if (hubRect != null) hubRect.localScale = Vector3.one * 0.6f;
+            if (hubGroup != null) hubGroup.alpha = 0f;
+
+            return;
+        }
+
+        //该收起了，记下每把刀现在的位置再从那里收
+        if (radialTuckTime < 0f && radialShown && !radialWanted) playRadialSwitch();
+
+        //有选中项了，从hub开始展开
+        if (radialTuckTime < 0f && radialWanted && !radialShown)
+        {
+            radialShown = true;
+            radialOpenTime = 0f;
+        }
+
+        radialOpenTime += deltaTime;
 
         //收起阶段：回到hub就停下，把时间清零让下一帧重新展开
         if (radialTuckTime >= 0f)
@@ -1103,19 +1210,28 @@ public class packageGridUI : MonoBehaviour
                 float tuckSize = Mathf.Lerp(blade.tuckFromScale, 0.5f, tuckEase) * (1f + blade.punch * 0.12f);
                 blade.rect.anchoredPosition = Vector2.LerpUnclamped(blade.tuckFrom, hubCenter, tuckEase);
                 blade.rect.localScale = new Vector3(tuckSize, tuckSize, 1f);
-                if (blade.group != null) blade.group.alpha = Mathf.Lerp(blade.tuckFromAlpha, 0f, tuckEase);
+                if (blade.group != null)
+                {
+                    blade.group.alpha = Mathf.Lerp(blade.tuckFromAlpha, 0f, tuckEase);
+                    blade.group.blocksRaycasts = false;
+                }
             }
             if (hubRect != null) hubRect.localScale = Vector3.one * Mathf.Lerp(1f, 0.6f, tuckEase);
+            //切到别的行时hub留着，彻底没有选中项时hub也淡掉
+            if (hubGroup != null) hubGroup.alpha = Mathf.Lerp(1f, radialWanted ? 1f : 0f, tuckEase);
             if (tuck >= 1f)
             {
                 radialTuckTime = -1f;
                 radialOpenTime = 0f;
+                radialShown = radialWanted;
             }
+
             return;
         }
 
         float hubPop = easeOutBack(Mathf.Clamp01(radialOpenTime / 0.16f), 2.4f);
         if (hubRect != null) hubRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, hubPop);
+        if (hubGroup != null) hubGroup.alpha = Mathf.Clamp01(hubPop);
 
         float hoverT = 1f - Mathf.Exp(-20f * deltaTime);
         for (int i = 0; i < blades.Count; i++)
@@ -1135,7 +1251,11 @@ public class packageGridUI : MonoBehaviour
             float size = Mathf.LerpUnclamped(0.5f, 1f, openEase) * blade.scale * (1f + punch * 0.12f);
             blade.rect.localScale = new Vector3(size, size, 1f);
             //飞出过程中一起淡入，收在hub时是透明的
-            if (blade.group != null) blade.group.alpha = Mathf.Clamp01(open * 1.4f);
+            if (blade.group != null)
+            {
+                blade.group.alpha = Mathf.Clamp01(open * 1.4f);
+                blade.group.blocksRaycasts = openEase > 0.5f;
+            }
         }
     }
 
@@ -1220,6 +1340,8 @@ public class packageGridRow : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        //只有左键才算确认，右键/中键不选
+        if (eventData.button != PointerEventData.InputButton.Left) return;
         if (owner != null) owner.clickRow(index);
     }
 }
