@@ -86,6 +86,7 @@ public class packageGridUI : MonoBehaviour
     private float removeTime = -1f; //行滑出的进度时间
     private float bandPulse; //白条落定的回弹量
     private float radialOpenTime = 999f; //刀片展开动画用的时间
+    private float radialTuckTime = -1f; //切换选中项时刀片收起用的时间
     private RectTransform hubRect;
     private float detailCloseTime = -1f; //详情收起动画的进度时间
 
@@ -418,6 +419,7 @@ public class packageGridUI : MonoBehaviour
         blade.action = action;
         blade.rect = image.rectTransform;
         blade.home = position;
+        blade.group = image.gameObject.AddComponent<CanvasGroup>();
         blades.Add(blade);
     }
 
@@ -649,6 +651,7 @@ public class packageGridUI : MonoBehaviour
     {
         rowEnterTime = 0f;
         radialOpenTime = 0f;
+        radialTuckTime = -1f;
         bandPulse = 0f;
         markerRow = -1;
         removeRow = -1;
@@ -693,6 +696,7 @@ public class packageGridUI : MonoBehaviour
         selected = next;
         //滚出当前窗口时要整页重刷，否则列表内容和选中项会脱节
         Refresh();
+        playRadialSwitch();
     }
 
     //鼠标移进某一行：行跟着亮，白条先跟着走
@@ -726,6 +730,7 @@ public class packageGridUI : MonoBehaviour
         selected = itemIndex;
         applyLayout();
         if (detailOpen) updateDetail();
+        playRadialSwitch();
     }
 
     //鼠标移到刀片/离开刀片
@@ -1064,11 +1069,51 @@ public class packageGridUI : MonoBehaviour
 
     //======================== 刀片动画 ========================
 
+    //切换选中项：三把刀先收回hub，收完再从新的行展开
+    private void playRadialSwitch()
+    {
+        if (radialTuckTime >= 0f) return;
+        radialTuckTime = 0f;
+        foreach (packageRadialBlade blade in blades)
+        {
+            if (blade == null || blade.rect == null) continue;
+            blade.tuckFrom = blade.rect.anchoredPosition;
+            blade.tuckFromScale = blade.rect.localScale.x;
+            if (blade.group != null) blade.tuckFromAlpha = blade.group.alpha;
+        }
+    }
+
     //打开背包时刀片从中心依次甩出，悬停时轻微放大
     private void animateBlades(float deltaTime)
     {
         radialOpenTime += deltaTime;
         Vector2 hubCenter = new Vector2(-236f, 51.5f);
+
+        //收起阶段：回到hub就停下，把时间清零让下一帧重新展开
+        if (radialTuckTime >= 0f)
+        {
+            radialTuckTime += deltaTime;
+            float tuck = Mathf.Clamp01(radialTuckTime / 0.12f);
+            float tuckEase = easeInCubic(tuck);
+            for (int i = 0; i < blades.Count; i++)
+            {
+                packageRadialBlade blade = blades[i];
+                if (blade == null || blade.rect == null) continue;
+                blade.punch = Mathf.MoveTowards(blade.punch, 0f, deltaTime * 3.2f);
+                float tuckSize = Mathf.Lerp(blade.tuckFromScale, 0.5f, tuckEase) * (1f + blade.punch * 0.12f);
+                blade.rect.anchoredPosition = Vector2.LerpUnclamped(blade.tuckFrom, hubCenter, tuckEase);
+                blade.rect.localScale = new Vector3(tuckSize, tuckSize, 1f);
+                if (blade.group != null) blade.group.alpha = Mathf.Lerp(blade.tuckFromAlpha, 0f, tuckEase);
+            }
+            if (hubRect != null) hubRect.localScale = Vector3.one * Mathf.Lerp(1f, 0.6f, tuckEase);
+            if (tuck >= 1f)
+            {
+                radialTuckTime = -1f;
+                radialOpenTime = 0f;
+            }
+            return;
+        }
+
         float hubPop = easeOutBack(Mathf.Clamp01(radialOpenTime / 0.16f), 2.4f);
         if (hubRect != null) hubRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, hubPop);
 
@@ -1089,6 +1134,8 @@ public class packageGridUI : MonoBehaviour
             blade.punch = punch;
             float size = Mathf.LerpUnclamped(0.5f, 1f, openEase) * blade.scale * (1f + punch * 0.12f);
             blade.rect.localScale = new Vector3(size, size, 1f);
+            //飞出过程中一起淡入，收在hub时是透明的
+            if (blade.group != null) blade.group.alpha = Mathf.Clamp01(open * 1.4f);
         }
     }
 
@@ -1184,6 +1231,10 @@ public class packageRadialBlade : MonoBehaviour, IPointerEnterHandler, IPointerE
     public RadialAction action;
     public RectTransform rect;
     public Vector2 home; //展开后停留的位置
+    public Vector2 tuckFrom; //开始收起时所在的位置
+    public float tuckFromScale = 1f; //开始收起时的缩放
+    public float tuckFromAlpha = 1f; //开始收起时的透明度
+    public CanvasGroup group; //收起和展开时渐变用
     public float scale = 1f;
     public float punch; //点中时鼓一下
     public bool hover;
