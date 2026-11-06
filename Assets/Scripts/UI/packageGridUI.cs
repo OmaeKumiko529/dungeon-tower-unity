@@ -52,6 +52,14 @@ public class packageGridUI : MonoBehaviour
     private const float GoldFontSize = 60f;
     private const float BubbleFontSize = 34f;
 
+    //放射菜单选项文字（键位方框+白字），设计稿像素
+    private const float OptionFontSize = 50f; //选项中文大小
+    private const float OptionKeyFontSize = 26f; //键位方框里的字母大小
+    private const float OptionKeySize = 47f; //键位方框边长
+    private const float OptionKeyStroke = 4.5f; //键位方框描边粗细
+    private const float OptionKeyRadius = 12f; //键位方框圆角
+    private const float OptionKeyGap = 12f; //键位方框和文字的间距
+
     //配色
     private static readonly Color TextColor = new(0.08f, 0.08f, 0.08f, 1f);
     private const float CursorAlpha = 0.25f; //光标行的白块透明度
@@ -62,6 +70,7 @@ public class packageGridUI : MonoBehaviour
 
     [Header("字体")]
     [SerializeField] private TMP_FontAsset slotFont; //宋体字，没连时用TMP默认字体
+    [SerializeField] private TMP_FontAsset optionFont; //放射菜单选项的粗黑体，没连时取系统微软雅黑
 
     //背包数据
     private readonly List<packageSlot> slots = new();
@@ -126,6 +135,8 @@ public class packageGridUI : MonoBehaviour
 
     private TMP_FontAsset font;
     private TMP_FontAsset numberFont;
+    private TMP_FontAsset labelFont; //放射菜单选项文字用的粗黑体
+    private Sprite keycapSprite; //键位方框，运行时画出来的小贴图
     private bool ready;
     private bool detailOpen;
     private int selected = -1; //确认选中的行，-1表示没选中
@@ -145,6 +156,11 @@ public class packageGridUI : MonoBehaviour
         if (font == null) Debug.LogError("packageGridUI拿不到宋体字体，列表里的中文不会显示");
         numberFont = TMP_Settings.defaultFontAsset;
 
+        //选项文字优先用Inspector连的粗黑体，没连就临时从系统字体生成一份
+        labelFont = optionFont;
+        if (labelFont == null) labelFont = loadSystemLabelFont();
+        if (labelFont == null) labelFont = font;
+
         //背包和背包界面在同一个场景里，没连的话直接找
         if (system == null) system = FindAnyObjectByType<packageSystem>();
         if (system == null) Debug.LogError("packageGridUI找不到场景里的packageSystem，背包列表不会显示物品");
@@ -158,6 +174,7 @@ public class packageGridUI : MonoBehaviour
         fitPackageBase();
         loadSprites();
         loadIcons();
+        keycapSprite = buildOptionKeycap();
         buildStatic();
         buildRows();
         buildRadial();
@@ -422,6 +439,10 @@ public class packageGridUI : MonoBehaviour
         addBlade("discard", new Vector2(-58f, 198.5f), new Vector2(428f, 253f), RadialAction.Discard);
         addBlade("use", new Vector2(-22.5f, 80.5f), new Vector2(409f, 155f), RadialAction.Use);
         addBlade("detail", new Vector2(-38.5f, -80.5f), new Vector2(397f, 251f), RadialAction.Detail);
+        //选项文字按设计稿贴在刀片上：左边键位方框，右边粗白字
+        addOptionLabel(blades[0], "丢弃", "Q", new Vector2(57f, 23f), 30f);
+        addOptionLabel(blades[1], "使用", "U", new Vector2(88.5f, -5.5f), 2f);
+        addOptionLabel(blades[2], "详细", "A", new Vector2(14f, 17f), -22f);
         Image hub = createImage("hub", radialGroup, new Vector2(70f, 61f), new Vector2(-236f, 51.5f), Color.white);
         hub.sprite = getTag("hub");
         hubRect = hub.rectTransform;
@@ -442,6 +463,42 @@ public class packageGridUI : MonoBehaviour
         blade.home = position;
         blade.group = image.gameObject.AddComponent<CanvasGroup>();
         blades.Add(blade);
+    }
+
+    //刀片上的选项文字：键位方框+字母+中文，整条跟着刀片的角度转
+    private void addOptionLabel(packageRadialBlade blade, string label, string keyName, Vector2 offset, float angle)
+    {
+        if (blade == null) return;
+        float textWidth = OptionFontSize * label.Length;
+        float totalWidth = OptionKeySize + OptionKeyGap + textWidth;
+        RectTransform group = createRect("option", blade.rect, new Vector2(totalWidth, OptionKeySize), offset);
+        group.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+        //键位方框和框里的字母
+        Vector2 keyPos = new(-totalWidth * 0.5f + OptionKeySize * 0.5f, 0f);
+        Image keycap = createImage("keycap", group, new Vector2(OptionKeySize, OptionKeySize), keyPos, Color.white);
+        keycap.sprite = keycapSprite;
+        TMP_Text keyText = createText("key", group, new Vector2(OptionKeySize, OptionKeySize), keyPos,
+            OptionKeyFontSize, TextAlignmentOptions.Center, labelFont);
+        keyText.text = keyName;
+        keyText.color = Color.white;
+
+        //选项中文从键位方框右边开始
+        TMP_Text text = createText("label", group, new Vector2(textWidth + 40f, OptionKeySize),
+            new Vector2(-totalWidth * 0.5f + OptionKeySize + OptionKeyGap, 0f), OptionFontSize,
+            TextAlignmentOptions.MidlineLeft, labelFont);
+        text.text = label;
+        text.color = Color.white;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.overflowMode = TextOverflowModes.Overflow;
+    }
+
+    //选项文字用设计稿同款的粗黑体，找系统里的微软雅黑Bold临时生成
+    private static TMP_FontAsset loadSystemLabelFont()
+    {
+        TMP_FontAsset systemFont = TMP_FontAsset.CreateFontAsset("Microsoft YaHei", "Bold", 90);
+        if (systemFont == null) Debug.LogWarning("packageGridUI找不到系统微软雅黑，选项文字退回宋体");
+        return systemFont;
     }
 
     private Sprite getTag(string key)
@@ -1269,6 +1326,51 @@ public class packageGridUI : MonoBehaviour
     }
 
     //======================== 创建UI的小工具 ========================
+
+    //选项的键位方框：白描边圆角方框，2倍分辨率画出来自动磨平边
+    private Sprite buildOptionKeycap()
+    {
+        int width = Mathf.RoundToInt(OptionKeySize * 2f);
+        float stroke = OptionKeyStroke * 2f;
+        float center = width * 0.5f;
+        float halfSize = OptionKeySize;
+        float radius = OptionKeyRadius * 2f;
+        Texture2D texture = new(width, width, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        Color32[] pixels = new Color32[width * width];
+
+        for (int y = 0; y < width; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                //4x4超采样，方框边角才不会有锯齿
+                float coverage = 0f;
+                for (int sy = 0; sy < 4; sy++)
+                {
+                    for (int sx = 0; sx < 4; sx++)
+                    {
+                        Vector2 point = new(x + (sx + 0.5f) * 0.25f - center, y + (sy + 0.5f) * 0.25f - center);
+                        float distance = roundBoxDistance(point, halfSize, radius);
+                        if (distance <= 0f && distance >= -stroke) coverage += 1f;
+                    }
+                }
+                byte alpha = (byte)(Mathf.Clamp01(coverage / 16f) * 255f);
+                pixels[y * width + x] = new Color32(255, 255, 255, alpha);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, width, width), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    //点到圆角方框边缘的距离，框内是负的
+    private static float roundBoxDistance(Vector2 point, float halfSize, float radius)
+    {
+        Vector2 q = new(Mathf.Abs(point.x) - (halfSize - radius), Mathf.Abs(point.y) - (halfSize - radius));
+        return Vector2.Max(q, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
+    }
 
     private RectTransform createRect(string name, RectTransform parent, Vector2 size, Vector2 position)
     {
