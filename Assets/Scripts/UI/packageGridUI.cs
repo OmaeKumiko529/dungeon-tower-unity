@@ -19,7 +19,7 @@ public class packageGridUI : MonoBehaviour
     //列表行布局，设计稿像素，左上角原点
     private static readonly int[] RowTop = { 459, 544, 623, 706, 790 };
     private static readonly int[] RowHeight = { 54, 55, 54, 55, 55 };
-    private static readonly int[] RowJitter = { 0, 21, 120, 81, 109 };
+    private static readonly int[] RowStagger = { 0, 21, 51, 81, 109 }; //手绘错落感，往下逐行偏右
     private const int RowBaseX = 203; //第一行徽章左边缘
     private const int NameOffsetX = 278; //名字相对徽章左边缘
     private const int CountOffsetX = 734; //数量相对徽章左边缘
@@ -38,6 +38,11 @@ public class packageGridUI : MonoBehaviour
     private const float RadialCenterY = 700f;
     private const float RadialBaselineY = 650f; //菜单对齐的基准行中心
     private const float BandBaseY = 650f; //白条对齐的基准行中心
+
+    //行动画，设计稿像素
+    private const float MarkerShift = 69f; //标记行在错落基础上再向右弹出
+    private const float RowEnterOffset = 90f; //行入场时从右边滑进来
+    private const float RowRemoveOffset = 420f; //丢弃时行向左滑出
 
     //字体尺寸
     private const float NameFontSize = 56f;
@@ -66,6 +71,23 @@ public class packageGridUI : MonoBehaviour
     private readonly List<TMP_Text> rowNames = new();
     private readonly List<TMP_Text> rowCounts = new();
     private readonly List<packageGridRow> rowHits = new();
+
+    //行容器：整行移动用在标记、入场和丢弃上
+    private readonly List<RectTransform> rowRoots = new();
+    private readonly List<float> rowShift = new();
+    private readonly List<float> rowShiftFrom = new();
+    private readonly List<float> rowShiftTarget = new();
+    private readonly List<float> rowShiftTimer = new();
+    private readonly List<float> rowShiftDuration = new();
+    private readonly List<float> countPunch = new();
+    private int markerRow = -1; //当前带右移标记的行
+    private float rowEnterTime = 999f; //行入场动画用的时间
+    private int removeRow = -1; //正在滑出的行
+    private float removeTime = -1f; //行滑出的进度时间
+    private float bandPulse; //白条落定的回弹量
+    private float radialOpenTime = 999f; //刀片展开动画用的时间
+    private RectTransform hubRect;
+    private float detailCloseTime = -1f; //详情收起动画的进度时间
 
     //图标与印章
     private readonly Dictionary<string, Sprite> tagSprites = new();
@@ -143,6 +165,7 @@ public class packageGridUI : MonoBehaviour
 
         detailOpen = false;
         if (detailPanel != null) detailPanel.gameObject.SetActive(false);
+        playOpenAnims();
         Refresh();
         playDetailPanelAnim();
     }
@@ -155,7 +178,8 @@ public class packageGridUI : MonoBehaviour
         float t = 1f - Mathf.Exp(-18f * Time.deltaTime);
         rowOffset = Mathf.Lerp(rowOffset, rowOffsetTarget, t);
         applyRowOffset();
-        animateBlades();
+        animateBlades(Time.deltaTime);
+        animateRows(Time.deltaTime);
         animateDetailPanel(Time.deltaTime);
 
         handleInput();
@@ -309,7 +333,18 @@ public class packageGridUI : MonoBehaviour
         rowNames.Clear();
         rowCounts.Clear();
         rowHits.Clear();
+        rowRoots.Clear();
+        rowShift.Clear();
+        rowShiftFrom.Clear();
+        rowShiftTarget.Clear();
+        rowShiftTimer.Clear();
+        rowShiftDuration.Clear();
+        countPunch.Clear();
+        markerRow = -1;
+        removeRow = -1;
+        removeTime = -1f;
     }
+
     //5行列表：徽章、名字、数量、印章，行可点可悬停
     private void buildRows()
     {
@@ -321,29 +356,38 @@ public class packageGridUI : MonoBehaviour
         {
             int top = RowTop[i];
             int height = RowHeight[i];
-            int left = RowBaseX + RowJitter[i];
+            int left = RowBaseX + RowStagger[i];
             float centerY = top + height * 0.5f;
+            //每行套一个容器，标记和入场动画都靠它整行移动
+            RectTransform rowRoot = createRect("row_" + i, root, Vector2.zero, Vector2.zero);
 
-            Image tag = createImage("tag_" + i, root, new Vector2(247f, 63f),
+            Image tag = createImage("tag_" + i, rowRoot, new Vector2(247f, 63f),
                 designPoint(left - 1 + 123.5f, top - 1 + 31.5f), Color.white);
-            Image stamp = createImage("stamp_" + i, root, new Vector2(270f, 54f),
+            Image stamp = createImage("stamp_" + i, rowRoot, new Vector2(270f, 54f),
                 designPoint(left + StampOffsetX + 135f, centerY), Color.white);
-            TMP_Text name = createText("name_" + i, root, new Vector2(560f, 70f),
+            TMP_Text name = createText("name_" + i, rowRoot, new Vector2(560f, 70f),
                 designPoint(left + NameOffsetX, centerY + 2f), NameFontSize, TextAlignmentOptions.MidlineLeft, font);
-            TMP_Text count = createText("count_" + i, root, new Vector2(150f, 70f),
+            TMP_Text count = createText("count_" + i, rowRoot, new Vector2(150f, 70f),
                 designPoint(left + CountOffsetX, centerY + 2f), CountFontSize, TextAlignmentOptions.MidlineLeft, numberFont);
             count.fontStyle = FontStyles.Bold;
             name.overflowMode = TextOverflowModes.Overflow;
             count.overflowMode = TextOverflowModes.Overflow;
 
             //整行的点击区域，透明图也要接射线
-            Image hit = createImage("hit_" + i, root, new Vector2(1500f, height + 24f),
+            Image hit = createImage("hit_" + i, rowRoot, new Vector2(1500f, height + 24f),
                 designPoint(750f, centerY), new Color(1f, 1f, 1f, 0f));
             hit.raycastTarget = true;
             packageGridRow row = hit.gameObject.AddComponent<packageGridRow>();
             row.owner = this;
             row.index = i;
 
+            rowRoots.Add(rowRoot);
+            rowShift.Add(0f);
+            rowShiftFrom.Add(0f);
+            rowShiftTarget.Add(0f);
+            rowShiftTimer.Add(1f);
+            rowShiftDuration.Add(0.2f);
+            countPunch.Add(0f);
             rowTags.Add(tag);
             rowStamps.Add(stamp);
             rowNames.Add(name);
@@ -361,6 +405,7 @@ public class packageGridUI : MonoBehaviour
         addBlade("detail", new Vector2(-38.5f, -80.5f), new Vector2(397f, 251f), RadialAction.Detail);
         Image hub = createImage("hub", radialGroup, new Vector2(70f, 61f), new Vector2(-236f, 51.5f), Color.white);
         hub.sprite = getTag("hub");
+        hubRect = hub.rectTransform;
     }
 
     private void addBlade(string key, Vector2 position, Vector2 size, RadialAction action)
@@ -372,6 +417,7 @@ public class packageGridUI : MonoBehaviour
         blade.owner = this;
         blade.action = action;
         blade.rect = image.rectTransform;
+        blade.home = position;
         blades.Add(blade);
     }
 
@@ -389,7 +435,10 @@ public class packageGridUI : MonoBehaviour
 
         if (slots.Count == 0) selected = -1;
         else selected = Mathf.Clamp(selected, 0, slots.Count - 1);
+        int oldStart = windowStart;
         clampWindow();
+        //翻页后整页行重新滑入，别让内容硬跳
+        if (windowStart != oldStart) rowEnterTime = 0f;
 
         //界面还没建好时别刷，等Initialize建完再来
         if (rowTags.Count < VisibleRows) return;
@@ -455,7 +504,7 @@ public class packageGridUI : MonoBehaviour
         if (tag == null || tag.sprite == null) return;
 
         int top = RowTop[row];
-        int left = RowBaseX + RowJitter[row];
+        int left = RowBaseX + RowStagger[row];
         Vector2 size = tag.sprite.rect.size;
         tag.rectTransform.sizeDelta = size;
         tag.rectTransform.anchoredPosition = designPoint(left - 1 + size.x * 0.5f, top - 1 + size.y * 0.5f);
@@ -482,6 +531,7 @@ public class packageGridUI : MonoBehaviour
         {
             bandRect.gameObject.SetActive(false);
             radialGroup.gameObject.SetActive(false);
+            setMarkerRow(-1);
 
             return;
         }
@@ -490,9 +540,8 @@ public class packageGridUI : MonoBehaviour
         rowOffsetTarget = rowCenter(row) - BandBaseY;
         bandRect.gameObject.SetActive(true);
         radialGroup.gameObject.SetActive(true);
+        setMarkerRow(row);
         applyRowOffset();
-
-
     }
 
     //白条和放射菜单相对基准行的位移
@@ -514,12 +563,113 @@ public class packageGridUI : MonoBehaviour
         return RowTop[row] + RowHeight[row] * 0.5f;
     }
 
+    //======================== 列表行动画 ========================
+
+    //标记行：选中或悬停的那行向右弹出
+    private void setMarkerRow(int row)
+    {
+        if (markerRow == row) return;
+        markerRow = row;
+        for (int i = 0; i < rowShiftTarget.Count; i++)
+        {
+            float target = i == markerRow ? MarkerShift : 0f;
+            if (rowShiftTarget[i] == target) continue;
+            rowShiftFrom[i] = rowShift[i];
+            rowShiftTarget[i] = target;
+            rowShiftTimer[i] = 0f;
+            //弹出比回位慢一点，甩出去更有力
+            rowShiftDuration[i] = target > 0f ? 0.24f : 0.16f;
+            bandPulse = 1f;
+        }
+    }
+
+    //行动画：入场滑入、标记行右移、丢弃滑出
+    private void animateRows(float deltaTime)
+    {
+        rowEnterTime += deltaTime;
+        bandPulse = Mathf.MoveTowards(bandPulse, 0f, deltaTime * 4f);
+
+        //丢弃的行滑完再刷新列表
+        if (removeTime >= 0f)
+        {
+            removeTime += deltaTime;
+            if (removeTime >= 0.2f)
+            {
+                removeTime = -1f;
+                removeRow = -1;
+                rowEnterTime = 0f;
+                Refresh();
+            }
+        }
+
+        for (int i = 0; i < rowRoots.Count; i++)
+        {
+            RectTransform rowRoot = rowRoots[i];
+            if (rowRoot == null) continue;
+
+            //标记行弹到右边，其余行回位
+            if (rowShiftTimer[i] < rowShiftDuration[i])
+            {
+                rowShiftTimer[i] += deltaTime;
+                float p = Mathf.Clamp01(rowShiftTimer[i] / rowShiftDuration[i]);
+                float ease = rowShiftTarget[i] > rowShiftFrom[i] ? easeOutBack(p, 1.8f) : easeOutCubic(p);
+                rowShift[i] = Mathf.LerpUnclamped(rowShiftFrom[i], rowShiftTarget[i], ease);
+            }
+            else rowShift[i] = rowShiftTarget[i];
+
+            //打开背包或翻页时行从右边滑进来
+            float enter = Mathf.Clamp01((rowEnterTime - i * 0.045f) / 0.26f);
+            float offset = (1f - easeOutCubic(enter)) * RowEnterOffset;
+            //丢弃的行往左滑出去
+            if (i == removeRow && removeTime >= 0f)
+            {
+                float outT = Mathf.Clamp01(removeTime / 0.2f);
+                offset -= easeInCubic(outT) * RowRemoveOffset;
+            }
+            rowRoot.anchoredPosition = new Vector2(rowShift[i] + offset, 0f);
+
+            //数量变化时数字弹一下
+            float punch = countPunch[i];
+            if (punch > 0f) countPunch[i] = Mathf.MoveTowards(punch, 0f, deltaTime * 3.5f);
+            rowCounts[i].rectTransform.localScale = Vector3.one * (1f + punch * 0.3f);
+        }
+
+        //白条和行一起落下，切换标记时压一下
+        if (bandRect != null && bandRect.gameObject.activeSelf)
+        {
+            float open = Mathf.Clamp01(rowEnterTime / 0.26f);
+            float stamp = easeOutBack(open, 2.2f);
+            bandRect.localScale = new Vector3(Mathf.LerpUnclamped(0.2f, 1f, stamp) * (1f + bandPulse * 0.02f),
+                Mathf.LerpUnclamped(0.55f, 1f, stamp) * (1f + bandPulse * 0.06f), 1f);
+        }
+    }
+
+    //打开背包时列表和放射菜单重新入场
+    private void playOpenAnims()
+    {
+        rowEnterTime = 0f;
+        radialOpenTime = 0f;
+        bandPulse = 0f;
+        markerRow = -1;
+        removeRow = -1;
+        removeTime = -1f;
+        for (int i = 0; i < rowShift.Count; i++)
+        {
+            rowShift[i] = 0f;
+            rowShiftFrom[i] = 0f;
+            rowShiftTarget[i] = 0f;
+            rowShiftTimer[i] = 1f;
+        }
+    }
+
     //======================== 输入 ========================
 
     private void handleInput()
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
+        //有行正在滑出时先不接受操作，避免列表刷到一半
+        if (removeTime >= 0f) return;
 
         if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) moveSelection(-1);
         if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) moveSelection(1);
@@ -553,6 +703,7 @@ public class packageGridUI : MonoBehaviour
         if (itemIndex >= slots.Count) return;
 
         rowOffsetTarget = rowCenter(index) - BandBaseY;
+        setMarkerRow(index);
     }
 
     //鼠标移出：白条回到选中的行
@@ -561,6 +712,7 @@ public class packageGridUI : MonoBehaviour
         if (slots.Count == 0 || selected < 0) return;
         int row = Mathf.Clamp(selected - windowStart, 0, VisibleRows - 1);
         rowOffsetTarget = rowCenter(row) - BandBaseY;
+        setMarkerRow(row);
     }
 
     //鼠标点某一行：选中它
@@ -569,6 +721,7 @@ public class packageGridUI : MonoBehaviour
         if (index < 0 || index >= VisibleRows) return;
         int itemIndex = windowStart + index;
         if (itemIndex >= slots.Count) return;
+        if (removeTime >= 0f) return;
 
         selected = itemIndex;
         applyLayout();
@@ -581,6 +734,16 @@ public class packageGridUI : MonoBehaviour
         if (blade != null) blade.hover = inside;
     }
 
+    //点中动作时对应刀片鼓一下
+    private void punchBlade(RadialAction action)
+    {
+        foreach (packageRadialBlade blade in blades)
+        {
+            if (blade == null) continue;
+            if (blade.action == action) blade.punch = 1f;
+        }
+    }
+
     //点刀片或按Q/U/A都走这里
     public void doAction(RadialAction action)
     {
@@ -589,8 +752,10 @@ public class packageGridUI : MonoBehaviour
             Debug.LogWarning("packageGridUI选中项为空，动作没有执行");
             return;
         }
+        if (removeTime >= 0f) return;
 
         packageSlot entry = slots[selected];
+        punchBlade(action);
         switch (action)
         {
             case RadialAction.Discard: discard(entry); break;
@@ -606,7 +771,17 @@ public class packageGridUI : MonoBehaviour
         int removed = system.RemoveItem(entry.id, 1);
         if (removed <= 0) return;
         Debug.Log($"丢弃了{system.GetDisplayName(entry.id)}");
-        Refresh();
+
+        int row = Mathf.Clamp(selected - windowStart, 0, VisibleRows - 1);
+        //还有剩的就让数字弹一下，丢光了再让整行滑走
+        if (entry.count > 1)
+        {
+            countPunch[row] = 1f;
+            Refresh();
+            return;
+        }
+        removeRow = row;
+        removeTime = 0f;
     }
 
     //使用：装备穿上，消耗品暂时只打日志
@@ -633,7 +808,6 @@ public class packageGridUI : MonoBehaviour
         Debug.Log($"{system.GetDisplayName(entry.id)}不能使用");
     }
 
-    //A键/详细刀片：呼出场景里的详情面板
     //A键/详细刀片：呼出详情面板
     private void toggleDetail()
     {
@@ -643,13 +817,12 @@ public class packageGridUI : MonoBehaviour
             updateDetail();
             playDetailPanelAnim();
         }
-        else if (detailPanel != null) detailPanel.gameObject.SetActive(false);
+        else if (detailPanel != null && detailPanel.gameObject.activeSelf) detailCloseTime = 0f;
     }
 
     //======================== 详情面板 ========================
 
     //选中物品的详情：图标、名字、类型、数量、词条、数值、效果、描述
-    //选中物品的详情：图标、名字、类型、数量、数值、效果、描述
     private void updateDetail()
     {
         bool hasItem = selected >= 0 && selected < slots.Count;
@@ -839,6 +1012,7 @@ public class packageGridUI : MonoBehaviour
     private void playDetailPanelAnim()
     {
         detailAnimTimer = 0f;
+        detailCloseTime = -1f;
     }
 
     private static float easeOutBack(float t, float strength)
@@ -847,10 +1021,38 @@ public class packageGridUI : MonoBehaviour
         return 1f + t * t * ((strength + 1f) * t + strength);
     }
 
+    private static float easeOutCubic(float t)
+    {
+        t -= 1f;
+        return 1f + t * t * t;
+    }
+
+    private static float easeInCubic(float t)
+    {
+        return t * t * t;
+    }
+
     //黑色斜板弹入后停住，只留一点回弹
     private void animateDetailPanel(float deltaTime)
     {
         if (detailPanel == null || !detailPanel.gameObject.activeSelf) return;
+
+        //先播收起动画，收完再关掉面板
+        if (detailCloseTime >= 0f)
+        {
+            detailCloseTime += deltaTime;
+            float close = Mathf.Clamp01(detailCloseTime / 0.16f);
+            float shrink = easeInCubic(close);
+            detailPanel.localScale = Vector3.one * Mathf.Lerp(1f, 0.88f, shrink);
+            detailPanel.localEulerAngles = new Vector3(0f, 0f, -3f + shrink * 5f);
+            if (close >= 1f)
+            {
+                detailCloseTime = -1f;
+                detailPanel.gameObject.SetActive(false);
+            }
+
+            return;
+        }
 
         detailAnimTimer += deltaTime;
         float t = Mathf.Clamp01(detailAnimTimer / 0.28f);
@@ -860,18 +1062,33 @@ public class packageGridUI : MonoBehaviour
     }
 
 
-    //======================== 刀片悬停 ========================
+    //======================== 刀片动画 ========================
 
-    //刀片悬停时轻微放大
-    private void animateBlades()
+    //打开背包时刀片从中心依次甩出，悬停时轻微放大
+    private void animateBlades(float deltaTime)
     {
-        float t = 1f - Mathf.Exp(-20f * Time.deltaTime);
-        foreach (packageRadialBlade blade in blades)
+        radialOpenTime += deltaTime;
+        Vector2 hubCenter = new Vector2(-236f, 51.5f);
+        float hubPop = easeOutBack(Mathf.Clamp01(radialOpenTime / 0.16f), 2.4f);
+        if (hubRect != null) hubRect.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, hubPop);
+
+        float hoverT = 1f - Mathf.Exp(-20f * deltaTime);
+        for (int i = 0; i < blades.Count; i++)
         {
+            packageRadialBlade blade = blades[i];
             if (blade == null || blade.rect == null) continue;
+
+            //每把刀错开一点登场，从hub位置滑到自己的位置
+            float open = Mathf.Clamp01((radialOpenTime - i * 0.05f) / 0.2f);
+            float openEase = easeOutBack(open, 2.2f);
+            blade.rect.anchoredPosition = Vector2.LerpUnclamped(hubCenter, blade.home, openEase);
+
             float target = blade.hover ? 1.04f : 1f;
-            blade.scale = Mathf.Lerp(blade.scale, target, t);
-            blade.rect.localScale = new Vector3(blade.scale, blade.scale, 1f);
+            blade.scale = Mathf.Lerp(blade.scale, target, hoverT);
+            float punch = Mathf.MoveTowards(blade.punch, 0f, deltaTime * 3.2f);
+            blade.punch = punch;
+            float size = Mathf.LerpUnclamped(0.5f, 1f, openEase) * blade.scale * (1f + punch * 0.12f);
+            blade.rect.localScale = new Vector3(size, size, 1f);
         }
     }
 
@@ -966,7 +1183,9 @@ public class packageRadialBlade : MonoBehaviour, IPointerEnterHandler, IPointerE
     public packageGridUI owner;
     public RadialAction action;
     public RectTransform rect;
+    public Vector2 home; //展开后停留的位置
     public float scale = 1f;
+    public float punch; //点中时鼓一下
     public bool hover;
 
     public void OnPointerEnter(PointerEventData eventData)
