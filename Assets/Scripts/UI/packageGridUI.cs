@@ -8,82 +8,33 @@ using UnityEngine.UI;
 //背包界面：P5风格的竖排物品列表，右侧放射菜单和详情面板都是代码画的
 public class packageGridUI : MonoBehaviour
 {
-    //设计稿尺寸与底图中心
-    private const float BaseCenterX = 1289f; //底图中心在设计稿里的x
-    private const float BaseCenterY = 730f; //底图中心在设计稿里的y
-    private const float BaseWidth = 2360f; //底图原始宽度
-    private const float BaseHeight = 1266f; //底图原始高度
-    private const float BaseOffsetX = 9f; //底图中心相对画布中心的偏移
-    private const float BaseOffsetY = -10f;
-
-    //列表行布局，设计稿像素，左上角原点
-    private static readonly int[] RowTop = { 459, 544, 623, 706, 790 };
-    private static readonly int[] RowHeight = { 54, 55, 54, 55, 55 };
-    private static readonly int[] RowStagger = { 0, 21, 51, 81, 109 }; //手绘错落感，往下逐行偏右
-    private const int RowBaseX = 203; //第一行徽章左边缘
-    private const int NameOffsetX = 278; //名字相对徽章左边缘
-    private const int CountOffsetX = 734; //数量相对徽章左边缘
-    private const int StampOffsetX = 858; //印章相对徽章左边缘
     private const int VisibleRows = 5; //一屏显示几行
     private const int CapacityTotal = 64; //背包容量上限
-
-    //选中白条，设计稿像素
-    private const float BandLeft = 0f;
-    private const float BandRight = 1520f;
-    private const float BandTop = 606f;
-    private const float BandBottom = 694f;
-
-    //放射菜单，设计稿像素
-    private const float RadialCenterX = 1785f; //底图中心
-    private const float RadialCenterY = 700f;
-    private const float RadialBaselineY = 650f; //菜单对齐的基准行中心
-    private const float BandBaseY = 650f; //白条对齐的基准行中心
 
     //行动画，设计稿像素
     private const float MarkerShift = 69f; //标记行在错落基础上再向右弹出
     private const float RowEnterOffset = 90f; //行入场时从右边滑进来
     private const float RowRemoveOffset = 420f; //丢弃时行向左滑出
 
-    //字体尺寸
-    private const float NameFontSize = 56f;
-    private const float CountFontSize = 56f;
-    private const float CapacityFontSize = 42f;
-    private const float CapacityValueFontSize = 66f;
-    private const float GoldFontSize = 60f;
-    private const float BubbleFontSize = 34f;
-
-    //放射菜单选项文字（键位方框+白字），设计稿像素
-    private const float OptionFontSize = 50f; //选项中文大小
-    private const float OptionKeyFontSize = 26f; //键位方框里的字母大小
-    private const float OptionKeySize = 47f; //键位方框边长
-    private const float OptionKeyStroke = 4.5f; //键位方框描边粗细
-    private const float OptionKeyRadius = 12f; //键位方框圆角
-    private const float OptionKeyGap = 12f; //键位方框和文字的间距
-
-    //配色
-    private static readonly Color TextColor = new(0.08f, 0.08f, 0.08f, 1f);
-    private const float CursorAlpha = 0.25f; //光标行的白块透明度
-
     [Header("背包数据")]
     [SerializeField] private packageSystem system; //背包数据来源，没连时自动在场景里找
     [SerializeField] private playerStats player; //使用装备时找它，没连时自动在场景里找
 
-    [Header("字体")]
-    [SerializeField] private TMP_FontAsset slotFont; //宋体字，没连时用TMP默认字体
-    [SerializeField] private TMP_FontAsset optionFont; //放射菜单选项的粗黑体，没连时取系统微软雅黑
-
     //背包数据
     private readonly List<packageSlot> slots = new();
 
-    //列表控件，按行复用
-    private readonly List<Image> rowTags = new();
-    private readonly List<Image> rowStamps = new();
-    private readonly List<TMP_Text> rowNames = new();
-    private readonly List<TMP_Text> rowCounts = new();
-    private readonly List<packageGridRow> rowHits = new();
+    //列表控件，按行复用，场景里摆好
+    [SerializeField] private List<Image> rowTags = new();
+    [SerializeField] private List<Image> rowStamps = new();
+    [SerializeField] private List<TMP_Text> rowNames = new();
+    [SerializeField] private List<TMP_Text> rowCounts = new();
+    [SerializeField] private List<packageGridRow> rowHits = new();
 
     //行容器：整行移动用在标记、入场和丢弃上
-    private readonly List<RectTransform> rowRoots = new();
+    [SerializeField] private List<RectTransform> rowRoots = new();
+    private readonly List<Vector2> rowHomes = new();
+    private readonly List<Vector2> tagHomes = new();
+    private readonly List<Vector2> tagSizes = new();
     private readonly List<float> rowShift = new();
     private readonly List<float> rowShiftFrom = new();
     private readonly List<float> rowShiftTarget = new();
@@ -97,7 +48,7 @@ public class packageGridUI : MonoBehaviour
     private float bandPulse; //白条落定的回弹量
     private float radialOpenTime = 999f; //刀片展开动画用的时间
     private float radialTuckTime = -1f; //切换选中项时刀片收起用的时间
-    private RectTransform hubRect;
+    [SerializeField] private RectTransform hubRect;
     private float detailCloseTime = -1f; //详情收起动画的进度时间
 
     //图标与印章
@@ -105,38 +56,31 @@ public class packageGridUI : MonoBehaviour
     private readonly Dictionary<string, Sprite> stampSprites = new();
     private readonly Dictionary<int, Sprite> iconSprites = new();
 
-    //界面根节点，重载后重建时复用
-    private RectTransform uiRoot;
-
     //放射菜单
-    private RectTransform radialGroup;
-    private CanvasGroup hubGroup;
+    [SerializeField] private RectTransform radialGroup;
+    [SerializeField] private CanvasGroup hubGroup;
     private bool radialWanted; //有选中项时菜单才展开
     private bool radialShown; //刀片当前是否处于展开状态
-    private RectTransform bandRect;
-    private RectTransform cursorRect;
-    private TMP_Text capacityValue;
-    private TMP_Text goldText;
-    private TMP_Text expText;
+    [SerializeField] private RectTransform bandRect;
+    [SerializeField] private RectTransform cursorRect;
+    [SerializeField] private TMP_Text capacityValue;
+    [SerializeField] private TMP_Text goldText;
+    [SerializeField] private TMP_Text expText;
 
-    private readonly List<packageRadialBlade> blades = new();
+    [SerializeField] private List<packageRadialBlade> blades = new();
 
-    //详情面板（运行时生成）
-    private RectTransform detailPanel;
-    private Image detailIconImage;
-    private Image detailPropImage;
-    private TMP_Text detailNameText;
-    private TMP_Text detailTypeText;
-    private TMP_Text detailCountText;
-    private TMP_Text detailDescText;
-    private TMP_Text detailModsText;
-    private TMP_Text detailEffectsText;
+    //详情面板（场景里摆好）
+    [SerializeField] private RectTransform detailPanel;
+    [SerializeField] private Image detailIconImage;
+    [SerializeField] private Image detailPropImage;
+    [SerializeField] private TMP_Text detailNameText;
+    [SerializeField] private TMP_Text detailTypeText;
+    [SerializeField] private TMP_Text detailCountText;
+    [SerializeField] private TMP_Text detailDescText;
+    [SerializeField] private TMP_Text detailModsText;
+    [SerializeField] private TMP_Text detailEffectsText;
     private float detailAnimTimer = 999f;
 
-    private TMP_FontAsset font;
-    private TMP_FontAsset numberFont;
-    private TMP_FontAsset labelFont; //放射菜单选项文字用的粗黑体
-    private Sprite keycapSprite; //键位方框，运行时画出来的小贴图
     private bool ready;
     private bool detailOpen;
     private int selected = -1; //确认选中的行，-1表示没选中
@@ -147,38 +91,29 @@ public class packageGridUI : MonoBehaviour
     private float cursorOffset; //光标白块当前对齐的行中心
     private float cursorOffsetTarget;
 
-    //背包界面打开时由packageUI调用：整个界面在这里生成
+    //场景里摆好的原位，动画都相对原位偏移
+    private Vector2 bandHome;
+    private Vector2 cursorHome;
+    private Vector2 radialHome;
+    private Vector2 hubHome;
+
+    //背包界面打开时由packageUI调用：场景里的控件都摆好了，这里只做绑定
     public void Initialize()
     {
-        font = slotFont;
-        //没给字体就退回TMP默认字体，中文可能会缺字
-        if (font == null) font = TMP_Settings.defaultFontAsset;
-        if (font == null) Debug.LogError("packageGridUI拿不到宋体字体，列表里的中文不会显示");
-        numberFont = TMP_Settings.defaultFontAsset;
-
-        //选项文字优先用Inspector连的粗黑体，没连就临时从系统字体生成一份
-        labelFont = optionFont;
-        if (labelFont == null) labelFont = loadSystemLabelFont();
-        if (labelFont == null) labelFont = font;
-
         //背包和背包界面在同一个场景里，没连的话直接找
         if (system == null) system = FindAnyObjectByType<packageSystem>();
         if (system == null) Debug.LogError("packageGridUI找不到场景里的packageSystem，背包列表不会显示物品");
         if (player == null) player = FindAnyObjectByType<playerStats>();
 
-        //重载脚本后可能还留着上一份界面，先清掉
-        Transform oldRoot = transform.Find("p5ui");
-        if (oldRoot != null) DestroyImmediate(oldRoot.gameObject);
-        ClearRows();
+        if (rowRoots.Count < VisibleRows || blades.Count < 3)
+        {
+            Debug.LogError("packageGridUI场景里的列表行或刀片数量不够，检查Inspector里的引用");
+            return;
+        }
 
-        fitPackageBase();
         loadSprites();
         loadIcons();
-        keycapSprite = buildOptionKeycap();
-        buildStatic();
-        buildRows();
-        buildRadial();
-        buildDetail();
+        bindScene();
 
         ready = true;
         Refresh();
@@ -215,19 +150,7 @@ public class packageGridUI : MonoBehaviour
         handleInput();
     }
 
-    //把底图改成设计稿尺寸和位置，之后所有坐标都按设计稿像素换算
-    private void fitPackageBase()
-    {
-        RectTransform rect = transform as RectTransform;
-        rect.sizeDelta = new Vector2(BaseWidth, BaseHeight);
-        rect.anchoredPosition = new Vector2(BaseOffsetX, BaseOffsetY);
-    }
-
-    //设计稿像素转界面局部坐标，左上角原点
-    private static Vector2 designPoint(float x, float y)
-    {
-        return new Vector2(x - BaseCenterX, BaseCenterY - y);
-    }
+    //======================== 场景绑定与资源 ========================
 
     //读切片：徽章/刀片/hub/印章/底图/横幅/气泡/立绘
     private void loadSprites()
@@ -262,22 +185,11 @@ public class packageGridUI : MonoBehaviour
                 case "material": stampSprites["material"] = sprite; break;
             }
         }
-
-        tagSprites["banner"] = firstSprite("UI/banner_bottom");
-        tagSprites["bubble"] = firstSprite("UI/dialogBox");
-        tagSprites["hero"] = firstSprite("Characters/hero_ca_q_lucency");
     }
 
-    //取单图剪影的第一个精灵
-    private static Sprite firstSprite(string path)
+    private Sprite getTag(string key)
     {
-        Sprite[] sprites = Resources.LoadAll<Sprite>(path);
-        if (sprites == null || sprites.Length == 0)
-        {
-            Debug.LogError($"packageGridUI找不到Resources/{path}里的图");
-            return null;
-        }
-        return sprites[0];
+        return tagSprites.TryGetValue(key, out Sprite sprite) ? sprite : null;
     }
 
     //详情面板用的大图标，按Gui_icons_数字取
@@ -300,210 +212,56 @@ public class packageGridUI : MonoBehaviour
         return iconSprites.TryGetValue(index, out Sprite sprite) ? sprite : null;
     }
 
-    //固定的底图内容：白条、放射底图、横幅、金币经验、气泡、立绘、容量
-    private void buildStatic()
+    //把场景里摆好的控件记下原位，动画都在原位基础上偏移
+    private void bindScene()
     {
-        RectTransform root = createRect("p5ui", transform as RectTransform, new Vector2(1f, 1f), Vector2.zero);
-        root.SetSiblingIndex(0);
-        uiRoot = root;
+        bandHome = bandRect.anchoredPosition;
+        cursorHome = cursorRect.anchoredPosition;
+        radialHome = radialGroup.anchoredPosition;
+        hubHome = hubRect.anchoredPosition;
 
-        //白条先画，垫在列表下面
-        Image band = createImage("band", root, designSize(BandRight - BandLeft, BandBottom - BandTop),
-            designPoint((BandLeft + BandRight) * 0.5f, (BandTop + BandBottom) * 0.5f), Color.white);
-        bandRect = band.rectTransform;
-
-        //光标行的高亮白块，跟着鼠标和键盘走
-        Image cursorMark = createImage("cursor", root, designSize(BandRight - BandLeft, BandBottom - BandTop),
-            designPoint((BandLeft + BandRight) * 0.5f, (BandTop + BandBottom) * 0.5f), new Color(1f, 1f, 1f, CursorAlpha));
-        cursorRect = cursorMark.rectTransform;
-        cursorRect.gameObject.SetActive(false);
-
-        //放射菜单整体：底图+刀片+hub，随选中行上下滑
-        radialGroup = createRect("radial", root, new Vector2(950f, 720f), designPoint(RadialCenterX, RadialCenterY));
-
-        //底部撕纸横幅和金币/经验
-        Image banner = createImage("banner", root, new Vector2(1923f, 174f), designPoint(1251.5f, 1317f), Color.white);
-        banner.sprite = getTag("banner");
-        goldText = createText("gold", root, new Vector2(420f, 90f), designPoint(748f, 1282f), GoldFontSize,
-            TextAlignmentOptions.MidlineLeft, numberFont);
-        goldText.fontStyle = FontStyles.Bold;
-        expText = createText("exp", root, new Vector2(460f, 90f), designPoint(1133f, 1280f), GoldFontSize,
-            TextAlignmentOptions.MidlineLeft, numberFont);
-        expText.fontStyle = FontStyles.Bold;
-        //设计稿金币经验是窄体粗字，横向压到0.78
-        goldText.rectTransform.localScale = new Vector3(0.78f, 1f, 1f);
-        expText.rectTransform.localScale = new Vector3(0.78f, 1f, 1f);
-        SetGoldExp(2300, 3);
-
-        //左下Q版立绘和对话气泡
-        Image hero = createImage("hero", root, designSize(423.6f, 706.2f), designPoint(152.8f, 1264.1f), Color.white);
-        hero.sprite = getTag("hero");
-        //立绘切片可能被重导入成整图，按精灵原始尺寸再缩到设计稿的0.6
-        if (hero.sprite != null)
-        {
-            hero.SetNativeSize();
-            hero.rectTransform.localScale = new Vector3(0.6f, 0.6f, 1f);
-        }
-        Image bubble = createImage("bubble", root, designSize(411f, 244.5f), designPoint(493.5f, 1127.25f), Color.white);
-        bubble.sprite = getTag("bubble");
-        createText("bubbleLine1", root, new Vector2(520f, 60f), designPoint(331f, 1078f), BubbleFontSize,
-            TextAlignmentOptions.MidlineLeft, font).text = "让我看看身上带了什么。";
-        createText("bubbleLine2", root, new Vector2(520f, 60f), designPoint(331f, 1136f), BubbleFontSize,
-            TextAlignmentOptions.MidlineLeft, font).text = "要使用哪个道具呢？";
-
-        //容量文字
-        createText("capacityLabel", root, new Vector2(240f, 70f), designPoint(1255f, 917f), CapacityFontSize,
-            TextAlignmentOptions.MidlineLeft, font).text = "背包容量";
-        capacityValue = createText("capacityValue", root, new Vector2(260f, 80f), designPoint(1437f, 919f),
-            CapacityValueFontSize, TextAlignmentOptions.MidlineLeft, numberFont);
-        capacityValue.fontStyle = FontStyles.Bold;
-
-
-    }
-
-    //清空列表控件缓存
-    private void ClearRows()
-    {
-        rowTags.Clear();
-        rowStamps.Clear();
-        rowNames.Clear();
-        rowCounts.Clear();
-        rowHits.Clear();
-        rowRoots.Clear();
+        rowHomes.Clear();
+        tagHomes.Clear();
+        tagSizes.Clear();
         rowShift.Clear();
         rowShiftFrom.Clear();
         rowShiftTarget.Clear();
         rowShiftTimer.Clear();
         rowShiftDuration.Clear();
         countPunch.Clear();
-        markerRow = -1;
-        removeRow = -1;
-        removeTime = -1f;
-    }
-
-    //5行列表：徽章、名字、数量、印章，行可点可悬停
-    private void buildRows()
-    {
-        RectTransform root = uiRoot;
-        if (root == null) return;
-        ClearRows();
-
-        for (int i = 0; i < VisibleRows; i++)
+        for (int i = 0; i < rowRoots.Count; i++)
         {
-            int top = RowTop[i];
-            int height = RowHeight[i];
-            int left = RowBaseX + RowStagger[i];
-            float centerY = top + height * 0.5f;
-            //每行套一个容器，标记和入场动画都靠它整行移动
-            RectTransform rowRoot = createRect("row_" + i, root, Vector2.zero, Vector2.zero);
-
-            Image tag = createImage("tag_" + i, rowRoot, new Vector2(247f, 63f),
-                designPoint(left - 1 + 123.5f, top - 1 + 31.5f), Color.white);
-            Image stamp = createImage("stamp_" + i, rowRoot, new Vector2(270f, 54f),
-                designPoint(left + StampOffsetX + 135f, centerY), Color.white);
-            TMP_Text name = createText("name_" + i, rowRoot, new Vector2(560f, 70f),
-                designPoint(left + NameOffsetX, centerY + 2f), NameFontSize, TextAlignmentOptions.MidlineLeft, font);
-            TMP_Text count = createText("count_" + i, rowRoot, new Vector2(150f, 70f),
-                designPoint(left + CountOffsetX, centerY + 2f), CountFontSize, TextAlignmentOptions.MidlineLeft, numberFont);
-            count.fontStyle = FontStyles.Bold;
-            name.overflowMode = TextOverflowModes.Overflow;
-            count.overflowMode = TextOverflowModes.Overflow;
-
-            //整行的点击区域，透明图也要接射线
-            Image hit = createImage("hit_" + i, rowRoot, new Vector2(1500f, height + 24f),
-                designPoint(750f, centerY), new Color(1f, 1f, 1f, 0f));
-            hit.raycastTarget = true;
-            packageGridRow row = hit.gameObject.AddComponent<packageGridRow>();
-            row.owner = this;
-            row.index = i;
-
-            rowRoots.Add(rowRoot);
+            rowHomes.Add(rowRoots[i].anchoredPosition);
+            tagHomes.Add(rowTags[i].rectTransform.anchoredPosition);
+            tagSizes.Add(rowTags[i].rectTransform.sizeDelta);
             rowShift.Add(0f);
             rowShiftFrom.Add(0f);
             rowShiftTarget.Add(0f);
             rowShiftTimer.Add(1f);
             rowShiftDuration.Add(0.2f);
             countPunch.Add(0f);
-            rowTags.Add(tag);
-            rowStamps.Add(stamp);
-            rowNames.Add(name);
-            rowCounts.Add(count);
-            rowHits.Add(row);
         }
-    }
 
-    //放射菜单：三把刀片加中心hub
-    private void buildRadial()
-    {
-        blades.Clear();
-        addBlade("discard", new Vector2(-58f, 198.5f), new Vector2(428f, 253f), RadialAction.Discard);
-        addBlade("use", new Vector2(-22.5f, 80.5f), new Vector2(409f, 155f), RadialAction.Use);
-        addBlade("detail", new Vector2(-38.5f, -80.5f), new Vector2(397f, 251f), RadialAction.Detail);
-        //选项文字按设计稿贴在刀片上：左边键位方框，右边粗白字
-        addOptionLabel(blades[0], "丢弃", "Q", new Vector2(57f, 23f), 30f);
-        addOptionLabel(blades[1], "使用", "U", new Vector2(88.5f, -5.5f), 2f);
-        addOptionLabel(blades[2], "详细", "A", new Vector2(14f, 17f), -22f);
-        Image hub = createImage("hub", radialGroup, new Vector2(70f, 61f), new Vector2(-236f, 51.5f), Color.white);
-        hub.sprite = getTag("hub");
-        hubRect = hub.rectTransform;
-        //没有选中项时连hub一起淡掉
-        hubGroup = hub.gameObject.AddComponent<CanvasGroup>();
-        hubGroup.alpha = 0f;
-    }
+        //刀片记住展开后停留的位置，没选中时先缩回hub藏起来
+        for (int i = 0; i < blades.Count; i++)
+        {
+            packageRadialBlade blade = blades[i];
+            if (blade == null || blade.rect == null) continue;
+            blade.home = blade.rect.anchoredPosition;
+            blade.rect.anchoredPosition = hubHome;
+            blade.rect.localScale = new Vector3(0.5f, 0.5f, 1f);
+            if (blade.group != null)
+            {
+                blade.group.alpha = 0f;
+                blade.group.blocksRaycasts = false;
+            }
+        }
+        if (hubRect != null) hubRect.localScale = Vector3.one * 0.6f;
+        if (hubGroup != null) hubGroup.alpha = 0f;
 
-    private void addBlade(string key, Vector2 position, Vector2 size, RadialAction action)
-    {
-        Image image = createImage(key, radialGroup, size, position, Color.white);
-        image.sprite = getTag(key);
-        image.raycastTarget = true;
-        packageRadialBlade blade = image.gameObject.AddComponent<packageRadialBlade>();
-        blade.owner = this;
-        blade.action = action;
-        blade.rect = image.rectTransform;
-        blade.home = position;
-        blade.group = image.gameObject.AddComponent<CanvasGroup>();
-        blades.Add(blade);
-    }
-
-    //刀片上的选项文字：键位方框+字母+中文，整条跟着刀片的角度转
-    private void addOptionLabel(packageRadialBlade blade, string label, string keyName, Vector2 offset, float angle)
-    {
-        if (blade == null) return;
-        float textWidth = OptionFontSize * label.Length;
-        float totalWidth = OptionKeySize + OptionKeyGap + textWidth;
-        RectTransform group = createRect("option", blade.rect, new Vector2(totalWidth, OptionKeySize), offset);
-        group.localRotation = Quaternion.Euler(0f, 0f, angle);
-
-        //键位方框和框里的字母
-        Vector2 keyPos = new(-totalWidth * 0.5f + OptionKeySize * 0.5f, 0f);
-        Image keycap = createImage("keycap", group, new Vector2(OptionKeySize, OptionKeySize), keyPos, Color.white);
-        keycap.sprite = keycapSprite;
-        TMP_Text keyText = createText("key", group, new Vector2(OptionKeySize, OptionKeySize), keyPos,
-            OptionKeyFontSize, TextAlignmentOptions.Center, labelFont);
-        keyText.text = keyName;
-        keyText.color = Color.white;
-
-        //选项中文从键位方框右边开始
-        TMP_Text text = createText("label", group, new Vector2(textWidth + 40f, OptionKeySize),
-            new Vector2(-totalWidth * 0.5f + OptionKeySize + OptionKeyGap, 0f), OptionFontSize,
-            TextAlignmentOptions.MidlineLeft, labelFont);
-        text.text = label;
-        text.color = Color.white;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Overflow;
-    }
-
-    //选项文字用设计稿同款的粗黑体，找系统里的微软雅黑Bold临时生成
-    private static TMP_FontAsset loadSystemLabelFont()
-    {
-        TMP_FontAsset systemFont = TMP_FontAsset.CreateFontAsset("Microsoft YaHei", "Bold", 90);
-        if (systemFont == null) Debug.LogWarning("packageGridUI找不到系统微软雅黑，选项文字退回宋体");
-        return systemFont;
-    }
-
-    private Sprite getTag(string key)
-    {
-        return tagSprites.TryGetValue(key, out Sprite sprite) ? sprite : null;
+        markerRow = -1;
+        removeRow = -1;
+        removeTime = -1f;
     }
 
     //按当前背包刷新列表和容量
@@ -591,11 +349,12 @@ public class packageGridUI : MonoBehaviour
     {
         if (tag == null || tag.sprite == null) return;
 
-        int top = RowTop[row];
-        int left = RowBaseX + RowStagger[row];
         Vector2 size = tag.sprite.rect.size;
         tag.rectTransform.sizeDelta = size;
-        tag.rectTransform.anchoredPosition = designPoint(left - 1 + size.x * 0.5f, top - 1 + size.y * 0.5f);
+        //原位是按烘焙时的徽章高度记的，换高度时保持上边缘不动
+        Vector2 home = tagHomes[row];
+        home.y += (tagSizes[row].y - size.y) * 0.5f;
+        tag.rectTransform.anchoredPosition = home;
     }
 
     //窗口跟着光标走，保证光标那行在屏幕里
@@ -630,7 +389,7 @@ public class packageGridUI : MonoBehaviour
         }
 
         int row = selected - windowStart;
-        rowOffsetTarget = rowCenter(row) - BandBaseY;
+        rowOffsetTarget = rowCenter(row) - bandHome.y;
         bandRect.gameObject.SetActive(true);
         setMarkerRow(row);
         applyRowOffset();
@@ -641,10 +400,7 @@ public class packageGridUI : MonoBehaviour
     {
         if (bandRect == null || radialGroup == null) return;
 
-        Vector2 bandHome = designPoint((BandLeft + BandRight) * 0.5f, BandBaseY);
         bandRect.anchoredPosition = bandHome + new Vector2(0f, -rowOffset);
-
-        Vector2 radialHome = designPoint(RadialCenterX, RadialCenterY);
         radialGroup.anchoredPosition = radialHome + new Vector2(0f, -rowOffset);
     }
 
@@ -657,7 +413,7 @@ public class packageGridUI : MonoBehaviour
         bool visible = row >= 0 && row < VisibleRows && cursor < slots.Count;
         if (visible)
         {
-            cursorOffsetTarget = rowCenter(row) - BandBaseY;
+            cursorOffsetTarget = rowCenter(row) - bandHome.y;
             //从看不见变成看得见时直接落位，别从别的行滑过来
             if (!cursorRect.gameObject.activeSelf) cursorOffset = cursorOffsetTarget;
             else
@@ -670,16 +426,15 @@ public class packageGridUI : MonoBehaviour
         {
             cursorOffset = cursorOffsetTarget;
         }
-        Vector2 cursorHome = designPoint((BandLeft + BandRight) * 0.5f, BandBaseY);
         cursorRect.anchoredPosition = cursorHome + new Vector2(0f, -cursorOffset);
         if (cursorRect.gameObject.activeSelf != visible) cursorRect.gameObject.SetActive(visible);
     }
 
-    private static float rowCenter(int row)
+    private float rowCenter(int row)
     {
         //行号只对当前窗口内的5行有效
-        if (row < 0 || row >= VisibleRows) return BandBaseY;
-        return RowTop[row] + RowHeight[row] * 0.5f;
+        if (row < 0 || row >= VisibleRows) return bandHome.y;
+        return rowHomes[row].y;
     }
 
     //======================== 列表行动画 ========================
@@ -745,7 +500,7 @@ public class packageGridUI : MonoBehaviour
                 float outT = Mathf.Clamp01(removeTime / 0.2f);
                 offset -= easeInCubic(outT) * RowRemoveOffset;
             }
-            rowRoot.anchoredPosition = new Vector2(rowShift[i] + offset, 0f);
+            rowRoot.anchoredPosition = rowHomes[i] + new Vector2(rowShift[i] + offset, 0f);
 
             //数量变化时数字弹一下
             float punch = countPunch[i];
@@ -1068,81 +823,6 @@ public class packageGridUI : MonoBehaviour
         }
     }
 
-    //======================== 详情面板搭建 ========================
-
-    //运行时搭详情面板：黑色斜板+白色描边，A键呼出
-    private void buildDetail()
-    {
-        RectTransform root = uiRoot;
-        if (root == null) return;
-
-        detailPanel = createRect("detailPanel", root, new Vector2(1160f, 880f), designPoint(1280f, 700f));
-        detailPanel.localEulerAngles = new Vector3(0f, 0f, -3f);
-        detailPanel.SetAsLastSibling();
-
-        createImage("detailBorder", detailPanel, new Vector2(1160f, 880f), Vector2.zero, Color.white);
-        createImage("detailPlate", detailPanel, new Vector2(1112f, 832f), Vector2.zero, TextColor);
-
-        TMP_Text title = createText("detailTitle", detailPanel, new Vector2(320f, 100f), new Vector2(-470f, 330f), 64f,
-            TextAlignmentOptions.MidlineLeft, font);
-        title.text = "详 细";
-        title.fontStyle = FontStyles.Bold;
-        title.color = Color.white;
-        createImage("detailTitleLine", detailPanel, new Vector2(250f, 8f), new Vector2(-345f, 288f), Color.white);
-
-        //左侧大图标：白框黑底
-        createImage("detailIconBorder", detailPanel, new Vector2(248f, 248f), new Vector2(-430f, 160f), Color.white);
-        createImage("detailIconBack", detailPanel, new Vector2(236f, 236f), new Vector2(-430f, 160f), TextColor);
-        detailIconImage = createImage("detailIcon", detailPanel, new Vector2(220f, 220f), new Vector2(-430f, 160f), Color.white);
-
-        detailNameText = createText("detailName", detailPanel, new Vector2(700f, 100f), new Vector2(-180f, 255f), 70f,
-            TextAlignmentOptions.MidlineLeft, font);
-        detailNameText.fontStyle = FontStyles.Bold;
-        detailNameText.color = Color.white;
-        detailNameText.overflowMode = TextOverflowModes.Overflow;
-
-        detailTypeText = createText("detailType", detailPanel, new Vector2(700f, 60f), new Vector2(-180f, 175f), 40f,
-            TextAlignmentOptions.MidlineLeft, font);
-        detailTypeText.color = new Color(0.78f, 0.78f, 0.78f, 1f);
-        detailCountText = createText("detailCount", detailPanel, new Vector2(700f, 60f), new Vector2(-180f, 118f), 40f,
-            TextAlignmentOptions.MidlineLeft, font);
-        detailCountText.color = new Color(0.78f, 0.78f, 0.78f, 1f);
-
-        detailPropImage = createImage("detailProp", detailPanel, new Vector2(270f, 54f), new Vector2(330f, 300f), Color.white);
-
-        createImage("detailLine", detailPanel, new Vector2(940f, 4f), new Vector2(0f, 20f), Color.white);
-
-        TMP_Text descLabel = createText("detailDescLabel", detailPanel, new Vector2(200f, 50f), new Vector2(-470f, -30f), 30f,
-            TextAlignmentOptions.MidlineLeft, font);
-        descLabel.text = "描述";
-        descLabel.color = new Color(0.6f, 0.6f, 0.6f, 1f);
-
-        detailDescText = createText("detailDesc", detailPanel, new Vector2(940f, 150f), new Vector2(-470f, -70f), 34f,
-            TextAlignmentOptions.TopLeft, font);
-        detailDescText.rectTransform.pivot = new Vector2(0f, 1f);
-        detailDescText.color = Color.white;
-        detailDescText.textWrappingMode = TextWrappingModes.Normal;
-
-        detailModsText = createText("detailMods", detailPanel, new Vector2(460f, 130f), new Vector2(-470f, -245f), 34f,
-            TextAlignmentOptions.TopLeft, font);
-        detailModsText.rectTransform.pivot = new Vector2(0f, 1f);
-        detailModsText.color = Color.white;
-        detailModsText.textWrappingMode = TextWrappingModes.Normal;
-        detailEffectsText = createText("detailEffects", detailPanel, new Vector2(470f, 130f), new Vector2(-10f, -245f), 34f,
-            TextAlignmentOptions.TopLeft, font);
-        detailEffectsText.rectTransform.pivot = new Vector2(0f, 1f);
-        detailEffectsText.color = Color.white;
-        detailEffectsText.textWrappingMode = TextWrappingModes.Normal;
-
-        TMP_Text hint = createText("detailHint", detailPanel, new Vector2(260f, 50f), new Vector2(330f, -395f), 28f,
-            TextAlignmentOptions.MidlineLeft, font);
-        hint.text = "A 关闭";
-        hint.color = new Color(0.6f, 0.6f, 0.6f, 1f);
-
-        detailPropImage.gameObject.SetActive(false);
-        detailPanel.gameObject.SetActive(false);
-    }
-
     //打开详情时重新播一次弹入
     private void playDetailPanelAnim()
     {
@@ -1216,7 +896,7 @@ public class packageGridUI : MonoBehaviour
     //刀片只在选中后出现，切换选中时先收回hub再展开
     private void animateBlades(float deltaTime)
     {
-        Vector2 hubCenter = new Vector2(-236f, 51.5f);
+        Vector2 hubCenter = hubHome;
 
         //没有选中项：刀片和hub全藏起来，也不接鼠标
         if (!radialWanted && !radialShown && radialTuckTime < 0f)
@@ -1325,94 +1005,6 @@ public class packageGridUI : MonoBehaviour
         if (expText != null) expText.text = "EXP LEVEL " + level;
     }
 
-    //======================== 创建UI的小工具 ========================
-
-    //选项的键位方框：白描边圆角方框，2倍分辨率画出来自动磨平边
-    private Sprite buildOptionKeycap()
-    {
-        int width = Mathf.RoundToInt(OptionKeySize * 2f);
-        float stroke = OptionKeyStroke * 2f;
-        float center = width * 0.5f;
-        float halfSize = OptionKeySize;
-        float radius = OptionKeyRadius * 2f;
-        Texture2D texture = new(width, width, TextureFormat.RGBA32, false);
-        texture.filterMode = FilterMode.Bilinear;
-        texture.wrapMode = TextureWrapMode.Clamp;
-        Color32[] pixels = new Color32[width * width];
-
-        for (int y = 0; y < width; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                //4x4超采样，方框边角才不会有锯齿
-                float coverage = 0f;
-                for (int sy = 0; sy < 4; sy++)
-                {
-                    for (int sx = 0; sx < 4; sx++)
-                    {
-                        Vector2 point = new(x + (sx + 0.5f) * 0.25f - center, y + (sy + 0.5f) * 0.25f - center);
-                        float distance = roundBoxDistance(point, halfSize, radius);
-                        if (distance <= 0f && distance >= -stroke) coverage += 1f;
-                    }
-                }
-                byte alpha = (byte)(Mathf.Clamp01(coverage / 16f) * 255f);
-                pixels[y * width + x] = new Color32(255, 255, 255, alpha);
-            }
-        }
-
-        texture.SetPixels32(pixels);
-        texture.Apply();
-        return Sprite.Create(texture, new Rect(0f, 0f, width, width), new Vector2(0.5f, 0.5f), 100f);
-    }
-
-    //点到圆角方框边缘的距离，框内是负的
-    private static float roundBoxDistance(Vector2 point, float halfSize, float radius)
-    {
-        Vector2 q = new(Mathf.Abs(point.x) - (halfSize - radius), Mathf.Abs(point.y) - (halfSize - radius));
-        return Vector2.Max(q, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
-    }
-
-    private RectTransform createRect(string name, RectTransform parent, Vector2 size, Vector2 position)
-    {
-        GameObject go = new(name, typeof(RectTransform));
-        RectTransform rect = go.GetComponent<RectTransform>();
-        rect.SetParent(parent, false);
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = size;
-        rect.anchoredPosition = position;
-        return rect;
-    }
-
-    private Image createImage(string name, RectTransform parent, Vector2 size, Vector2 position, Color color)
-    {
-        RectTransform rect = createRect(name, parent, size, position);
-        Image image = rect.gameObject.AddComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    private TMP_Text createText(string name, RectTransform parent, Vector2 size, Vector2 position, float fontSize,
-        TextAlignmentOptions alignment, TMP_FontAsset textFont)
-    {
-        RectTransform rect = createRect(name, parent, size, position);
-        //左对齐的文本按左边缘定位，位置参数是文字起点
-        if (alignment == TextAlignmentOptions.MidlineLeft) rect.pivot = new Vector2(0f, 0.5f);
-        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        if (textFont != null) text.font = textFont;
-        text.fontSize = fontSize;
-        text.alignment = alignment;
-        text.color = TextColor;
-        text.raycastTarget = false;
-        return text;
-    }
-
-    private static Vector2 designSize(float width, float height)
-    {
-        return new Vector2(width, height);
-    }
 }
 
 //放射菜单的三种动作
@@ -1422,59 +1014,4 @@ public enum RadialAction
     Discard,
     Use,
     Detail
-}
-
-//列表行的鼠标交互
-public class packageGridRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
-{
-    public packageGridUI owner;
-    public int index;
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (owner != null) owner.hoverRow(index);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (owner != null) owner.leaveRow();
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        //只有左键才算确认，右键/中键不选
-        if (eventData.button != PointerEventData.InputButton.Left) return;
-        if (owner != null) owner.clickRow(index);
-    }
-}
-
-//放射菜单刀片的鼠标交互
-public class packageRadialBlade : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
-{
-    public packageGridUI owner;
-    public RadialAction action;
-    public RectTransform rect;
-    public Vector2 home; //展开后停留的位置
-    public Vector2 tuckFrom; //开始收起时所在的位置
-    public float tuckFromScale = 1f; //开始收起时的缩放
-    public float tuckFromAlpha = 1f; //开始收起时的透明度
-    public CanvasGroup group; //收起和展开时渐变用
-    public float scale = 1f;
-    public float punch; //点中时鼓一下
-    public bool hover;
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (owner != null) owner.hoverBlade(this, true);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (owner != null) owner.hoverBlade(this, false);
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (owner != null) owner.doAction(action);
-    }
 }

@@ -46,8 +46,6 @@ public class statBarView : MonoBehaviour
     [SerializeField] private float numberRise = 48f; //弹字上浮速度
     [SerializeField] private float numberLife = 0.62f; //弹字寿命
     [SerializeField] private float mergeWindow = 0.2f; //连击合并窗口
-    [SerializeField] private int flakeCount = 36; //纸屑池大小
-    [SerializeField] private int numberCount = 6; //弹字池大小
 
     //弹字种类
     private enum NumberKind
@@ -89,10 +87,12 @@ public class statBarView : MonoBehaviour
     private bool fallback;
     private bool hasValue;
 
-    //表现层引用
+    //表现层引用（场景里摆好）
     private RectTransform fillRect;
-    private RectTransform fxRect;
-    private Image ghostImage;
+    [SerializeField] private RectTransform fxRect;
+    [SerializeField] private Image ghostImage;
+    [SerializeField] private Image[] flakeImages = new Image[0];
+    [SerializeField] private TextMeshProUGUI[] numberTexts = new TextMeshProUGUI[0];
     private Material runtimeMaterial;
     private Material ghostMaterial;
 
@@ -733,6 +733,13 @@ public class statBarView : MonoBehaviour
             return;
         }
 
+        if (ghostImage == null || fxRect == null || flakeImages.Length == 0 || numberTexts.Length == 0)
+        {
+            buildFailed = true;
+            Debug.LogError($"statBarView的残影、特效根、纸屑或弹字还没有在Inspector里指定:{statType}");
+            return;
+        }
+
         built = true;
         fillRect = fillImage.rectTransform;
 
@@ -760,28 +767,21 @@ public class statBarView : MonoBehaviour
             fillImage.SetMaterialDirty();
         }
 
-        BuildGhost();
-        BuildFxRoot();
-        BuildFlakePool();
-        BuildNumberPool();
+        BindGhost();
+        BindFxRoot();
+        BindFlakePool();
+        BindNumberPool();
         PushMaterial();
     }
 
-    //残影层：压在主层后面
-    private void BuildGhost()
+    //残影层：场景里已经压在主层后面，这里只接上材质
+    private void BindGhost()
     {
-        GameObject go = new GameObject("statBarGhost", typeof(RectTransform));
-        Image image = go.AddComponent<Image>();
-        RectTransform rt = (RectTransform) go.transform;
-
-        rt.SetParent(fillRect.parent, false);
-        CopyRect(fillRect, rt);
-
-        image.sprite = fillImage.sprite;
-        image.color = ghostColor;
-        image.raycastTarget = false;
+        ghostImage.sprite = fillImage.sprite;
+        ghostImage.color = ghostColor;
+        ghostImage.raycastTarget = false;
         //残影跟随主层长宽比
-        image.preserveAspect = fillImage.preserveAspect;
+        ghostImage.preserveAspect = fillImage.preserveAspect;
 
         //有shader时残影走同一条裁切线
         if (runtimeMaterial != null)
@@ -789,91 +789,65 @@ public class statBarView : MonoBehaviour
             ghostMaterial = new Material(runtimeMaterial.shader);
             ghostMaterial.SetFloat("_Slope", slope);
             ghostMaterial.SetColor("_Color", Color.white);
-            image.type = Image.Type.Simple;
-            image.material = ghostMaterial;
+            ghostImage.type = Image.Type.Simple;
+            ghostImage.material = ghostMaterial;
         }
         else
         {
             //没shader时退回横向填充
-            image.type = Image.Type.Filled;
-            image.fillMethod = Image.FillMethod.Horizontal;
-            image.fillAmount = 1f;
+            ghostImage.type = Image.Type.Filled;
+            ghostImage.fillMethod = Image.FillMethod.Horizontal;
+            ghostImage.fillAmount = 1f;
         }
-
-        //插到主层前面
-        rt.SetSiblingIndex(fillRect.GetSiblingIndex());
-        ghostImage = image;
+        ghostImage.SetMaterialDirty();
     }
 
-    //特效根：与主层同尺寸，放纸屑和弹字
-    private void BuildFxRoot()
+    //特效根：场景里已经摆好，纸屑和弹字都挂在它下面
+    private void BindFxRoot()
     {
-        GameObject go = new GameObject("statBarFx", typeof(RectTransform));
-        RectTransform rt = (RectTransform) go.transform;
-
-        rt.SetParent(fillRect.parent, false);
-        CopyRect(fillRect, rt);
-        rt.SetSiblingIndex(fillRect.GetSiblingIndex() + 1);
-
-        fxRect = rt;
+        fxRect.localScale = Vector3.one;
+        fxRect.localRotation = Quaternion.identity;
     }
 
-    //纸屑池
-    private void BuildFlakePool()
+    //纸屑池：对象在场景里，这里只建逻辑条目
+    private void BindFlakePool()
     {
-        int size = Mathf.Max(flakeCount, 1);
-        flakePool = new PaperFlake[size];
-
-        for (int n = 0; n < size; n++)
+        flakePool = new PaperFlake[flakeImages.Length];
+        for (int n = 0; n < flakeImages.Length; n++)
         {
-            GameObject go = new GameObject("flake", typeof(RectTransform));
-            Image image = go.AddComponent<Image>();
-            RectTransform rt = (RectTransform) go.transform;
-
-            rt.SetParent(fxRect, false);
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
+            Image image = flakeImages[n];
+            if (image == null) continue;
 
             image.raycastTarget = false;
-            go.SetActive(false);
+            image.gameObject.SetActive(false);
 
             PaperFlake flake = new PaperFlake();
-            flake.rt = rt;
+            flake.rt = image.rectTransform;
             flake.image = image;
             flakePool[n] = flake;
         }
     }
 
-    //弹字池
-    private void BuildNumberPool()
+    //弹字池：对象在场景里，这里只建逻辑条目
+    private void BindNumberPool()
     {
-        int size = Mathf.Max(numberCount, 1);
-        numberPool = new FloatNumber[size];
-
+        numberPool = new FloatNumber[numberTexts.Length];
         TMP_FontAsset font = ResolveFont();
 
-        for (int n = 0; n < size; n++)
+        for (int n = 0; n < numberTexts.Length; n++)
         {
-            GameObject go = new GameObject("number", typeof(RectTransform));
-            TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
-            RectTransform rt = (RectTransform) go.transform;
-
-            rt.SetParent(fxRect, false);
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
+            TextMeshProUGUI text = numberTexts[n];
+            if (text == null) continue;
 
             text.raycastTarget = false;
             text.fontSize = numberSize;
             text.alignment = TextAlignmentOptions.Center;
             if (font != null) text.font = font;
-
-            go.SetActive(false);
+            text.gameObject.SetActive(false);
 
             FloatNumber item = new FloatNumber();
             item.text = text;
-            item.rt = rt;
+            item.rt = text.rectTransform;
             numberPool[n] = item;
         }
     }
@@ -895,18 +869,6 @@ public class statBarView : MonoBehaviour
         }
 
         return cachedFont;
-    }
-
-    //复制矩形的anchors与尺寸
-    private static void CopyRect(RectTransform from, RectTransform to)
-    {
-        to.anchorMin = from.anchorMin;
-        to.anchorMax = from.anchorMax;
-        to.pivot = from.pivot;
-        to.sizeDelta = from.sizeDelta;
-        to.anchoredPosition = from.anchoredPosition;
-        to.localScale = Vector3.one;
-        to.localRotation = Quaternion.identity;
     }
 
     //回血过冲缓动
