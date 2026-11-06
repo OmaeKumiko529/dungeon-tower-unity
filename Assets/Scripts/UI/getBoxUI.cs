@@ -38,8 +38,8 @@ public class getBoxUI : MonoBehaviour
     private Coroutine animRoutine;
     //淡入淡出
     private CanvasGroup group;
-    //盖在界面上的黑色遮罩，运行时生成，和背包界面同一种做法
-    private Image mask;
+    //盖在界面上的黑色遮罩，场景里摆好
+    [SerializeField] private Image mask;
     //原位与原始缩放
     private Vector2 home;
     private Vector3 homeScale;
@@ -52,18 +52,22 @@ public class getBoxUI : MonoBehaviour
 
     void Awake()
     {
-        if (box == null || label == null)
+        if (box == null || label == null || mask == null)
         {
-            Debug.LogError("getBoxUI.box或label还没有在Inspector里指定");
+            Debug.LogError("getBoxUI.box、label或mask还没有在Inspector里指定");
             return;
         }
 
         home = box.anchoredPosition;
         homeScale = box.localScale;
 
-        //淡入淡出用CanvasGroup，文本框跟着一起淡
+        //淡入淡出用场景里的CanvasGroup，文本框跟着一起淡
         group = box.GetComponent<CanvasGroup>();
-        if (group == null) group = box.gameObject.AddComponent<CanvasGroup>();
+        if (group == null)
+        {
+            Debug.LogError("getBoxUI.box上没有CanvasGroup，提示窗不会淡入淡出");
+            return;
+        }
         group.alpha = 0f;
         group.interactable = false;
         group.blocksRaycasts = false;
@@ -71,29 +75,8 @@ public class getBoxUI : MonoBehaviour
         //提示窗不挡点击
         label.raycastTarget = false;
 
-        buildMask();
         //初始隐藏由场景里的m_IsActive控制，这里不再强制关掉自己：
         //否则第一次Show激活本物体时会立刻触发Awake，又被Awake关回去，StartCoroutine就会报物体不激活
-    }
-
-    //生成铺满屏幕的黑色遮罩，插在提示窗前面（先画遮罩，再画提示窗）
-    private void buildMask()
-    {
-        GameObject maskObject = new GameObject("getBoxMask", typeof(RectTransform));
-        maskObject.transform.SetParent(box.parent, false);
-        maskObject.transform.SetSiblingIndex(box.GetSiblingIndex());
-
-        mask = maskObject.AddComponent<Image>();
-        mask.color = new Color(0f, 0f, 0f, 0f);
-        mask.raycastTarget = false;
-
-        RectTransform maskRect = mask.rectTransform;
-        maskRect.anchorMin = Vector2.zero;
-        maskRect.anchorMax = Vector2.one;
-        maskRect.offsetMin = Vector2.zero;
-        maskRect.offsetMax = Vector2.zero;
-
-        mask.gameObject.SetActive(false);
     }
 
     //展示提示，message可以带换行
@@ -102,7 +85,7 @@ public class getBoxUI : MonoBehaviour
         if (box == null || label == null) return;
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        //场景里默认不激活：第一次显示时先激活自己，Awake/CanvasGroup/遮罩会在这一行同步建好
+        //场景里默认不激活：第一次显示时先激活自己
         if (!box.gameObject.activeSelf) box.gameObject.SetActive(true);
 
         label.text = message;
@@ -226,4 +209,5 @@ public class getBoxUI : MonoBehaviour
     {
         return (strength + 1f) * t * t * t - strength * t * t;
     }
+
 }

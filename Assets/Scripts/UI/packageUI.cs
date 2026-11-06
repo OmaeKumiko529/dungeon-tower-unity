@@ -10,7 +10,7 @@ public class packageUI : MonoBehaviour
 
     [Header("界面对象")]
     [SerializeField] private RectTransform packageIcon; //背包底板
-    [SerializeField] private RectTransform packageKey; //B键底板，没指定就自动叠
+    [SerializeField] private RectTransform packageKey; //B键底板（场景里摆好）
     [SerializeField] private Image packageBase; //背包底图
     [SerializeField] private Transform gameplayHud; //打开背包时要收起来的HUD根节点
 
@@ -61,8 +61,8 @@ public class packageUI : MonoBehaviour
     private bool iconOutReady;
     //开合协程
     private Coroutine toggleRoutine;
-    //背景遮罩
-    private Image packageMask;
+    //背景遮罩（场景里摆好）
+    [SerializeField] private Image packageMask;
     //待机微动淡入进度
     private float idleFade;
     //HUD里除背包按键外的子节点
@@ -76,12 +76,11 @@ public class packageUI : MonoBehaviour
             return;
         }
 
-        //B键没连线就按子图位置自动叠一份
-        buildKey();
-        if (packageKey == null) return;
-
-        //先铺背景遮罩，再关底图
-        buildMask();
+        if (packageKey == null || packageMask == null)
+        {
+            Debug.LogError("packageUI.packageKey或packageMask还没有在Inspector里指定");
+            return;
+        }
 
         //背包底图上的物品格子
         buildGrid();
@@ -99,6 +98,7 @@ public class packageUI : MonoBehaviour
         openAmount = 0f;
         applyOpen(openAmount);
         packageBase.gameObject.SetActive(false);
+
     }
 
     //背包底图上挂着的物品格子组件，打开时初始化
@@ -134,59 +134,6 @@ public class packageUI : MonoBehaviour
         isOpen = !isOpen;
         if (toggleRoutine != null) StopCoroutine(toggleRoutine);
         toggleRoutine = StartCoroutine(toggleAnim(isOpen ? 1f : 0f));
-    }
-
-    //没指定B键，就按子图在原画布的位置叠上去
-    private void buildKey()
-    {
-        if (packageKey != null) return;
-
-        Sprite[] sprites = Resources.LoadAll<Sprite>("UI/PackageIconB");
-        if (sprites.Length == 0)
-        {
-            Debug.LogError("找不到Resources/UI/PackageIconB，B键不会显示");
-            return;
-        }
-
-        GameObject keyObject = new GameObject("packageKey", typeof(RectTransform));
-        keyObject.transform.SetParent(packageIcon.parent, false);
-        keyObject.transform.SetSiblingIndex(packageIcon.GetSiblingIndex() + 1);
-
-        Image keyImage = keyObject.AddComponent<Image>();
-        keyImage.sprite = sprites[0];
-        keyImage.raycastTarget = false;
-        packageKey = keyImage.rectTransform;
-
-        //B键按子图在原画布里的位置贴回底板
-        Rect spriteRect = sprites[0].rect;
-        packageKey.anchorMin = packageIcon.anchorMin;
-        packageKey.anchorMax = packageIcon.anchorMax;
-        packageKey.pivot = packageIcon.pivot;
-        packageKey.sizeDelta = spriteRect.size;
-        packageKey.anchoredPosition = packageIcon.anchoredPosition
-            + (spriteRect.center - packageIcon.rect.size * 0.5f);
-        packageKey.localScale = packageIcon.localScale;
-    }
-
-    //自动建一层全屏遮罩，盖住背景和立绘，但压在背包纸面之下
-    private void buildMask()
-    {
-        GameObject maskObject = new GameObject("packageMask", typeof(RectTransform));
-        //挂在Canvas下才能铺满整屏；排在背包纸面前面，纸面保持原样
-        maskObject.transform.SetParent(transform, false);
-        maskObject.transform.SetSiblingIndex(packageBase.transform.GetSiblingIndex());
-
-        packageMask = maskObject.AddComponent<Image>();
-        //黑色底，靠alpha控制浓淡
-        packageMask.color = new Color(0f, 0f, 0f, 0f);
-        packageMask.raycastTarget = false;
-
-        //铺满整个画布
-        RectTransform maskRect = packageMask.rectTransform;
-        maskRect.anchorMin = Vector2.zero;
-        maskRect.anchorMax = Vector2.one;
-        maskRect.offsetMin = Vector2.zero;
-        maskRect.offsetMax = Vector2.zero;
     }
 
     //退出落点=画布右上角外侧
@@ -382,4 +329,5 @@ public class packageUI : MonoBehaviour
         t -= 1f;
         return 1f + c3 * t * t * t + strength * t * t;
     }
+
 }
