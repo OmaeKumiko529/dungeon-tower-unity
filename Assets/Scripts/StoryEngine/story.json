@@ -1,0 +1,192 @@
+{
+    "storyID": "intro",
+    "nodes": [
+        {
+            "nodeID": 0,
+            "characterName": "塞莱特蕾雅",
+            "text": "您好？",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "adjust": [
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "nun-cloth-shirt"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "nun-cloth-pants"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "saint-pantyhose"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "saint-high-heeled-shoes"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "exposed-leather-armor"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "lace-bra"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "holy-sword"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "thorns-crown"
+                },
+                {
+                    "stat": "",
+                    "value": 0,
+                    "min": 0,
+                    "equipID": "panty"
+                }
+            ],
+            "addItem": [],
+            "isMask": false,
+            "textRules": []
+        },
+        {
+            "nodeID": 1,
+            "characterName": "旁白",
+            "text": "门里没有回应。你又轻轻敲了敲门，随后推门走进办公室。办公桌前一个年轻的女人正伏案写作。她瞥了你一眼，并没有做出什么动作。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 2,
+            "characterName": "领主",
+            "text": "我知道你的来意。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 4,
+            "characterName": "旁白",
+            "text": "她用一只手梳过她深色的头发，缓缓开口。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 5,
+            "characterName": "领主",
+            "text": "你想恢复自由身。我当然可以这样做。但是我们还有一笔账没算。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 6,
+            "characterName": "领主",
+            "text": "你之前的吃穿用度都是从我这来的，但我没得到教皇的半毛钱。这是你欠我的。在你还清这笔债前，我不会放你走。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 7,
+            "characterName": "旁白",
+            "text": "她从桌上拿起一张信封，用手指翻阅。你看到了自己的名字和通关文牒。随后她微笑着把信封收进了自己的外衣口袋。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 8,
+            "characterName": "领主",
+            "text": "亲爱的圣女，如果你能去魔塔的顶层用你的圣洁之血得到远古的宝藏，说不定我会放你走呢？之前的债务一笔勾销。怎么样，是不是很划算？",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 9,
+            "characterName": "领主",
+            "text": "哦对了，你要是死在这里，教皇就要发怒了，所以你最好别死了。要是你陷入危险的话，我的卫队可不是做慈善的。这些钱也会记在你的账上。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 10,
+            "characterName": "旁白",
+            "text": "你回到了庄园的卧室里，看着门上的“责令搬出”，不知道将来该怎么办。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": true,
+            "textRules": []
+        },
+        {
+            "nodeID": 11,
+            "characterName": "塞莱特蕾雅",
+            "text": "...只好搬去外面住了。",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "adjust": [],
+            "addItem": [],
+            "isMask": false,
+            "textRules": []
+        },
+        {
+            "nodeID": 12,
+            "characterName": "",
+            "text": "",
+            "artChanges": "",
+            "jumpStoryID": "intro2",
+            "adjust": [],
+            "addItem": [],
+            "isMask": false,
+            "textRules": []
+        }
+    ]
+}
