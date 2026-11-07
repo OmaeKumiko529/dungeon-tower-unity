@@ -61,6 +61,7 @@ public class packageGridUI : MonoBehaviour
     [SerializeField] private CanvasGroup hubGroup;
     private bool radialWanted; //有选中项时菜单才展开
     private bool radialShown; //刀片当前是否处于展开状态
+    private bool radialOpen; //选项是否展开着，点到别处会收起
     [SerializeField] private RectTransform bandRect;
     [SerializeField] private RectTransform cursorRect;
     [SerializeField] private TMP_Text capacityValue;
@@ -379,9 +380,11 @@ public class packageGridUI : MonoBehaviour
     {
         bool valid = slots.Count > 0 && selected >= 0 && selected < slots.Count
             && selected >= windowStart && selected < windowStart + VisibleRows;
-        radialWanted = valid;
+        //选中行还在窗口里、并且菜单没被点到别处收起来时才展开
+        radialWanted = valid && radialOpen;
         if (!valid)
         {
+            radialOpen = false;
             bandRect.gameObject.SetActive(false);
             setMarkerRow(-1);
 
@@ -526,6 +529,7 @@ public class packageGridUI : MonoBehaviour
         radialTuckTime = -1f;
         radialWanted = false;
         radialShown = false;
+        radialOpen = false;
         bandPulse = 0f;
         markerRow = -1;
         removeRow = -1;
@@ -556,12 +560,44 @@ public class packageGridUI : MonoBehaviour
         if (mouse != null && mouse.scroll.ReadValue().y > 0.1f) moveCursor(-1);
         if (mouse != null && mouse.scroll.ReadValue().y < -0.1f) moveCursor(1);
 
+        //选项展开时点到刀片和列表行以外的地方，就把选项收起来
+        if (radialOpen && !detailOpen && mouse != null && mouse.leftButton.wasPressedThisFrame)
+        {
+            if (!pointerOnMenuOrRow()) closeRadial();
+        }
+
         //回车才算选中，选中后刀片和白条才过来
         if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) selectCursor();
 
         if (keyboard.qKey.wasPressedThisFrame) doAction(RadialAction.Discard);
         if (keyboard.uKey.wasPressedThisFrame) doAction(RadialAction.Use);
         if (keyboard.aKey.wasPressedThisFrame) doAction(RadialAction.Detail);
+    }
+
+    //点到刀片或列表行上：这些地方自己处理点击，不算点到空白
+    private bool pointerOnMenuOrRow()
+    {
+        if (EventSystem.current == null || Mouse.current == null) return false;
+
+        PointerEventData data = new PointerEventData(EventSystem.current);
+        data.position = Mouse.current.position.ReadValue();
+        List<RaycastResult> hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(data, hits);
+        for (int i = 0; i < hits.Count; i++)
+        {
+            GameObject target = hits[i].gameObject;
+            if (target.GetComponentInParent<packageRadialBlade>() != null) return true;
+            if (target.GetComponentInParent<packageGridRow>() != null) return true;
+        }
+
+        return false;
+    }
+
+    //把展开的选项收回hub，白条和选中行留着
+    private void closeRadial()
+    {
+        radialOpen = false;
+        applyLayout();
     }
 
     //光标上下挪：只走白块，不算选中
@@ -580,10 +616,21 @@ public class packageGridUI : MonoBehaviour
     private void selectCursor()
     {
         if (cursor < 0 || cursor >= slots.Count) return;
-        if (selected == cursor) return;
+        //同一行再按一次回车：把收起来的选项重新展开
+        if (selected == cursor)
+        {
+            if (!radialOpen)
+            {
+                radialOpen = true;
+                applyLayout();
+            }
+
+            return;
+        }
 
         bool hadSelection = selected >= 0;
         selected = cursor;
+        radialOpen = true;
         applyLayout();
         if (detailOpen) updateDetail();
         //已经展开过菜单的话先收回再展开
