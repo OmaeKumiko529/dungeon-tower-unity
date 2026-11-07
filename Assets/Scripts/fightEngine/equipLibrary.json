@@ -1,43 +1,126 @@
 {
     "slots": [
-        { "slotID": "hand.weapon", "slotName": "武器" },
-        { "slotID": "hand.ring", "slotName": "戒指" },
-        { "slotID": "chest.underwear","slotName":"内衣"},
-        { "slotID": "chest.shirt", "slotName": "内衬" },
-        { "slotID": "chest.armor", "slotName": "护甲" },
-        { "slotID": "buttock.underwear","slotName":"内裤"},
-        { "slotID": "legs.pants", "slotName": "裤子" },
-        { "slotID": "legs.armor", "slotName": "护腿" },
-        { "slotID": "head.helmet", "slotName": "头盔" },
-        { "slotID": "head.hat", "slotName": "帽子" }
+        {
+            "slotID": "hand.weapon",
+            "slotName": "武器"
+        },
+        {
+            "slotID": "hand.accessory",
+            "slotName": "配饰"
+        },
+        {
+            "slotID": "chest.underwear",
+            "slotName": "内衣"
+        },
+        {
+            "slotID": "chest.shirt",
+            "slotName": "内衬"
+        },
+        {
+            "slotID": "chest.armor",
+            "slotName": "护甲"
+        },
+        {
+            "slotID": "buttock.underwear",
+            "slotName": "内裤"
+        },
+        {
+            "slotID": "legs.pants",
+            "slotName": "裤子"
+        },
+        {
+            "slotID": "legs.armor",
+            "slotName": "护腿"
+        },
+        {
+            "slotID": "feet.socks",
+            "slotName": "袜子"
+        },
+        {
+            "slotID": "feet.shoes",
+            "slotName": "鞋子"
+        },
+        {
+            "slotID": "head.helmet",
+            "slotName": "头盔"
+        },
+        {
+            "slotID": "head.hat",
+            "slotName": "帽子"
+        }
     ],
     "effects": [
         {
             "effectID": "reduce-damage",
+            "name": "防护",
             "trigger": "takeDamage",
             "op": "reduce",
+            "handler": "",
             "text": "受到{damageType}伤害时，减免{value}点"
         },
         {
             "effectID": "tease",
+            "name": "挑逗",
             "trigger": "equip",
             "op": "tease",
-            "name": "挑逗",
-            "text": "由于衣物的特殊材质，你的身体部位无时无刻不在被刺激。你的SD将会持续增长。"
+            "handler": "",
+            "text": "穿著时SD会随时间增加，需要进行控制。"
         },
         {
-            "effectID":  "temptation",
+            "effectID": "erotica",
+            "name": "情色",
             "trigger": "equip",
-            "op": "temptation",
-            "name": "诱惑",
+            "op": "erotica",
+            "handler": "",
             "text": "理论上来说也算色情制品。"
         },
         {
             "effectID": "holiness",
+            "name": "圣洁",
             "trigger": "equip",
             "op": "holiness",
-            "name": "圣洁",
+            "handler": "",
             "text": "装备提供的加成会依据贞洁情况而变化。使用者越贞洁，装备就越强大。"
+        },
+        {
+            "effectID": "exposure",
+            "name": "暴露",
+            "trigger": "equip",
+            "op": "special",
+            "handler": "",
+            "text": "衣料遮不住该遮的地方。SD涨得更快。"
+        },
+        {
+            "effectID": "bind",
+            "name": "束缚",
+            "trigger": "equip",
+            "op": "special",
+            "handler": "",
+            "text": "使得衣物更加暴露的同时，也会限制住部分部位的活动。"
+        },
+        {
+            "effectID": "blessing",
+            "name": "祝福",
+            "trigger": "turnStart",
+            "op": "heal",
+            "handler": "",
+            "text": "每回合开始时回复{value}点HP。"
+        },
+        {
+            "effectID": "sacrosanct",
+            "name": "神圣",
+            "trigger": "equip",
+            "op": "sacrosanct",
+            "handler": "",
+            "text": "在信仰中是神圣的。"
+        },
+        {
+            "effectID": "evil",
+            "name": "邪恶",
+            "trigger": "equip",
+            "op": "evil",
+            "handler": "",
+            "text": "在信仰中是离经叛道的。"
         }
     ],
     "equips": [
@@ -45,14 +128,26 @@
             "equipID": "drunk-coat",
             "equipName": "醉酒者的厚外套",
             "slot": "chest.shirt",
-            "desc": "沾满酒气的厚外套，意外地挡打。",
+            "desc": "沾满酒气的旧外套。",
             "icon": 66,
             "prop": "charm",
             "mods": [
-                { "stat": "maxHp", "value": 3 }
+                {
+                    "stat": "maxHp",
+                    "value": 3
+                },
+                {
+                    "stat": "temptation",
+                    "value": 0
+                }
             ],
             "effects": [
-                { "effectID": "reduce-damage", "value": 4, "damageType": "physical" }
+                {
+                    "effectID": "reduce-damage",
+                    "value": 4,
+                    "damageType": "physical",
+                    "level": 0
+                }
             ]
         },
         {
@@ -63,25 +158,60 @@
             "icon": 40,
             "prop": "holy",
             "mods": [
-                { "stat": "maxMp", "value": 20 }
+                {
+                    "stat": "maxMp",
+                    "value": 20
+                },
+                {
+                    "stat": "temptation",
+                    "value": 10
+                }
             ],
             "effects": [
-                { "effectID": "holiness", "level": 5 }
+                {
+                    "effectID": "holiness",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 5
+                },
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
             ]
         },
         {
             "equipID": "white-knight-armor",
             "equipName": "白骑士甲",
             "slot": "chest.armor",
-            "desc": "骑士团的制式胸甲。",
+            "desc": "当地骑士团的制式胸甲。",
             "icon": 78,
             "prop": "physical",
             "mods": [
-                { "stat": "maxHp", "value": 8 },
-                { "stat": "sdMax", "value": 10 }
+                {
+                    "stat": "maxHp",
+                    "value": 10
+                },
+                {
+                    "stat": "temptation",
+                    "value": 0
+                }
             ],
             "effects": [
-                { "effectID": "reduce-damage", "value": 2, "damageType": "magic" }
+                {
+                    "effectID": "reduce-damage",
+                    "value": 2,
+                    "damageType": "magic",
+                    "level": 0
+                },
+                {
+                    "effectID": "reduce-damage",
+                    "value": 5,
+                    "damageType": "physical",
+                    "level": 0
+                }
             ]
         },
         {
@@ -92,11 +222,404 @@
             "icon": 80,
             "prop": "charm",
             "mods": [
-                { "stat": "maxMp", "value": 20 },
-                { "stat": "maxHp", "value": 30 }
+                {
+                    "stat": "maxMp",
+                    "value": 20
+                },
+                {
+                    "stat": "maxHp",
+                    "value": 30
+                },
+                {
+                    "stat": "temptation",
+                    "value": 20
+                }
             ],
             "effects": [
-                { "effectID": "tease", "level": 3 }
+                {
+                    "effectID": "tease",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 3
+                },
+                {
+                    "effectID": "evil",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "lace-bra",
+            "equipName": "蕾丝内衣",
+            "slot": "chest.underwear",
+            "desc": "宫廷风格的蕾丝内衣，让你想起了以前在王都的日子。",
+            "icon": 245,
+            "prop": "",
+            "mods": [
+                {
+                    "stat": "maxHp",
+                    "value": 2
+                },
+                {
+                    "stat": "temptation",
+                    "value": 8
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 1
+                }
+            ]
+        },
+        {
+            "equipID": "open-panties",
+            "equipName": "开裆内裤",
+            "slot": "buttock.underwear",
+            "desc": "布料少得没必要。坐下时能直接感觉到椅子。",
+            "icon": 250,
+            "prop": "charm",
+            "mods": [
+                {
+                    "stat": "maxHp",
+                    "value": 2
+                },
+                {
+                    "stat": "temptation",
+                    "value": 10
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "exposure",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 1
+                },
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 1
+                }
+            ]
+        },
+        {
+            "equipID": "tentacle-panties",
+            "equipName": "触手内裤",
+            "slot": "buttock.underwear",
+            "desc": "触手织成的内裤，内部的布料仿佛活物。",
+            "icon": 244,
+            "prop": "charm",
+            "mods": [
+                {
+                    "stat": "maxHp",
+                    "value": 6
+                },
+                {
+                    "stat": "temptation",
+                    "value": 15
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "tease",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 2
+                },
+                {
+                    "effectID": "evil",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "nun-cloth-shirt",
+            "equipName": "圣女连衣裙上装",
+            "slot": "chest.shirt",
+            "desc": "教廷为你定制的连衣裙，让你想起了在王都时的日子。",
+            "icon": 0,
+            "prop": "holy",
+            "mods": [
+                {
+                    "stat": "maxMp",
+                    "value": 10
+                },
+                {
+                    "stat": "temptation",
+                    "value": 8
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "exposure",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "saint-pantyhose",
+            "equipName": "圣女连裤袜",
+            "slot": "feet.socks",
+            "desc": "教廷为你定制的白色连裤袜，让你想起了在王都时的日子。",
+            "icon": 0,
+            "prop": "holy",
+            "mods": [
+                {
+                    "stat": "temptation",
+                    "value": 5
+                },
+                {
+                    "stat": "maxMp",
+                    "value": 2
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "holiness",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "saint-high-heeled-shoes",
+            "equipName": "圣女高跟鞋",
+            "slot": "feet.shoes",
+            "desc": "教皇送给你的高跟鞋，整个王国里独一无二的存在。",
+            "icon": 0,
+            "prop": "holy",
+            "mods": [
+                {
+                    "stat": "temptation",
+                    "value": 10
+                },
+                {
+                    "stat": "sdMax",
+                    "value": 5
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "holiness",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "nun-cloth-pants",
+            "equipName": "圣女连衣裙下摆",
+            "slot": "legs.pants",
+            "desc": "教廷为你定制的连衣裙，让你想起了在王都时的日子。",
+            "icon": 0,
+            "prop": "holy",
+            "mods": [
+                {
+                    "stat": "maxMp",
+                    "value": 5
+                },
+                {
+                    "stat": "temptation",
+                    "value": 10
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "holiness",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "exposed-leather-armor",
+            "equipName": "紧致皮甲",
+            "slot": "chest.armor",
+            "desc": "王都配发的紧致分体式皮甲，被勒紧的身体部位总是显得更突兀。",
+            "icon": 0,
+            "prop": "physical",
+            "mods": [
+                {
+                    "stat": "temptation",
+                    "value": 8
+                },
+                {
+                    "stat": "maxHp",
+                    "value": 4
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "reduce-damage",
+                    "value": 4,
+                    "damageType": "physical",
+                    "level": 0
+                },
+                {
+                    "effectID": "bind",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "thorns-crown",
+            "equipName": "荆棘冠",
+            "slot": "head.hat",
+            "desc": "圣女的象征、教廷的传承，整个王国里独一无二的存在。",
+            "icon": 0,
+            "prop": "holy",
+            "mods": [
+                {
+                    "stat": "maxMp",
+                    "value": 20
+                },
+                {
+                    "stat": "temptation",
+                    "value": 20
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "sacrosanct",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "blessing",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "holiness",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "reduce-damage",
+                    "value": 5,
+                    "damageType": "magic",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "panty",
+            "equipName": "蕾丝内裤",
+            "slot": "buttock.underwear",
+            "desc": "宫廷风格的蕾丝内裤，让你想起了以前在王都的日子。",
+            "icon": 0,
+            "prop": "",
+            "mods": [
+                {
+                    "stat": "temptation",
+                    "value": 2
+                },
+                {
+                    "stat": "maxMp",
+                    "value": 2
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "erotica",
+                    "value": 0,
+                    "damageType": "",
+                    "level": 0
+                }
+            ]
+        },
+        {
+            "equipID": "pouch_rosemary",
+            "equipName": "迷迭香香囊",
+            "slot": "hand.accessory",
+            "desc": "迷迭香制成的香囊。有镇定和缓解紧张的功效。",
+            "icon": 0,
+            "prop": "",
+            "mods": [
+                {
+                    "stat": "temptation",
+                    "value": 2
+                }
+            ],
+            "effects": [
+                {
+                    "effectID": "blessing",
+                    "value": 2,
+                    "damageType": "",
+                    "level": 0
+                },
+                {
+                    "effectID": "reduce-damage",
+                    "value": 2,
+                    "damageType": "magic",
+                    "level": 0
+                }
             ]
         }
     ]

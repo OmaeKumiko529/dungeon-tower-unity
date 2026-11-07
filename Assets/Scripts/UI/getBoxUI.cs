@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,9 @@ using UnityEngine.UI;
 public class getBoxUI : MonoBehaviour
 {
     //获得物品的提示窗：显示获得了什么，按Enter关闭
+
+    //单页最多显示几行，超出的部分关掉这一页后再弹下一页
+    private const int MaxLinesPerBox = 3;
 
     [Header("界面对象")]
     [SerializeField] private RectTransform box; //提示窗底板，挂在本物体上
@@ -36,6 +40,8 @@ public class getBoxUI : MonoBehaviour
     private int closeFrame = -1;
     //开合协程
     private Coroutine animRoutine;
+    //超过一页的剩余内容，按顺序等上一页关掉再弹
+    private readonly Queue<string> pendingPages = new Queue<string>();
     //淡入淡出
     private CanvasGroup group;
     //盖在界面上的黑色遮罩，场景里摆好
@@ -88,7 +94,8 @@ public class getBoxUI : MonoBehaviour
         //场景里默认不激活：第一次显示时先激活自己
         if (!box.gameObject.activeSelf) box.gameObject.SetActive(true);
 
-        label.text = message;
+        //一次超过3行就分页，剩下的等这一页关掉后再弹
+        splitPages(message);
 
         //已经在显示就只换文字，不重播动画
         if (isShowing && !isClosing) return;
@@ -106,7 +113,26 @@ public class getBoxUI : MonoBehaviour
     public void Hide()
     {
         if (!isShowing || isClosing) return;
+        pendingPages.Clear();
         Close();
+    }
+
+    //按每页MaxLinesPerBox行拆开：第一页立即显示，其余排进pendingPages
+    private void splitPages(string message)
+    {
+        pendingPages.Clear();
+
+        string[] lines = message.Replace("\r\n", "\n").Split('\n');
+
+        for (int i = 0; i < lines.Length; i += MaxLinesPerBox)
+        {
+            int count = Mathf.Min(MaxLinesPerBox, lines.Length - i);
+            string page = string.Join("\n", lines, i, count);
+
+            //第一页直接交给label，后面的排队
+            if (i == 0) label.text = page;
+            else pendingPages.Enqueue(page);
+        }
     }
 
     void Update()
@@ -178,14 +204,27 @@ public class getBoxUI : MonoBehaviour
         }
 
         group.alpha = 0f;
+        box.localScale = homeScale;
+        box.localRotation = Quaternion.identity;
+        box.anchoredPosition = home;
+
+        //还有没展示完的页：同一帧接着弹下一页，遮罩不关
+        if (pendingPages.Count > 0)
+        {
+            label.text = pendingPages.Dequeue();
+            //这一下Enter已经用来关上一页，别让下一页在同一帧被吃掉
+            showFrame = Time.frameCount;
+            isClosing = false;
+            isShowing = true;
+            animRoutine = StartCoroutine(openAnim());
+            yield break;
+        }
+
         if (mask != null)
         {
             mask.color = new Color(0f, 0f, 0f, 0f);
             mask.gameObject.SetActive(false);
         }
-        box.localScale = homeScale;
-        box.localRotation = Quaternion.identity;
-        box.anchoredPosition = home;
 
         //先改状态再隐藏：box就是本物体时，SetActive(false)会中断协程，后面的代码可能不执行
         isShowing = false;
