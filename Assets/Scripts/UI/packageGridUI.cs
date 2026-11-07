@@ -389,7 +389,7 @@ public class packageGridUI : MonoBehaviour
         }
 
         int row = selected - windowStart;
-        rowOffsetTarget = rowCenter(row) - bandHome.y;
+        rowOffsetTarget = bandHome.y - rowCenter(row);
         bandRect.gameObject.SetActive(true);
         setMarkerRow(row);
         applyRowOffset();
@@ -413,7 +413,7 @@ public class packageGridUI : MonoBehaviour
         bool visible = row >= 0 && row < VisibleRows && cursor < slots.Count;
         if (visible)
         {
-            cursorOffsetTarget = rowCenter(row) - bandHome.y;
+            cursorOffsetTarget = cursorHome.y - rowCenter(row);
             //从看不见变成看得见时直接落位，别从别的行滑过来
             if (!cursorRect.gameObject.activeSelf) cursorOffset = cursorOffsetTarget;
             else
