@@ -18,9 +18,16 @@ public class StoryNode
     public string characterName;
     public string text;
     public string artChanges;
-    public bool fight;
-    public string fightID;
+    public StoryRoll roll; //投骰，不配就不投
+    public StoryCheck check; //判定，不配就不判定
+    public string jumpStoryID; //非空时进入本节点立即跳到该storyID的剧情，从头播放
+    public string jumpNodeID; //非空时进入本节点立即跳到当前剧情文件里的这个nodeID
+    public string nextStoryID; //非空时本节点正文播完、玩家按回车后跳到该storyID的剧情
+    public string nextNodeID; //非空时本节点正文播完、玩家按回车后跳到当前剧情文件里的这个nodeID
+    public bool isEnd; //true表示正文播完就停住，不再顺读下一个节点
+    public StoryLink[] links; //条件出边，按顺序取第一条条件满足的走，都不满足就停住
     public StoryStatAdjust[] adjust; //数值变化列表
+    public int money; //金钱增减：正数加钱，负数扣钱，0 不处理
     public StoryItemAdd[] addItem; //发放物品列表，道具和装备都走这里
     public bool isMask; //是否显示立绘遮罩
     public StoryTextRule[] textRules; //按数值切换文案
@@ -33,6 +40,7 @@ public class StoryStatAdjust
     public string stat; //HP/MP/SD
     public int value; //增减量
     public int min; //调整后的下限
+    public string equipID; //非空时改成穿上/替换这件装备，忽略 stat/value/min
 }
 
 [Serializable]
@@ -61,6 +69,46 @@ public class StoryTextCondition
     public int value; //比较阈值
     public bool percent; //按百分比比较
     public bool useMax; //按上限比较
+}
+
+[Serializable]
+//节点上的投骰
+public class StoryRoll
+{
+    public int q; //骰子个数
+    public int d; //骰子面数
+    public string ans; //结果存进变量表的变量名，正文里写{变量名}就能取到
+}
+
+[Serializable]
+//判定：骰值除以被比较的值得到比例，引擎按固定比例分五档，每档跳一个目标
+//每档都能填 storyID（别的剧情文件），也能填 #节点ID（当前剧情文件里的节点）
+public class StoryCheck
+{
+    public string against; //被比较的值：HP/MP/SD/投骰变量名/数字，是数值名时取上限
+    public string critSuccess; //大成功：成功并给一个有利局面
+    public string success; //成功：普通成功
+    public string hard; //艰难：成功但给一个劣势局面
+    public string fail; //失败：普通失败
+    public string critFail; //大失败：失败并给一个劣势局面
+}
+
+[Serializable]
+//一条条件出边：条件满足就跳到目标，一条都不满足剧情停在本节点
+public class StoryLink
+{
+    public StoryCondition condition; //不配就是无条件边
+    public string jumpStoryID; //非空时跳到该storyID的剧情，从头播放
+    public string jumpNodeID; //非空时跳到当前剧情文件里的这个nodeID
+}
+
+[Serializable]
+//出边条件：左边 op 右边，两边都能填数值名/投骰变量名/数字
+public class StoryCondition
+{
+    public string left; //HP/MP/SD、投骰变量名或数字
+    public string op; //gte/lte/gt/lt/eq/neq
+    public string right; //HP/MP/SD、投骰变量名或数字
 }
 
 public class JSONReader : MonoBehaviour
