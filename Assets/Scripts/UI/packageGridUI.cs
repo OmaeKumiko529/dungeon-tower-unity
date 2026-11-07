@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-//背包界面：P5风格的竖排物品列表，右侧放射菜单和详情面板都是代码画的
+//背包界面
 public class packageGridUI : MonoBehaviour
 {
     private const int VisibleRows = 5; //一屏显示几行
@@ -15,6 +15,8 @@ public class packageGridUI : MonoBehaviour
     private const float MarkerShift = 69f; //标记行在错落基础上再向右弹出
     private const float RowEnterOffset = 90f; //行入场时从右边滑进来
     private const float RowRemoveOffset = 420f; //丢弃时行向左滑出
+    private const float EquipBaseShiftX = 1150f; //选项展开时装备底图往右挪到的X
+    private const float EquipBaseEnterOffset = 140f; //装备底图入场时从右边多出的偏移
 
     [Header("背包数据")]
     [SerializeField] private packageSystem system; //背包数据来源，没连时自动在场景里找
@@ -22,6 +24,12 @@ public class packageGridUI : MonoBehaviour
 
     //背包数据
     private readonly List<packageSlot> slots = new();
+
+    //装备槽位筛选：点右侧装备栏时只看那个槽位
+    private string filterSlot = string.Empty; //当前只看哪个槽位，空表示看全部
+    [SerializeField] private Color equippedColor = new Color(1f, 0.86f, 0.55f, 1f); //穿着中那行的名字颜色
+    private readonly List<Color> rowNameHomes = new(); //名字原本的颜色
+    private readonly List<Color> rowCountHomes = new(); //数量原本的颜色
 
     //列表控件，按行复用，场景里摆好
     [SerializeField] private List<Image> rowTags = new();
@@ -49,6 +57,8 @@ public class packageGridUI : MonoBehaviour
     private float radialOpenTime = 999f; //刀片展开动画用的时间
     private float radialTuckTime = -1f; //切换选中项时刀片收起用的时间
     [SerializeField] private RectTransform hubRect;
+    [SerializeField] private RectTransform equipBase; //装备底图，选项展开时往右让位
+    private float equipBaseX; //装备底图当前X
     private float detailCloseTime = -1f; //详情收起动画的进度时间
 
     //图标与印章
@@ -67,11 +77,19 @@ public class packageGridUI : MonoBehaviour
     [SerializeField] private TMP_Text capacityValue;
     [SerializeField] private TMP_Text goldText;
     [SerializeField] private TMP_Text expText;
+    [SerializeField] private TMP_Text capacityLabel; //容量字样，和数字一起入场
+    [SerializeField] private RectTransform bannerRect; //底部装饰条
+    [SerializeField] private RectTransform heroRect; //左侧立绘
+    [SerializeField] private RectTransform bubbleRect; //左下对话泡
 
     [SerializeField] private List<packageRadialBlade> blades = new();
+    [SerializeField] private TMP_Text useBladeLabel; //使用刀片上的字，装备时改成穿上/脱下
+    private string useLabelHome = "使用"; //使用刀片原本的字
 
     //详情面板（场景里摆好）
     [SerializeField] private RectTransform detailPanel;
+    [SerializeField] private float detailMaskOpacity = 0.6f; //详情遮罩不透明度
+    [SerializeField] private Image detailMask; //详情展开时压住背包的遮罩
     [SerializeField] private Image detailIconImage;
     [SerializeField] private Image detailPropImage;
     [SerializeField] private TMP_Text detailNameText;
@@ -97,6 +115,21 @@ public class packageGridUI : MonoBehaviour
     private Vector2 cursorHome;
     private Vector2 radialHome;
     private Vector2 hubHome;
+    private Vector2 equipBaseHome; //装备底图部署的原位
+
+    //列表以外的装饰也记原位，打开时错落滑回来
+    private Vector2 bannerHome;
+    private Vector2 heroHome;
+    private Vector2 bubbleHome;
+    private Vector2 goldHome;
+    private Vector2 expHome;
+    private Vector2 capacityLabelHome;
+    private Vector2 capacityValueHome;
+    private Color goldHomeColor;
+    private Color expHomeColor;
+    private Color capacityLabelHomeColor;
+    private Color capacityValueHomeColor;
+    private float extraEnterTime = 999f; //列表以外元素的入场时间
 
     //背包界面打开时由packageUI调用：场景里的控件都摆好了，这里只做绑定
     public void Initialize()
@@ -127,9 +160,11 @@ public class packageGridUI : MonoBehaviour
 
         detailOpen = false;
         if (detailPanel != null) detailPanel.gameObject.SetActive(false);
+        hideDetailMask();
         //每次打开都不算选中，光标也还没落到任何一行
         selected = -1;
         cursor = -1;
+        filterSlot = string.Empty; //每次打开都看全部
         playOpenAnims();
         Refresh();
         playDetailPanelAnim();
@@ -147,6 +182,8 @@ public class packageGridUI : MonoBehaviour
         animateBlades(Time.deltaTime);
         animateRows(Time.deltaTime);
         animateDetailPanel(Time.deltaTime);
+        animateEquipBase(Time.deltaTime);
+        animateExtras(Time.deltaTime);
 
         handleInput();
     }
@@ -220,10 +257,45 @@ public class packageGridUI : MonoBehaviour
         cursorHome = cursorRect.anchoredPosition;
         radialHome = radialGroup.anchoredPosition;
         hubHome = hubRect.anchoredPosition;
+        if (equipBase != null) equipBaseHome = equipBase.anchoredPosition;
+        equipBaseX = equipBaseHome.x;
+
+        //装饰和底部的字也记下原位、原色
+        if (bannerRect != null) bannerHome = bannerRect.anchoredPosition;
+        if (heroRect != null) heroHome = heroRect.anchoredPosition;
+        if (bubbleRect != null) bubbleHome = bubbleRect.anchoredPosition;
+        if (goldText != null)
+        {
+            goldHome = goldText.rectTransform.anchoredPosition;
+            goldHomeColor = goldText.color;
+        }
+        if (expText != null)
+        {
+            expHome = expText.rectTransform.anchoredPosition;
+            expHomeColor = expText.color;
+        }
+        if (capacityLabel != null)
+        {
+            capacityLabelHome = capacityLabel.rectTransform.anchoredPosition;
+            capacityLabelHomeColor = capacityLabel.color;
+        }
+        if (capacityValue != null)
+        {
+            capacityValueHome = capacityValue.rectTransform.anchoredPosition;
+            capacityValueHomeColor = capacityValue.color;
+        }
 
         rowHomes.Clear();
         tagHomes.Clear();
         tagSizes.Clear();
+        rowNameHomes.Clear();
+        rowCountHomes.Clear();
+        for (int i = 0; i < rowNames.Count; i++)
+        {
+            rowNameHomes.Add(rowNames[i].color);
+            rowCountHomes.Add(rowCounts[i].color);
+        }
+        if (useBladeLabel != null) useLabelHome = useBladeLabel.text;
         rowShift.Clear();
         rowShiftFrom.Clear();
         rowShiftTarget.Clear();
@@ -270,7 +342,17 @@ public class packageGridUI : MonoBehaviour
     {
         slots.Clear();
         if (system != null) slots.AddRange(system.GetBagSnapshot());
-        capacityValue.text = slots.Count + "\\" + CapacityTotal;
+        //容量按整个背包算，筛选只是显示变了
+        int bagCount = slots.Count;
+        capacityValue.text = bagCount + "\\" + CapacityTotal;
+
+        //金币显示读playerStats，金钱唯一来源
+        if (goldText != null)
+        {
+            int gold = player != null ? player.Money : 0;
+            goldText.text = "GOLD " + gold.ToString("N0");
+        }
+        if (filterSlot.Length > 0) applyFilter();
 
         if (slots.Count == 0)
         {
@@ -311,12 +393,102 @@ public class packageGridUI : MonoBehaviour
             rowStamps[i].enabled = rowStamps[i].sprite != null;
             rowNames[i].text = system == null ? entry.id : system.GetDisplayName(entry.id);
             rowCounts[i].text = "×" + entry.count;
+            //穿着中的那件换成高亮色
+            bool wearing = isWearing(entry.id);
+            rowNames[i].color = wearing ? equippedColor : rowNameHomes[i];
+            rowCounts[i].color = wearing ? equippedColor : rowCountHomes[i];
             //任务物品没有徽章，跳过尺寸对齐，避免空图报错
             if (rowTags[i].sprite != null) fitTag(i, rowTags[i]);
         }
 
         applyLayout();
+        updateUseLabel();
         if (detailOpen) updateDetail();
+    }
+
+    //======================== 装备筛选 ========================
+
+    //点右侧装备栏：只看这个槽位的装备，传空串看全部
+    public void filterBySlot(string slotID)
+    {
+        filterSlot = slotID == null ? string.Empty : slotID;
+        selected = -1;
+        cursor = -1;
+        windowStart = 0;
+        radialOpen = false;
+        detailOpen = false;
+        if (detailPanel != null) detailPanel.gameObject.SetActive(false);
+        hideDetailMask();
+        Refresh();
+        //筛选换了整页内容，行重新滑进来
+        rowEnterTime = 0f;
+    }
+
+    //筛选时重排：正在穿的那件排第一，其余按背包顺序
+    private void applyFilter()
+    {
+        List<packageSlot> all = new(slots);
+        slots.Clear();
+        string equippedID = player == null ? string.Empty : player.GetEquipped(filterSlot);
+        if (!string.IsNullOrEmpty(equippedID))
+        {
+            foreach (packageSlot entry in all)
+            {
+                if (entry.id != equippedID) continue;
+                slots.Add(entry);
+                break;
+            }
+        }
+        foreach (packageSlot entry in all)
+        {
+            if (entry.id == equippedID) continue;
+            if (!isSlotEquip(entry.id)) continue;
+            slots.Add(entry);
+        }
+    }
+
+    //这件物品是不是当前筛选槽位的装备
+    private bool isSlotEquip(string id)
+    {
+        if (system == null) return false;
+        ItemType type = ItemType.Consumable;
+        if (!system.TryGetType(id, out type)) return false;
+        if (type != ItemType.Equipment) return false;
+        equipData equip = system.GetEquipData(id);
+        return equip != null && equip.slot == filterSlot;
+    }
+
+    //这件装备是不是正穿着
+    private bool isWearing(string id)
+    {
+        if (system == null || player == null) return false;
+        ItemType type = ItemType.Consumable;
+        if (!system.TryGetType(id, out type)) return false;
+        if (type != ItemType.Equipment) return false;
+        equipData equip = system.GetEquipData(id);
+        if (equip == null || string.IsNullOrEmpty(equip.slot)) return false;
+        return player.GetEquipped(equip.slot) == id;
+    }
+
+    //使用刀片上的字跟着选中项变：穿上/脱下/使用
+    private void updateUseLabel()
+    {
+        if (useBladeLabel == null) return;
+        //没选中任何东西就回到原来的字
+        if (system == null || slots.Count == 0 || selected < 0 || selected >= slots.Count)
+        {
+            useBladeLabel.text = useLabelHome;
+            return;
+        }
+
+        ItemType type = ItemType.Consumable;
+        system.TryGetType(slots[selected].id, out type);
+        if (type != ItemType.Equipment)
+        {
+            useBladeLabel.text = useLabelHome;
+            return;
+        }
+        useBladeLabel.text = isWearing(slots[selected].id) ? "脱下" : "穿上";
     }
 
     //徽章：三种类型，任务物品不显示
@@ -405,6 +577,17 @@ public class packageGridUI : MonoBehaviour
 
         bandRect.anchoredPosition = bandHome + new Vector2(0f, -rowOffset);
         radialGroup.anchoredPosition = radialHome + new Vector2(0f, -rowOffset);
+    }
+
+    //装备底图：选项展开时往右让位，收起时滑回部署位置
+    private void animateEquipBase(float deltaTime)
+    {
+        if (equipBase == null) return;
+
+        float target = radialWanted ? EquipBaseShiftX : equipBaseHome.x;
+        float t = 1f - Mathf.Exp(-14f * deltaTime);
+        equipBaseX = Mathf.Lerp(equipBaseX, target, t);
+        equipBase.anchoredPosition = new Vector2(equipBaseX, equipBaseHome.y);
     }
 
     //光标白块跟着光标行滑，不算选中
@@ -521,10 +704,48 @@ public class packageGridUI : MonoBehaviour
         }
     }
 
+    //列表以外的装饰：打开时错落滑入，底部的字同时淡入
+    private void animateExtras(float deltaTime)
+    {
+        extraEnterTime += deltaTime;
+
+        slideExtra(bannerRect, bannerHome, new Vector2(0f, -90f), 0f);
+        slideExtra(heroRect, heroHome, new Vector2(-170f, 0f), 0.04f);
+        slideExtra(bubbleRect, bubbleHome, new Vector2(-80f, -20f), 0.10f);
+        if (goldText != null) slideExtra(goldText.rectTransform, goldHome, new Vector2(0f, -45f), 0.06f);
+        if (expText != null) slideExtra(expText.rectTransform, expHome, new Vector2(0f, -45f), 0.09f);
+        if (capacityLabel != null) slideExtra(capacityLabel.rectTransform, capacityLabelHome, new Vector2(0f, -45f), 0.12f);
+        if (capacityValue != null) slideExtra(capacityValue.rectTransform, capacityValueHome, new Vector2(0f, -45f), 0.14f);
+
+        fadeExtra(goldText, goldHomeColor, 0.06f);
+        fadeExtra(expText, expHomeColor, 0.09f);
+        fadeExtra(capacityLabel, capacityLabelHomeColor, 0.12f);
+        fadeExtra(capacityValue, capacityValueHomeColor, 0.14f);
+    }
+
+    //从偏移处滑回原位，p到1后就和原位一致
+    private void slideExtra(RectTransform rect, Vector2 home, Vector2 from, float delay)
+    {
+        if (rect == null) return;
+        float p = Mathf.Clamp01((extraEnterTime - delay) / 0.34f);
+        rect.anchoredPosition = home + from * (1f - easeOutCubic(p));
+    }
+
+    //文字淡入，结束后颜色和bindScene记下的一致
+    private void fadeExtra(TMP_Text text, Color home, float delay)
+    {
+        if (text == null) return;
+        float p = easeOutCubic(Mathf.Clamp01((extraEnterTime - delay) / 0.26f));
+        Color color = home;
+        color.a = home.a * p;
+        text.color = color;
+    }
+
     //打开背包时列表和放射菜单重新入场
     private void playOpenAnims()
     {
         rowEnterTime = 0f;
+        extraEnterTime = 0f;
         radialOpenTime = 0f;
         radialTuckTime = -1f;
         radialWanted = false;
@@ -534,6 +755,8 @@ public class packageGridUI : MonoBehaviour
         markerRow = -1;
         removeRow = -1;
         removeTime = -1f;
+        equipBaseX = equipBaseHome.x + EquipBaseEnterOffset;
+        if (equipBase != null) equipBase.anchoredPosition = new Vector2(equipBaseX, equipBaseHome.y);
         for (int i = 0; i < rowShift.Count; i++)
         {
             rowShift[i] = 0f;
@@ -543,7 +766,6 @@ public class packageGridUI : MonoBehaviour
         }
     }
 
-    //======================== 输入 ========================
 
     private void handleInput()
     {
@@ -565,6 +787,9 @@ public class packageGridUI : MonoBehaviour
         {
             if (!pointerOnMenuOrRow()) closeRadial();
         }
+
+        //详情展开时点到遮罩上，就把详情收起来
+        if (detailOpen && mouse != null && mouse.leftButton.wasPressedThisFrame && pointerOnDetailMask()) closeDetail();
 
         //回车才算选中，选中后刀片和白条才过来
         if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) selectCursor();
@@ -632,6 +857,7 @@ public class packageGridUI : MonoBehaviour
         selected = cursor;
         radialOpen = true;
         applyLayout();
+        updateUseLabel();
         if (detailOpen) updateDetail();
         //已经展开过菜单的话先收回再展开
         if (hadSelection) playRadialSwitch();
@@ -705,6 +931,12 @@ public class packageGridUI : MonoBehaviour
     private void discard(packageSlot entry)
     {
         if (system == null) return;
+        //丢的是身上穿的，先脱下来再减
+        if (isWearing(entry.id))
+        {
+            equipData equip = system.GetEquipData(entry.id);
+            if (equip != null) player.Unequip(equip.slot);
+        }
         int removed = system.RemoveItem(entry.id, 1);
         if (removed <= 0) return;
         Debug.Log($"丢弃了{system.GetDisplayName(entry.id)}");
@@ -734,7 +966,18 @@ public class packageGridUI : MonoBehaviour
                 Debug.LogError("packageGridUI没有找到playerStats，装备穿不上");
                 return;
             }
-            if (player.Equip(entry.id)) Debug.Log($"穿上了{system.GetDisplayName(entry.id)}");
+            equipData equip = system == null ? null : system.GetEquipData(entry.id);
+            if (equip == null) return;
+
+            //穿着的那件再点一次就是脱下来
+            if (player.GetEquipped(equip.slot) == entry.id)
+            {
+                if (player.Unequip(equip.slot)) Debug.Log($"脱下了{system.GetDisplayName(entry.id)}");
+            }
+            else if (player.Equip(entry.id)) Debug.Log($"穿上了{system.GetDisplayName(entry.id)}");
+
+            //穿脱后列表要重排，穿着中的排第一
+            refreshKeep(entry);
             return;
         }
         if (type == ItemType.Consumable)
@@ -745,6 +988,29 @@ public class packageGridUI : MonoBehaviour
         Debug.Log($"{system.GetDisplayName(entry.id)}不能使用");
     }
 
+    //穿脱后重排列表，把选中和菜单留在这件上
+    private void refreshKeep(packageSlot entry)
+    {
+        Refresh();
+        selected = -1;
+        cursor = -1;
+        //Refresh后slots里是新对象，只能按ID找
+        for (int i = 0; i < slots.Count; i++)
+        {
+            if (slots[i].id != entry.id) continue;
+            selected = i;
+            cursor = i;
+            break;
+        }
+        clampWindow();
+        rowEnterTime = 0f;
+        applyLayout();
+        updateUseLabel();
+        if (detailOpen) updateDetail();
+    }
+
+    //======================== 详情面板 ========================
+
     //A键/详细刀片：呼出详情面板
     private void toggleDetail()
     {
@@ -753,17 +1019,77 @@ public class packageGridUI : MonoBehaviour
         {
             updateDetail();
             playDetailPanelAnim();
+            showDetailMask();
         }
-        else if (detailPanel != null && detailPanel.gameObject.activeSelf) detailCloseTime = 0f;
+        else closeDetail();
     }
 
-    //======================== 详情面板 ========================
+    //收掉详情：面板先播退场，遮罩跟着淡出
+    private void closeDetail()
+    {
+        detailOpen = false;
+        if (detailPanel != null && detailPanel.gameObject.activeSelf)
+        {
+            detailCloseTime = 0f;
+            return;
+        }
+        hideDetailMask();
+    }
+
+    //详情打开时把遮罩压上来，透明起手
+    private void showDetailMask()
+    {
+        if (detailMask == null || detailMask.gameObject.activeSelf) return;
+        fitDetailMaskToScreen();
+        detailMask.gameObject.SetActive(true);
+        fadeDetailMask(0f);
+    }
+
+    //按画布尺寸铺满，背包底图只有那么一块
+    private void fitDetailMaskToScreen()
+    {
+        Canvas maskCanvas = detailMask.canvas;
+        float scale = maskCanvas == null ? 1f : maskCanvas.scaleFactor;
+        if (scale <= 0f) scale = 1f;
+        //四周多留一圈，分辨率比背包大也盖得住
+        Vector2 size = new Vector2(Screen.width / scale, Screen.height / scale);
+        detailMask.rectTransform.sizeDelta = size + new Vector2(400f, 400f);
+    }
+
+    //遮罩不用了就关掉
+    private void hideDetailMask()
+    {
+        if (detailMask == null) return;
+        fadeDetailMask(0f);
+        detailMask.gameObject.SetActive(false);
+    }
+
+    //遮罩按进度淡入淡出
+    private void fadeDetailMask(float amount)
+    {
+        if (detailMask == null) return;
+        Color color = detailMask.color;
+        color.a = detailMaskOpacity * Mathf.Clamp01(amount);
+        detailMask.color = color;
+    }
+
+    //点到的UI是不是详情遮罩，点在面板上不算
+    private bool pointerOnDetailMask()
+    {
+        if (detailMask == null || detailPanel == null || Mouse.current == null) return false;
+        //面板铺在遮罩上面，点面板不关
+        if (RectTransformUtility.RectangleContainsScreenPoint(detailPanel, Mouse.current.position.ReadValue(), null)) return false;
+        return detailMask.gameObject.activeSelf;
+    }
 
     //选中物品的详情：图标、名字、类型、数量、词条、数值、效果、描述
     private void updateDetail()
     {
         bool hasItem = selected >= 0 && selected < slots.Count;
         if (detailPanel != null) detailPanel.gameObject.SetActive(detailOpen && hasItem);
+        //有内容就把遮罩带出来，没内容收掉
+        if (hasItem) showDetailMask();
+        else hideDetailMask();
         if (!hasItem) return;
 
         packageSlot entry = slots[selected];
@@ -897,7 +1223,12 @@ public class packageGridUI : MonoBehaviour
     //黑色斜板弹入后停住，只留一点回弹
     private void animateDetailPanel(float deltaTime)
     {
-        if (detailPanel == null || !detailPanel.gameObject.activeSelf) return;
+        if (detailPanel == null || !detailPanel.gameObject.activeSelf)
+        {
+            //面板没开，遮罩也不该留着
+            if (!detailOpen) hideDetailMask();
+            return;
+        }
 
         //先播收起动画，收完再关掉面板
         if (detailCloseTime >= 0f)
@@ -907,10 +1238,12 @@ public class packageGridUI : MonoBehaviour
             float shrink = easeInCubic(close);
             detailPanel.localScale = Vector3.one * Mathf.Lerp(1f, 0.88f, shrink);
             detailPanel.localEulerAngles = new Vector3(0f, 0f, -3f + shrink * 5f);
+            fadeDetailMask(1f - close);
             if (close >= 1f)
             {
                 detailCloseTime = -1f;
                 detailPanel.gameObject.SetActive(false);
+                hideDetailMask();
             }
 
             return;
@@ -921,6 +1254,8 @@ public class packageGridUI : MonoBehaviour
         float ease = easeOutBack(t, 1.6f);
         detailPanel.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, ease);
         detailPanel.localEulerAngles = new Vector3(0f, 0f, -3f + (1f - ease) * 4f);
+        //遮罩比面板快一点压下来
+        fadeDetailMask(Mathf.Clamp01(t * 1.8f));
     }
 
 
@@ -1044,13 +1379,6 @@ public class packageGridUI : MonoBehaviour
     }
 
     //======================== 对外接口 ========================
-
-    //金币和经验先接在这里，等playerStats加上字段再改成读数据
-    public void SetGoldExp(int gold, int level)
-    {
-        if (goldText != null) goldText.text = "GOLD " + gold.ToString("N0");
-        if (expText != null) expText.text = "EXP LEVEL " + level;
-    }
 
 }
 

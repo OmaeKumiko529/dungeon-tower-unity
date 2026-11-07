@@ -323,6 +323,12 @@ public class packageSystem : MonoBehaviour
         return data == null ? id : data.itemName;
     }
 
+    //背包里是否已有这条记录（装备用来避免重复放入）
+    public bool HasItem(string id)
+    {
+        return FindSlot(id) != null;
+    }
+
     //找背包里已有的记录
     private packageSlot FindSlot(string id)
     {

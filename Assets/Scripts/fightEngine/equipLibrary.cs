@@ -150,6 +150,9 @@ public class equipLibrary : MonoBehaviour
 
             foreach (var mod in equip.mods)
             {
+                //temptation不是HP/MP/SD的上限加成，单独汇总
+                if (mod.stat == "temptation") continue;
+
                 if (!TryGetStatType(mod.stat, out var type)) continue;
 
                 int oldValue = 0;
@@ -159,6 +162,26 @@ public class equipLibrary : MonoBehaviour
         }
 
         return bonus;
+    }
+
+    //返回全身装备的诱惑值合计，正负都算
+    public int SumTemptation(string[] equipIDs)
+    {
+        int total = 0;
+        if (equipIDs == null) return total;
+
+        foreach (var equipID in equipIDs)
+        {
+            equipData equip = GetEquip(equipID);
+            if (equip == null || equip.mods == null) continue;
+
+            foreach (var mod in equip.mods)
+            {
+                if (mod.stat == "temptation") total += mod.value;
+            }
+        }
+
+        return total;
     }
 
     //trigger 相当于挂一个触发条件钩子

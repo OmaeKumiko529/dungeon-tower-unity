@@ -1,49 +1,242 @@
 {
     "index": [
-        { "type": "Consumable", "id": "potion-hp" },
-        { "type": "Consumable", "id": "potion-mp" },
-        { "type": "Consumable", "id": "bandage" },
-        { "type": "Quest", "id": "iron-key" },
-        { "type": "Material", "id": "torn-page" },
-        { "type": "Equipment", "id": "holy-sword" },
-        { "type": "Equipment", "id": "drunk-coat" },
-        { "type": "Equipment", "id": "white-knight-armor" }
+        {
+            "type": "Consumable",
+            "id": "calendula-medicinal-herb"
+        },
+        {
+            "type": "Consumable",
+            "id": "magic-brine"
+        },
+        {
+            "type": "Consumable",
+            "id": "absinthe"
+        },
+        {
+            "type": "Consumable",
+            "id": "datura-extract"
+        },
+        {
+            "type": "Consumable",
+            "id": "diyoga"
+        },
+        {
+            "type": "Consumable",
+            "id": "rosemary-tincture"
+        },
+        {
+            "type": "Consumable",
+            "id": "hungarian-water"
+        },
+        {
+            "type": "Consumable",
+            "id": "plantain-dressing"
+        },
+        {
+            "type": "Consumable",
+            "id": "plantain"
+        },
+        {
+            "type": "Consumable",
+            "id": "sage"
+        },
+        {
+            "type": "Consumable",
+            "id": "sage-tincture"
+        },
+        {
+            "type": "Material",
+            "id": "rags"
+        },
+        {
+            "type": "Material",
+            "id": "hemlock"
+        },
+        {
+            "type": "Material",
+            "id": "musk"
+        },
+        {
+            "type": "Material",
+            "id": "rosemary"
+        },
+        {
+            "type": "Quest",
+            "id": "pocket-watch"
+        },
+        {
+            "type": "Equipment",
+            "id": "holy-sword"
+        },
+        {
+            "type": "Equipment",
+            "id": "drunk-coat"
+        },
+        {
+            "type": "Equipment",
+            "id": "white-knight-armor"
+        },
+        {
+            "type": "Equipment",
+            "id": "tentacles-cloth-shirt"
+        },
+        {
+            "type": "Equipment",
+            "id": "lace-bra"
+        },
+        {
+            "type": "Equipment",
+            "id": "open-panties"
+        },
+        {
+            "type": "Equipment",
+            "id": "tentacle-panties"
+        },
+        {
+            "type": "Equipment",
+            "id": "exposed-leather-armor"
+        },
+        {
+            "type": "Equipment",
+            "id": "nun-cloth-pants"
+        },
+        {
+            "type": "Equipment",
+            "id": "nun-cloth-shirt"
+        },
+        {
+            "type": "Equipment",
+            "id": "saint-high-heeled-shoes"
+        },
+        {
+            "type": "Equipment",
+            "id": "saint-pantyhose"
+        },
+        {
+            "type": "Equipment",
+            "id": "thorns-crown"
+        },
+        {
+            "type": "Equipment",
+            "id": "panty"
+        },
+        {
+            "type": "Equipment",
+            "id": "pouch_rosemary"
+        }
     ],
     "items": [
         {
-            "itemID": "potion-hp",
-            "itemName": "治疗药水",
-            "itemDescription": "回复少量HP。",
-            "maxStack": 99,
+            "itemID": "calendula-medicinal-herb",
+            "itemName": "金盏花药",
+            "itemDescription": "能回复少量HP的内服草药。",
+            "maxStack": 20,
             "icon": 60
         },
         {
-            "itemID": "potion-mp",
-            "itemName": "魔力药水",
-            "itemDescription": "回复少量MP。",
-            "maxStack": 99,
+            "itemID": "magic-brine",
+            "itemName": "魔力盐水",
+            "itemDescription": "矿盐溶成的魔力液体，能回复少量MP。",
+            "maxStack": 20,
             "icon": 210
         },
         {
-            "itemID": "bandage",
-            "itemName": "绷带",
-            "itemDescription": "止血用的绷带。",
+            "itemID": "absinthe",
+            "itemName": "苦艾酒",
+            "itemDescription": "草本香味的酒，能起到镇静效果。",
             "maxStack": 20,
-            "icon": 235
+            "icon": 136
         },
         {
-            "itemID": "iron-key",
-            "itemName": "铁钥匙",
-            "itemDescription": "能打开某扇铁门的旧钥匙。",
+            "itemID": "datura-extract",
+            "itemName": "曼陀罗液",
+            "itemDescription": "带有甜腻气味的浑浊药液。由催情成分的花瓣碾制而成。",
+            "maxStack": 20,
+            "icon": 178
+        },
+        {
+            "itemID": "pocket-watch",
+            "itemName": "怀表",
+            "itemDescription": "教皇送给你的怀表。小巧精致。上面的镀金依然在闪闪发光。",
+            "maxStack": 1,
+            "icon": 0
+        },
+        {
+            "itemID": "rags",
+            "itemName": "破布条",
+            "itemDescription": "破碎的布料。也许可以重新做成衣服。",
+            "maxStack": 20,
+            "icon": 0
+        },
+        {
+            "itemID": "hemlock",
+            "itemName": "毒芹",
+            "itemDescription": "天然的毒物。传说是苏格拉底被处决时所食用的毒汁。",
             "maxStack": 0,
-            "icon": 110
+            "icon": 0
         },
         {
-            "itemID": "torn-page",
-            "itemName": "残页",
-            "itemDescription": "从旧书上撕下来的一页。",
-            "maxStack": 50,
-            "icon": 214
+            "itemID": "musk",
+            "itemName": "麝香",
+            "itemDescription": "散发浓烈异香的材料，可以制成香囊。带在身上可能会招来不必要的麻烦。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "diyoga",
+            "itemName": "底野迦",
+            "itemDescription": "黑乎乎的粘稠万能药。能回复中量HP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "rosemary",
+            "itemName": "迷迭香",
+            "itemDescription": "散发异香的植株，可以制成香囊。浓烈的草本香味让你的脑中浮现出一只绿瞳的白色小猫。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "rosemary-tincture",
+            "itemName": "迷迭香炼剂",
+            "itemDescription": "迷迭香制成的精炼药剂。能回复中量HP和MP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "hungarian-water",
+            "itemName": "匈牙利水",
+            "itemDescription": "迷迭香与玫瑰纯露制成的混合药剂，能回复大量MP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "plantain-dressing",
+            "itemName": "车前草敷料",
+            "itemDescription": "见效奇快的敷料，能回复中量HP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "plantain",
+            "itemName": "车前草",
+            "itemDescription": "温和的药草，能回复少量HP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "sage",
+            "itemName": "鼠尾草",
+            "itemDescription": "安神的药草，能回复少量HP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "sage-tincture",
+            "itemName": "鼠尾草酊剂",
+            "itemDescription": "鼠尾草制成的精炼药剂，能回复大量HP。",
+            "maxStack": 0,
+            "icon": 0
         }
     ]
 }
