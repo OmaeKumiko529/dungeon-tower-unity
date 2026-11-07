@@ -11,6 +11,29 @@ public enum StatType
     MP,
     SD,
     //最重要的三个先维护
+    //身体成长档位：0 是最小的一档，词表见 playerStats 里的 CHEST_LEVELS / BUTT_LEVELS
+    Chest,
+    Butt,
+
+    //属性：描述玩家的主要状态，最多 100，初始大部分是 0
+    //剧情里的选项可以要求某项属性到某个值才开分支，也靠 adjust 改
+    //JSON 里写小写名字：holiness / beauty / strength / will / lust / exposure
+    Holiness, //圣洁
+    Beauty,   //容貌
+    Strength, //力量
+    Will,     //意志
+    Lust,     //淫乱
+    Exposure, //暴露
+
+    //技能：最多 100，用来在厄运事件里避免负面影响，甚至把局面翻过来
+    //JSON 里写小写名字：charm / guile / debate / dexterity / athletics / lore / magic
+    Charm,     //魅惑
+    Guile,     //诡计
+    Debate,    //辩论
+    Dexterity, //灵巧
+    Athletics, //运动
+    Lore,      //学识
+    Magic,     //魔法
 }
 
 //然后维护类型表的数值
@@ -31,6 +54,32 @@ public class StatEntry
 public class playerStats : MonoBehaviour
 {
 
+    //身体成长词表：下标就是 stat 的数值，0 最小
+    //改这里要同步改面板的 tools/equip-panel/core/storyTokens.js（那边是同一份词表）
+    private static readonly string[] CHEST_LEVELS = { "平坦的", "微隆的", "小巧的", "适中的", "饱满的", "丰满的" };
+    private static readonly string[] BUTT_LEVELS = { "纤细的", "苗条的", "适中的", "软弹的", "圆润的", "丰满的" };
+
+    //身体档位上限 = 词表最后一档的下标
+    public const int BODY_LEVEL_MAX = 5;
+
+    //属性/技能的统一上限：都能涨到 100
+    public const int ATTRIBUTE_MAX = 100;
+    public const int SKILL_MAX = 100;
+
+    //属性的顺序就是界面上的顺序
+    public static readonly StatType[] ATTRIBUTE_TYPES =
+    {
+        StatType.Holiness, StatType.Beauty, StatType.Strength,
+        StatType.Will, StatType.Lust, StatType.Exposure,
+    };
+
+    //技能的顺序就是界面上的顺序
+    public static readonly StatType[] SKILL_TYPES =
+    {
+        StatType.Charm, StatType.Guile, StatType.Debate, StatType.Dexterity,
+        StatType.Athletics, StatType.Lore, StatType.Magic,
+    };
+
     [SerializeField] private Image hpBarFill; //HP填充物对象
     [SerializeField] private Image mpBarFill; //MP填充物对象
     [SerializeField] private Image sdBarFill; //SD填充物对象
@@ -46,6 +95,20 @@ public class playerStats : MonoBehaviour
     //装备库，挂场景物体后连过来
     [SerializeField] private equipLibrary equipLibrary;
 
+    //初始金钱，背包面板显示用
+    [SerializeField] private int initialMoney = 0;
+
+    //金钱唯一来源，背包等UI读这个
+    private int money;
+    public int Money => money;
+    public event Action<int> MoneyChanged;
+
+    //装备变动后通知外部系统（比如诱惑值），在RefreshStats末尾触发
+    public event Action EquipmentChanged;
+
+    //任意数值变动后通知外部（属性页刷新用），在Adjust和RefreshStats末尾触发
+    public event Action StatsChanged;
+
     //初始化类型表对象
     private readonly Dictionary<StatType, StatData> Stats = new();
 
@@ -55,6 +118,7 @@ public class playerStats : MonoBehaviour
     //初始化时同步一次
     void Awake()
     {
+        money = Mathf.Max(0, initialMoney);
         Stats.Clear();
         foreach (var e in initialStats)
         {
@@ -64,8 +128,121 @@ public class playerStats : MonoBehaviour
                 current = e.initial > 0 ? e.initial : e.max
             };
         }
+        //身体两个 stat 不在 initialStats 里，给默认档位：胸部=小巧的(2)、臀部=苗条的(1)
+        EnsureBodyStat(StatType.Chest, 2);
+        EnsureBodyStat(StatType.Butt, 1);
+
+        //属性和技能也不走 initialStats，按固定初始值补齐
+        EnsureDefaultStats();
+
         //初始化的时候就整一遍，把上限也带上
         RefreshStats();
+    }
+
+    //身体两个 stat 不写在 initialStats 里，按默认档位补上（玩家默认 小巧的 / 苗条的）
+    private void EnsureBodyStat(StatType type, int defaultLevel)
+    {
+        if (Stats.ContainsKey(type)) return;
+        Stats[type] = new StatData
+        {
+            max = BODY_LEVEL_MAX,
+            current = Mathf.Clamp(defaultLevel, 0, BODY_LEVEL_MAX)
+        };
+    }
+
+    //属性/技能补齐：Inspector 里配过的以 Inspector 为准，没配的按初始值补
+    private void EnsureDefaultStats()
+    {
+        for (int i = 0; i < ATTRIBUTE_TYPES.Length; i++)
+        {
+            StatType type = ATTRIBUTE_TYPES[i];
+            EnsurePlainStat(type, ATTRIBUTE_MAX, getDefaultStatValue(type));
+        }
+        for (int i = 0; i < SKILL_TYPES.Length; i++)
+        {
+            StatType type = SKILL_TYPES[i];
+            EnsurePlainStat(type, SKILL_MAX, getDefaultStatValue(type));
+        }
+    }
+
+    //属性/技能的初始值：圣洁100、力量10、意志10、学识20、魔法20，其余0
+    private static int getDefaultStatValue(StatType type)
+    {
+        switch (type)
+        {
+            case StatType.Holiness: return 100;
+            case StatType.Strength: return 10;
+            case StatType.Will: return 10;
+            case StatType.Lore: return 20;
+            case StatType.Magic: return 20;
+            default: return 0;
+        }
+    }
+
+    //普通 0~max 的数值补建，已有就不动
+    private void EnsurePlainStat(StatType type, int max, int initial)
+    {
+        if (Stats.ContainsKey(type)) return;
+        Stats[type] = new StatData
+        {
+            max = max,
+            current = Mathf.Clamp(initial, 0, max)
+        };
+    }
+
+    //属性/技能/身体/三条主数值的中文名，界面和日志共用
+    public static string GetStatLabel(StatType type)
+    {
+        switch (type)
+        {
+            case StatType.HP: return "生命";
+            case StatType.MP: return "法力";
+            case StatType.SD: return "SD";
+            case StatType.Chest: return "胸部";
+            case StatType.Butt: return "臀部";
+            case StatType.Holiness: return "圣洁";
+            case StatType.Beauty: return "容貌";
+            case StatType.Strength: return "力量";
+            case StatType.Will: return "意志";
+            case StatType.Lust: return "淫乱";
+            case StatType.Exposure: return "暴露";
+            case StatType.Charm: return "魅惑";
+            case StatType.Guile: return "诡计";
+            case StatType.Debate: return "辩论";
+            case StatType.Dexterity: return "灵巧";
+            case StatType.Athletics: return "运动";
+            case StatType.Lore: return "学识";
+            case StatType.Magic: return "魔法";
+            default: return type.ToString();
+        }
+    }
+
+    //取某个身体 stat 当前档位的词；不是身体 stat 或没配置时返回空串
+    public string GetBodyLabel(StatType type)
+    {
+        string[] levels = GetBodyLevels(type);
+        if (levels == null)
+        {
+            Debug.LogWarning($"GetBodyLabel 只支持Chest/Butt:{type}");
+            return "";
+        }
+
+        if (!Stats.TryGetValue(type, out var data))
+        {
+            Debug.LogWarning($"身体数值还没初始化:{type}");
+            return "";
+        }
+
+        int index = Mathf.Clamp(data.current, 0, levels.Length - 1);
+        return levels[index];
+    }
+
+    //身体词表，非身体 stat 返回null
+    public static string[] GetBodyLevels(StatType type)
+    {
+        if (type == StatType.Chest) return CHEST_LEVELS;
+        if (type == StatType.Butt) return BUTT_LEVELS;
+        return null;
     }
 
     //通用方法，min为下限
@@ -86,6 +263,9 @@ public class playerStats : MonoBehaviour
         RefreshHPBar();
         RefreshMPBar();
         RefreshSDBar();
+
+        //属性/技能没有条，通知界面自己刷新
+        StatsChanged?.Invoke();
     }
 
     //给剧情判定用，取当前值和上限
@@ -102,6 +282,29 @@ public class playerStats : MonoBehaviour
         current = data.current;
         max = data.max;
         return true;
+    }
+
+    //金钱：加钱，负数不允许
+    public void AddMoney(int delta)
+    {
+        money = Mathf.Max(0, money + delta);
+        MoneyChanged?.Invoke(money);
+    }
+
+    //金钱：尝试花钱，钱不够返回false
+    public bool TrySpend(int amount)
+    {
+        if (amount <= 0 || money < amount) return false;
+        money -= amount;
+        MoneyChanged?.Invoke(money);
+        return true;
+    }
+
+    //金钱：直接设置，读档/调试用
+    public void SetMoney(int value)
+    {
+        money = Mathf.Max(0, value);
+        MoneyChanged?.Invoke(money);
     }
 
     //穿戴统一入口：装备按自己的适用位置上身，同槽旧装备被顶掉
@@ -154,6 +357,14 @@ public class playerStats : MonoBehaviour
     {
         equippedBySlot.TryGetValue(slotID, out var equipID);
         return equipID;
+    }
+
+    //给外部系统取全部已穿装备ID
+    public string[] GetEquippedIDs()
+    {
+        string[] ids = new string[equippedBySlot.Count];
+        equippedBySlot.Values.CopyTo(ids, 0);
+        return ids;
     }
 
     //战斗JSON灌装入口，传空数组就是全脱，冲突按顺序后穿覆盖先穿
@@ -210,6 +421,11 @@ public class playerStats : MonoBehaviour
         RefreshHPBar();
         RefreshMPBar();
         RefreshSDBar();
+
+        EquipmentChanged?.Invoke();
+
+        //装备可能改了上限，属性页也要跟着刷
+        StatsChanged?.Invoke();
     }
 
     public void RefreshHPBar()
