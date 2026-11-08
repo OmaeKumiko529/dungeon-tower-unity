@@ -1,0 +1,648 @@
+{
+    "storyID": "home",
+    "nodes": [
+        {
+            "nodeID": 0,
+            "characterName": "旁白",
+            "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦巴兹尔先生了。\"]",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "3",
+            "isEnd": false,
+            "links": [
+                {
+                    "condition": {
+                        "left": "flag.is_frist_inter_room",
+                        "op": "eq",
+                        "right": "1"
+                    },
+                    "jumpStoryID": "",
+                    "jumpNodeID": "2"
+                },
+                {
+                    "condition": {
+                        "left": "flag.is_frist_inter_room",
+                        "op": "eq",
+                        "right": "0"
+                    },
+                    "jumpStoryID": "",
+                    "jumpNodeID": "3"
+                }
+            ],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [
+                {
+                    "id": "room-key",
+                    "count": 1,
+                    "flag": "is_frist_inter_room"
+                }
+            ],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "SD",
+                            "op": "gte",
+                            "value": 30,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "SD",
+                            "op": "lt",
+                            "value": 50,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "flag.is_frist_inter_room",
+                            "op": "eq",
+                            "value": 0,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦补巴兹尔先生了。\"]\n你感觉心底有一阵悸动。"
+                },
+                {
+                    "conditions": [
+                        {
+                            "stat": "SD",
+                            "op": "gte",
+                            "value": 50,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "SD",
+                            "op": "lt",
+                            "value": 70,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦补巴兹尔先生了。\"]\n你感觉下体传来一股温热的渴求。"
+                },
+                {
+                    "conditions": [
+                        {
+                            "stat": "SD",
+                            "op": "gte",
+                            "value": 70,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "SD",
+                            "op": "lt",
+                            "value": 90,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "buttock.underwear",
+                            "op": "eq",
+                            "value": 1,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦补巴兹尔先生了。\"]\n你感觉自己体内的欲望正在翻腾，来自{equip.buttock.underwear}的细微摩擦让你的下体抽痛。"
+                },
+                {
+                    "conditions": [
+                        {
+                            "stat": "SD",
+                            "op": "gte",
+                            "value": 70,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "SD",
+                            "op": "lt",
+                            "value": 90,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "buttock.underwear",
+                            "op": "eq",
+                            "value": 0,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦补巴兹尔先生了。\"]\n你感觉自己体内的欲望正在翻腾，没有穿内裤的羞耻感在你的心底缓缓升起。你低头一看，甚至能隐约看到从下体滴下的粘稠淫水。"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 3,
+            "characterName": "塞莱特蕾雅",
+            "text": "接下来要怎么做呢？",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "查看房间",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "4"
+                },
+                {
+                    "optionText": "还是出去吧",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "5"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 2,
+            "characterName": "塞莱特蕾雅",
+            "text": "整理一下自己的东西吧...?",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "15",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 15,
+            "characterName": "",
+            "text": "这里先暂时接room方便测试，后面再写新手任务引导",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "0",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": [
+                "is_frist_inter_room"
+            ]
+        },
+        {
+            "nodeID": 16,
+            "characterName": "",
+            "text": "",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 4,
+            "characterName": "旁白",
+            "text": "你环视了一圈房间。{corpus.room}\n你的床紧挨着书桌，桌边有一个看起来十分华贵的落地镜。落地镜旁是一个古典风格的衣柜。{is_first_open_closet}[\"你说不定可以在衣柜里存放衣服和装备。\"]{!is_first_open_closet||is_closet_cleared}[\"如果要用衣柜的话，叫巴兹尔先生来清理一下比较好。\"]\n{corpus.roomEnvDescrip}",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "看看衣柜和镜子",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "6"
+                },
+                {
+                    "optionText": "看看书桌和床",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "7"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 5,
+            "characterName": "塞莱特蕾雅",
+            "text": "收拾收拾东西，出一趟门吧?",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "town",
+            "nextNodeID": "",
+            "isEnd": true,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 6,
+            "characterName": "旁白",
+            "text": "你{corpus.adv}走到了镜子和衣柜的前面。\n{corpus.roomEnvDescrip}",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "还是回去吧。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "4"
+                },
+                {
+                    "optionText": "看看镜子里自己{stats.Beauty}的脸庞。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "9"
+                },
+                {
+                    "optionText": "打开衣柜。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "10"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 7,
+            "characterName": "旁白",
+            "text": "你{corpus.adv}走到了书桌和床的夹缝间。\n{corpus.roomEnvDescrip}",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "在床边坐下。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "8"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 8,
+            "characterName": "塞莱特蕾雅",
+            "text": "哇呜~真的好累呀...",
+            "artChanges": "seletrea_shy",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "12",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 12,
+            "characterName": "旁白",
+            "text": "这是一张柔软的床铺。虽然比不上你在王都的寝宫，但总体来说还是不错。你看着柔软的床单和被褥，真想立刻扑上去把全身都放松。\n{corpus.roomEnvDescrip}你现在要休息吗？",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "还是算了吧。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "13"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 9,
+            "characterName": "旁白",
+            "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你的脸上浮现出一抹轻微的绯红。虽然有点害羞，但是你感觉你的状态回复了一些。",
+            "artChanges": "seletrea_shy",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": true,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "差不多可以了。",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "0"
+                }
+            ],
+            "adjust": [
+                {
+                    "stat": "SD",
+                    "value": 5,
+                    "min": 0,
+                    "equipID": ""
+                },
+                {
+                    "stat": "MP",
+                    "value": 5,
+                    "min": 0,
+                    "equipID": ""
+                },
+                {
+                    "stat": "HP",
+                    "value": 5,
+                    "min": 0,
+                    "equipID": ""
+                },
+                {
+                    "stat": "Lust",
+                    "value": 2,
+                    "min": 0,
+                    "equipID": ""
+                }
+            ],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "Lust",
+                            "op": "gte",
+                            "value": 30,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "Lust",
+                            "op": "lt",
+                            "value": 50,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你感觉自己对这些事情能坦然自若地面对了。回想起一路的经历，你感觉你的状态回复了一些。"
+                },
+                {
+                    "conditions": [
+                        {
+                            "stat": "Lust",
+                            "op": "gte",
+                            "value": 50,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        },
+                        {
+                            "stat": "Lust",
+                            "op": "lt",
+                            "value": 70,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]用自己的纤纤玉指从{body.chest}胸部缓缓抚摸到你{body.butt}的臀部，你还是感觉到有一些难为情。回想起以前的事情，你感觉你的状态回复了一些。"
+                },
+                {
+                    "conditions": [
+                        {
+                            "stat": "Lust",
+                            "op": "gte",
+                            "value": 70,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]用自己的纤纤玉指从{body.chest}胸部缓缓抚摸到你{body.butt}的臀部，你感受着来自指尖的酥麻快感。经历了这么多事情，你觉得在面对这种话题的时候，你已经能独自面对了。想到这里，你感觉自己的状态恢复了一些。"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 10,
+            "characterName": "塞莱特蕾雅",
+            "text": "打开衣柜看看吧。",
+            "artChanges": "seletrea_shocked",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [
+                {
+                    "condition": {
+                        "left": "flag.is_closet_cleared",
+                        "op": "eq",
+                        "right": "0"
+                    },
+                    "jumpStoryID": "",
+                    "jumpNodeID": "11"
+                }
+            ],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "flag.is_closet_cleared",
+                            "op": "eq",
+                            "value": 0,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "塞莱特蕾雅",
+                    "text": "诶？"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 11,
+            "characterName": "旁白",
+            "text": "拉开衣柜门，衣柜里面已经塞满了杂物。没有地方可以用来放东西了。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "14",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": [
+                "is_first_open_closet"
+            ]
+        },
+        {
+            "nodeID": 14,
+            "characterName": "塞莱特蕾雅",
+            "text": "还是先让巴兹尔先生来清理一下吧？",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "0",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 13,
+            "characterName": "塞莱特蕾雅",
+            "text": "虽然床很温暖，但是还是不要休息了吧？",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "0",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        }
+    ]
+}

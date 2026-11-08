@@ -3,6 +3,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine.InputSystem;
 
@@ -30,14 +31,23 @@ public class storyEngine : MonoBehaviour
     [Header("数值变化")]
     [SerializeField] private playerStats playerStats;
 
+    [Header("装备库（装备条件的槽位判断用）")]
+    [SerializeField] private equipLibrary equipLibrary;
+
     [Header("背包")]
     [SerializeField] private packageSystem packageSystem;
 
     [Header("获得物品提示")]
     [SerializeField] private getBoxUI getBoxUI;
 
+    [Header("选项面板")]
+    [SerializeField] private optionsUI optionsUI;
+
     [Header("诱惑值")]
     [SerializeField] private temptationSystem temptationSystem;
+
+    [Header("NPC数值")]
+    [SerializeField] private npcSystem npcSystem;
 
     //当前加载的剧情
     private StoryFile currentStory;
@@ -48,6 +58,24 @@ public class storyEngine : MonoBehaviour
     //投骰结果表：变量名 -> 数值，剧情重启时清空，正文里用{变量名}取
     private readonly Dictionary<string, int> rollTable = new();
 
+    //flag表：flagID -> 是否开启。开局按 flagLibrary.json 全部注册成false，节点进入时读写
+    private readonly Dictionary<string, bool> flagTable = new();
+
+    //flag登记表里的全部flagID（用来提示没登记的写法，flagID要求全局唯一）
+    private readonly HashSet<string> flagLibrary = new();
+
+    //语料库：corpusID -> 候选文本，正文里 {corpus.corpusID} 随机取一条
+    private readonly Dictionary<string, string[]> corpusTable = new();
+
+    //正文内联条件 {条件}["文本"] 的解析缓存：条件串 -> 解析结果，剧情重启时清空
+    private readonly Dictionary<string, storyConditionExpr> condExprCache = new();
+
+    //解析失败过的条件串，避免同一段正文反复报同一条警告
+    private readonly HashSet<string> badCondExpr = new();
+
+    //内联条件的取值入口，第一次用到时创建
+    private storyConditionExpr.IValueSource condSource;
+
     //当前显示的节点索引
     private int currentNodeIndex = 0;
 
@@ -56,6 +84,9 @@ public class storyEngine : MonoBehaviour
 
     //正文已经写出来、正等着玩家按回车挑条件出边的节点，null表示没有待选条件
     private StoryNode pendingLinksNode;
+
+    //正文已经写出来、正等着玩家按回车弹出选项的节点，null表示没有待选
+    private StoryNode pendingOptionsNode;
 
     //剧情是否已经开始
     private bool isStoryStarted = false;
@@ -77,6 +108,9 @@ public class storyEngine : MonoBehaviour
         //先建立storyID到剧情文件的表，节点跳转要用
         buildStoryFileTable();
 
+        //开局统一注册flag与语料：flag全部先置false，读不到没写入过的flag时也不会是null
+        loadRuntimeTables();
+
         //读索引
         IndexFile index = JsonUtility.FromJson<IndexFile>(indexJson.text);
         if (index == null || string.IsNullOrWhiteSpace(index.story))
@@ -85,8 +119,8 @@ public class storyEngine : MonoBehaviour
             return;
         }
 
-        //读剧情
-        currentStory = jsonReader.ReadStoryJSON($"{STORY_DIR}/{index.story}");
+        //读剧情（索引文件名固定，打包后也读持久化目录里同名文件）
+        currentStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{index.story}");
         if (currentStory == null ||
             currentStory.nodes == null ||
             currentStory.nodes.Length == 0)
@@ -97,10 +131,15 @@ public class storyEngine : MonoBehaviour
 
         //初始化剧情状态，投骰变量表每次从头开始
         rollTable.Clear();
+        condExprCache.Clear();
+        badCondExpr.Clear();
         pendingCheckNode = null;
         pendingLinksNode = null;
+        pendingOptionsNode = null;
         currentNodeIndex = 0;
         isStoryStarted = true;
+        //重开剧情时把选项面板无动画收掉，避免留着上一轮的选择
+        if (optionsUI != null) optionsUI.HideImmediate();
         writeStory();
     }
 
@@ -151,6 +190,9 @@ public class storyEngine : MonoBehaviour
                 continue;
             }
 
+            //进入节点先结算flag：本节点的条件判定和正文都能读到最新值
+            applyNodeFlags(node);
+
             //正常写剧情，正文里可以写{变量名}取投骰结果
             string speaker;
             string displayText = resolveNodeText(node, out speaker);
@@ -162,14 +204,31 @@ public class storyEngine : MonoBehaviour
             //结算数值变化
             applyAdjust(node.adjust);
 
-            //结算金钱增减（要提示的那一行传给物品弹窗一起显示）
+            //结算金钱增减、物品发放、NPC数值变化：要提示的条目合并进同一个获得弹窗
+            List<string> gotLines = new List<string>();
             string moneyLine = applyMoney(node.money);
-
-            //结算物品发放
-            applyAddItem(node.addItem, moneyLine);
+            if (!string.IsNullOrWhiteSpace(moneyLine)) gotLines.Add(moneyLine);
+            applyAddItem(node.addItem, gotLines);
+            applyNpcAdjust(node.npcAdjust, gotLines);
+            showGotLines(gotLines);
 
             //最后结算遮罩
             applyMask(node.isMask);
+
+            //本节点配了选项：正文先停在这里，等玩家按回车再弹出选项
+            //不然选项面板会盖住这段正文
+            if (node.options != null && node.options.Length > 0)
+            {
+                if (optionsUI == null)
+                {
+                    Debug.LogError($"节点{node.nodeID}配了选项，但storyEngine.optionsUI还没有在Inspector里指定，选项跳过");
+                }
+                else
+                {
+                    pendingOptionsNode = node;
+                    return;
+                }
+            }
 
             //本节点配了判定：正文先停在这里，等玩家按回车再投骰判定
             //不然遭遇的描写会和结果正文挤在同一帧，被直接覆盖掉
@@ -211,14 +270,15 @@ public class storyEngine : MonoBehaviour
     {
         storyFileTable = new Dictionary<string, string>();
 
-        if (!Directory.Exists(STORY_DIR))
+        string dir = corpusDirPath();
+        if (!Directory.Exists(dir))
         {
-            Debug.LogError($"剧情目录不存在:{STORY_DIR}");
+            Debug.LogError($"剧情目录不存在:{dir}");
             return;
         }
 
         //排序保证storyID重复时取到的文件固定
-        string[] files = Directory.GetFiles(STORY_DIR, "*.json");
+        string[] files = Directory.GetFiles(dir, "*.json");
         Array.Sort(files, StringComparer.Ordinal);
 
         foreach (string file in files)
@@ -249,7 +309,7 @@ public class storyEngine : MonoBehaviour
             return false;
         }
 
-        StoryFile nextStory = jsonReader.ReadStoryJSON($"{STORY_DIR}/{file}");
+        StoryFile nextStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{file}");
         if (nextStory == null || nextStory.nodes == null || nextStory.nodes.Length == 0)
         {
             Debug.LogError($"剧情跳转失败，{file}读取失败或没有节点");
@@ -346,58 +406,102 @@ public class storyEngine : MonoBehaviour
         }
     }
 
-    //应用剧情节点的物品发放
-    //extraLine 是金钱增减要显示的那一行，跟物品合并进同一个提示窗
-    private void applyAddItem(StoryItemAdd[] addItem, string extraLine)
+    //应用剧情节点的物品发放：把实际放进背包的条目追加到 gotLines
+    private void applyAddItem(StoryItemAdd[] addItem, List<string> gotLines)
     {
-        //这次实际放进背包的条目，用于弹窗提示；金钱那行排在前面
-        List<string> gotLines = new List<string>();
-        if (!string.IsNullOrWhiteSpace(extraLine)) gotLines.Add(extraLine);
+        //没配置物品就跳过
+        if (addItem == null || addItem.Length == 0) return;
 
-        //没配置物品就只处理金钱提示
-        if (addItem != null && addItem.Length > 0)
+        if (packageSystem == null)
         {
-            if (packageSystem == null)
-            {
-                Debug.LogError("剧情节点配置了addItem，但尚未指定packageSystem");
-            }
-            else
-            {
-                foreach (StoryItemAdd item in addItem)
-                {
-                    if (item == null) continue;
-                    if (string.IsNullOrWhiteSpace(item.id))
-                    {
-                        Debug.LogWarning("剧情addItem里有一条记录没有id");
-                        continue;
-                    }
-
-                    //不写count时按1处理
-                    int count = item.count > 0 ? item.count : 1;
-
-                    //类型以背包index为准，未登记的ID由packageSystem报错
-                    if (!packageSystem.TryGetType(item.id, out ItemType type)) continue;
-
-                    //按实际放进背包的数量提示，堆叠溢出时不会虚报
-                    int granted = type == ItemType.Equipment
-                        ? packageSystem.AddEquip(item.id, count)
-                        : packageSystem.AddItem(item.id, count);
-
-                    //一件都没放进去就不提示
-                    if (granted <= 0) continue;
-
-                    string name = packageSystem.GetDisplayName(item.id);
-                    gotLines.Add($"获得了{granted}个{name}");
-                }
-            }
+            Debug.LogError("剧情节点配置了addItem，但尚未指定packageSystem");
+            return;
         }
 
-        if (gotLines.Count == 0) return;
+        foreach (StoryItemAdd item in addItem)
+        {
+            if (item == null) continue;
+            if (string.IsNullOrWhiteSpace(item.id))
+            {
+                Debug.LogWarning("剧情addItem里有一条记录没有id");
+                continue;
+            }
+
+            //可选flag条件：不满足就静默跳过这一条（flag留空=无条件发放）
+            if (!isAddItemEnabled(item)) continue;
+
+            //不写count时按1处理
+            int count = item.count > 0 ? item.count : 1;
+
+            //类型以背包index为准，未登记的ID由packageSystem报错
+            if (!packageSystem.TryGetType(item.id, out ItemType type)) continue;
+
+            //按实际放进背包的数量提示，堆叠溢出时不会虚报
+            int granted = type == ItemType.Equipment
+                ? packageSystem.AddEquip(item.id, count)
+                : packageSystem.AddItem(item.id, count);
+
+            //一件都没放进去就不提示
+            if (granted <= 0) continue;
+
+            string name = packageSystem.GetDisplayName(item.id);
+            gotLines.Add($"获得了{granted}个{name}");
+        }
+    }
+
+    //addItem 的可选flag条件：flag 留空=无条件发放；flagNot=false 要求flag为true，true 要求flag为false
+    private bool isAddItemEnabled(StoryItemAdd item)
+    {
+        if (item == null || string.IsNullOrWhiteSpace(item.flag)) return true;
+
+        if (!tryGetFlag(item.flag, out bool flagOn))
+        {
+            Debug.LogWarning($"剧情addItem里{item.id}的flag没有在flagLibrary.json里登记:{item.flag}，这条不发放");
+            return false;
+        }
+
+        return flagOn != item.flagNot;
+    }
+
+    //应用剧情节点的NPC数值变化：把实际变化的条目追加到 gotLines
+    private void applyNpcAdjust(StoryNpcAdjust[] npcAdjust, List<string> gotLines)
+    {
+        //没配置就跳过
+        if (npcAdjust == null || npcAdjust.Length == 0) return;
+
+        if (npcSystem == null)
+        {
+            Debug.LogError("剧情节点配置了npcAdjust，但尚未指定npcSystem");
+            return;
+        }
+
+        foreach (StoryNpcAdjust item in npcAdjust)
+        {
+            if (item == null) continue;
+            if (string.IsNullOrWhiteSpace(item.npcID) || string.IsNullOrWhiteSpace(item.valueID))
+            {
+                Debug.LogWarning("剧情npcAdjust里有一条记录缺少npcID或valueID");
+                continue;
+            }
+
+            //增减量为0或已经顶到0/100时没有实际变化，不弹提示
+            if (!npcSystem.Adjust(item.npcID, item.valueID, item.value, out int before, out int after)) continue;
+
+            string npcName = npcSystem.GetNpcName(item.npcID);
+            string valueName = npcSystem.GetValueName(item.npcID, item.valueID);
+            gotLines.Add($"{npcName} · {valueName} {(after > before ? "+" : "")}{after - before}（{before} → {after}）");
+        }
+    }
+
+    //把这次要提示的条目合并进获得物品弹窗
+    private void showGotLines(List<string> gotLines)
+    {
+        if (gotLines == null || gotLines.Count == 0) return;
 
         //提示窗没连线就只结算不弹窗
         if (getBoxUI == null)
         {
-            Debug.LogWarning("剧情发放了物品/金钱，但尚未指定getBoxUI，提示不会显示");
+            Debug.LogWarning("剧情发放了物品/金钱/NPC数值变化，但尚未指定getBoxUI，提示不会显示");
             return;
         }
 
@@ -451,9 +555,31 @@ public class storyEngine : MonoBehaviour
             return false;
         }
 
+        //装备条件：stat 填槽位ID，equipID 填装备ID
+        if (!string.IsNullOrWhiteSpace(condition.equipID)) return isEquipConditionMatched(condition);
+
+        //flag条件：stat 填 flag.flagID，左值 true=1 / false=0
+        if (isFlagName(condition.stat))
+        {
+            if (!tryGetFlag(condition.stat, out bool flagOn))
+            {
+                Debug.LogWarning($"文本条件里的flag没有在flagLibrary.json里登记:{condition.stat}");
+                return false;
+            }
+
+            return compareValue(flagOn ? 1 : 0, condition.op, condition.value);
+        }
+
         //名字和StatType对不上就跳过
         if (!Enum.TryParse(condition.stat, true, out StatType type))
         {
+            //不是数值名，可能是只写了槽位ID（想判断该部位有没有穿装备）
+            if (isSlotID(condition.stat))
+            {
+                return compareValue(string.IsNullOrWhiteSpace(playerStats.GetEquipped(condition.stat)) ? 0 : 1,
+                    condition.op, condition.value);
+            }
+
             Debug.LogWarning($"文本条件里未配置的数值类型:{condition.stat}");
             return false;
         }
@@ -469,6 +595,219 @@ public class storyEngine : MonoBehaviour
         }
 
         return compareValue(left, condition.op, condition.value);
+    }
+
+    //装备条件：stat 是槽位ID，equipID 是装备ID
+    //左值固定为 1（该槽位穿的是这件）/ 0（不是这件或没穿），再交给 compareValue 比 value
+    private bool isEquipConditionMatched(StoryTextCondition condition)
+    {
+        if (string.IsNullOrWhiteSpace(condition.stat))
+        {
+            Debug.LogError($"文本条件填了equipID={condition.equipID}，但stat没填槽位ID");
+            return false;
+        }
+
+        if (playerStats == null)
+        {
+            Debug.LogError("尚未指定playerStats，装备条件无法判定");
+            return false;
+        }
+
+        string equipped = playerStats.GetEquipped(condition.stat);
+        if (string.IsNullOrWhiteSpace(equipped)) return compareValue(0, condition.op, condition.value);
+
+        bool worn = string.Equals(equipped, condition.equipID, StringComparison.OrdinalIgnoreCase);
+        return compareValue(worn ? 1 : 0, condition.op, condition.value);
+    }
+
+    //是不是装备库里的槽位ID（把只填了槽位名的条件认成「该部位有没有穿装备」）
+    //GetSlot 遇到未知ID会报错，这里只做静默查询，避免正常写法被刷错误日志
+    private bool isSlotID(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || equipLibrary == null) return false;
+        return equipLibrary.HasSlot(name.Trim());
+    }
+
+    //flag 关键字前缀：stat / 分支条件里写 flag.flagID，正文里不做替换
+    private const string FLAG_PREFIX = "flag.";
+
+    //名字是不是flag关键字（flag.xxx）
+    private static bool isFlagName(string name)
+    {
+        return !string.IsNullOrWhiteSpace(name) &&
+               name.Trim().StartsWith(FLAG_PREFIX, StringComparison.OrdinalIgnoreCase);
+    }
+
+    //读一个flag：名字可以写成 flag.xxx，也可以写裸的flagID
+    private bool tryGetFlag(string name, out bool value)
+    {
+        value = false;
+        if (string.IsNullOrWhiteSpace(name)) return false;
+
+        string key = name.Trim();
+        if (key.StartsWith(FLAG_PREFIX, StringComparison.OrdinalIgnoreCase))
+        {
+            key = key.Substring(FLAG_PREFIX.Length).Trim();
+        }
+
+        return flagTable.TryGetValue(key, out value);
+    }
+
+    //节点进入时结算 setFlags / clearFlags
+    private void applyNodeFlags(StoryNode node)
+    {
+        applyFlagList(node.setFlags, true);
+        applyFlagList(node.clearFlags, false);
+    }
+
+    private void applyFlagList(string[] list, bool value)
+    {
+        if (list == null) return;
+
+        foreach (string raw in list)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            string flagID = raw.Trim();
+            if (!flagLibrary.Contains(flagID))
+            {
+                Debug.LogWarning($"节点里的flag没有在flagLibrary.json里登记:{flagID}（照样能用，但建议登记，开局注册才能保证读到false）");
+            }
+
+            flagTable[flagID] = value;
+        }
+    }
+
+    //flag登记表的路径：编辑器里读源文件，打包后读持久化目录
+    private string flagLibraryPath()
+    {
+        //打包后 Assets 里的 json 不在 StreamingAssets 里，只能读玩家目录
+        if (!Application.isEditor) return $"{persistentDataPath()}/flagLibrary.json";
+
+        //编辑器里源文件优先，改了 F5 就能读到
+        if (File.Exists($"{STORY_DIR}/flagLibrary.json")) return $"{STORY_DIR}/flagLibrary.json";
+        return $"{persistentDataPath()}/flagLibrary.json";
+    }
+
+    //语料目录：编辑器里读源目录，打包后读持久化目录
+    private string corpusDirPath()
+    {
+        if (!Application.isEditor) return persistentDataPath();
+        if (Directory.Exists(STORY_DIR)) return STORY_DIR;
+        return persistentDataPath();
+    }
+
+    //打包后的热更目录，重载会先看这里
+    private string persistentDataPath()
+    {
+        return $"{Application.persistentDataPath}{Path.DirectorySeparatorChar}StoryEngine";
+    }
+
+    //开局注册flag：flagLibrary.json 里的flag全部先置false
+    private void loadFlagLibrary()
+    {
+        flagTable.Clear();
+        flagLibrary.Clear();
+
+        string path = flagLibraryPath();
+        if (!File.Exists(path))
+        {
+            Debug.LogWarning($"没有找到flag登记表{path}，flag会在第一次写入时才出现（读没写过的flag会取不到）");
+            return;
+        }
+
+        StoryFlagFile library;
+        try
+        {
+            library = JsonUtility.FromJson<StoryFlagFile>(File.ReadAllText(path));
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"解析flag登记表失败{path}:{e.Message}");
+            return;
+        }
+
+        if (library == null || library.flags == null) return;
+
+        foreach (StoryFlag flag in library.flags)
+        {
+            if (flag == null || string.IsNullOrWhiteSpace(flag.flagID)) continue;
+            string flagID = flag.flagID.Trim();
+            if (!flagLibrary.Add(flagID))
+            {
+                Debug.LogWarning($"flag登记表里有重名flag:{flagID}（flagID要求全局唯一）");
+                continue;
+            }
+
+            flagTable[flagID] = false;
+        }
+    }
+
+    //扫描剧情目录里的语料文件（结构 {"corpusID":"...","corpus":["...",...]}）
+    private void loadCorpusTable()
+    {
+        corpusTable.Clear();
+        string dir = corpusDirPath();
+        if (!Directory.Exists(dir)) return;
+
+        string[] files = Directory.GetFiles(dir, "*.json");
+        Array.Sort(files, StringComparer.Ordinal);
+
+        foreach (string file in files)
+        {
+            StoryCorpus corpus;
+            try
+            {
+                corpus = JsonUtility.FromJson<StoryCorpus>(File.ReadAllText(file));
+            }
+            catch (Exception)
+            {
+                //剧情/flag登记表等其它 JSON 解析出空对象，这里直接跳过
+                continue;
+            }
+
+            if (corpus == null || string.IsNullOrWhiteSpace(corpus.corpusID) ||
+                corpus.corpus == null || corpus.corpus.Length == 0) continue;
+
+            string corpusID = corpus.corpusID.Trim();
+            if (corpusTable.ContainsKey(corpusID))
+            {
+                Debug.LogWarning($"语料ID重复:{corpusID}（{Path.GetFileName(file)}），保留先读到的");
+                continue;
+            }
+
+            corpusTable[corpusID] = corpus.corpus;
+        }
+    }
+
+    //开局和F5热更都要重读的几张表：flag登记表、语料、storyID到文件
+    private void loadRuntimeTables()
+    {
+        buildStoryFileTable();
+        loadFlagLibrary();
+        loadCorpusTable();
+    }
+
+    //F5热重载：只重读 JSON，不动玩家数值和剧情进度
+    //编辑器里先读 Assets 下的源文件，改完不用重进游戏
+    //打包后 Unity 不会带 Assets 里的 json，改读持久化目录，把改好的 json 覆盖过去就能生效
+    public void reloadRuntimeTables()
+    {
+        if (jsonReader == null) return;
+
+        loadRuntimeTables();
+
+        //等玩家决定的节点：正文已经写出去了，重读选项文字时只换选项，不重播正文
+        if (pendingOptionsNode != null && optionsUI != null)
+        {
+            string[] optionTexts;
+            if (tryGetOptionTexts(pendingOptionsNode, out optionTexts))
+            {
+                optionsUI.Show(optionTexts);
+                Debug.LogWarning("选项面板正开着，已按新配置刷新选项文字");
+            }
+        }
+
+        Debug.LogWarning($"热重载完成：flag {flagTable.Count} 个、语料 {corpusTable.Count} 组、剧情文件 {storyFileTable.Count} 个");
     }
 
     //比较符映射，符号和单词都支持
@@ -649,6 +988,90 @@ public class storyEngine : MonoBehaviour
         isStoryStarted = false;
     }
 
+    //玩家按回车后，把待选节点的选项文字解析出来交给面板
+    private void showPendingOptions()
+    {
+        StoryNode node = pendingOptionsNode;
+        if (node == null || node.options == null) return;
+        if (optionsUI == null) return;
+
+        string[] optionTexts;
+        if (!tryGetOptionTexts(node, out optionTexts)) return;
+
+        optionsUI.Show(optionTexts);
+    }
+
+    //把节点选项的 optionText 解析成面板要的文字；热重载时也用它刷新已弹出的面板
+    private bool tryGetOptionTexts(StoryNode node, out string[] optionTexts)
+    {
+        optionTexts = new string[0];
+        if (node == null || node.options == null) return false;
+
+        //面板只摆得下3块板，多出来的报错不显示
+        int count = node.options.Length;
+        if (count > 3)
+        {
+            Debug.LogError($"节点{node.nodeID}配了{count}个选项，选项面板只显示前3个");
+            count = 3;
+        }
+
+        optionTexts = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            StoryOption option = node.options[i];
+            if (option == null || string.IsNullOrWhiteSpace(option.optionText))
+            {
+                Debug.LogError($"节点{node.nodeID}的第{i + 1}个选项optionText为空");
+                optionTexts[i] = "";
+                continue;
+            }
+
+            //选项文字和正文一样支持关键字替换
+            optionTexts[i] = resolvePlaceholders(option.optionText);
+        }
+
+        return true;
+    }
+
+    //玩家选完选项后，按选中项跳转
+    private void resolvePendingOption(int selectedOption)
+    {
+        StoryNode node = pendingOptionsNode;
+        pendingOptionsNode = null;
+        if (node == null || node.options == null) return;
+
+        if (selectedOption < 0 || selectedOption >= node.options.Length)
+        {
+            Debug.LogError($"节点{node.nodeID}的选项下标越界:{selectedOption}");
+            return;
+        }
+
+        StoryOption option = node.options[selectedOption];
+        if (option == null)
+        {
+            Debug.LogError($"节点{node.nodeID}的第{selectedOption + 1}个选项为空，剧情停在这里");
+            return;
+        }
+
+        //跨文件优先，再跳本文件节点
+        if (!string.IsNullOrWhiteSpace(option.jumpStoryID))
+        {
+            if (!jumpToStory(option.jumpStoryID)) return;
+        }
+        else if (!string.IsNullOrWhiteSpace(option.jumpNodeID))
+        {
+            //兼容 "#9" 这种写法，和判定档位的目标写法一致
+            if (!jumpToNodeID(option.jumpNodeID.Trim().TrimStart('#'))) return;
+        }
+        else
+        {
+            Debug.LogError($"节点{node.nodeID}的第{selectedOption + 1}个选项没有配跳转目标，剧情停在这里");
+            return;
+        }
+
+        writeStory();
+    }
+
     //出边条件：左右两边都能填数值名/投骰变量名/数字，比较符复用compareValue
     private bool isConditionMatched(StoryNode node, StoryCondition condition)
     {
@@ -743,10 +1166,35 @@ public class storyEngine : MonoBehaviour
             return true;
         }
 
+        //flag.flagID：全局标记，真=1 / 假=0
+        if (isFlagName(name))
+        {
+            if (!tryGetFlag(name, out bool flagOn))
+            {
+                Debug.LogWarning($"分支条件里的flag没有在flagLibrary.json里登记:{name}");
+                return false;
+            }
+
+            value = flagOn ? 1 : 0;
+            return true;
+        }
+
+        //布尔字面量：分支条件里写 flag.xxx eq true / false，按 1 / 0 处理（面板里也接受 true/false）
+        if (string.Equals(name, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            value = 1;
+            return true;
+        }
+        if (string.Equals(name, "false", StringComparison.OrdinalIgnoreCase))
+        {
+            value = 0;
+            return true;
+        }
+
         //数字字面量放在数值名前面，免得被Enum当成枚举序号
         if (int.TryParse(name, out value)) return true;
 
-        //身体档位：body.chest / body.butt，取当前档位数字（0~5）
+        //身体档位：body.chest / body.butt，取当前档位数字（1~6，1 是最小的一档）
         if (name.StartsWith("body.", StringComparison.OrdinalIgnoreCase))
         {
             if (playerStats == null)
@@ -809,6 +1257,10 @@ public class storyEngine : MonoBehaviour
     {
         if (string.IsNullOrEmpty(text)) return text;
 
+        //先把内联条件段展开：{条件}["条件为真时显示的文本"]
+        //必须在其它关键字替换之前做，被隐藏的文本就不会触发关键字警告、也不会消耗语料随机
+        text = resolveInlineConditions(text);
+
         //投骰变量
         foreach (KeyValuePair<string, int> pair in rollTable)
         {
@@ -841,7 +1293,7 @@ public class storyEngine : MonoBehaviour
             {
                 if (!tryGetBodyType(match.Groups[1].Value, out StatType bodyType))
                 {
-                    Debug.LogWarning($"正文关键字{match.Value}不认识，只支持body.chest/body.butt，已原样保留");
+                    Debug.LogWarning($"正文关键字{match.Value}不认识，只支持body.chest/body.butt（容貌请用stats.Beauty），已原样保留");
                     return match.Value;
                 }
 
@@ -856,6 +1308,40 @@ public class storyEngine : MonoBehaviour
             });
         }
 
+        //成长档位关键字：{stats.Beauty} 换成容貌当前档位的词，例如「清秀」
+        //身体档位走上面的 {body.chest}/{body.butt}，这里只认有词表的那几种数值
+        if (text.Contains("{stats.") && playerStats != null)
+        {
+            text = Regex.Replace(text, @"\{stats\.([^{}\s]+)\}", match =>
+            {
+                string statWord = playerStats.GetStatWord(match.Groups[1].Value);
+                if (string.IsNullOrEmpty(statWord))
+                {
+                    Debug.LogWarning($"正文关键字{match.Value}取不到档位词，目前只支持stats.Beauty，已原样保留");
+                    return match.Value;
+                }
+
+                return statWord;
+            });
+        }
+
+        //语料关键字：{corpus.corpusID} 随机取该语料里的一条
+        if (text.Contains("{corpus."))
+        {
+            text = Regex.Replace(text, @"\{corpus\.([^{}\s]+)\}", match =>
+            {
+                string corpusID = match.Groups[1].Value.Trim();
+                if (!corpusTable.TryGetValue(corpusID, out string[] lines) ||
+                    lines == null || lines.Length == 0)
+                {
+                    Debug.LogWarning($"正文关键字{match.Value}没有对应的语料，已原样保留");
+                    return match.Value;
+                }
+
+                return lines[UnityEngine.Random.Range(0, lines.Length)];
+            });
+        }
+
         //金钱关键字：{gold} 换成当前持有的金币数
         if (text.Contains("{gold}") && playerStats != null)
         {
@@ -865,6 +1351,246 @@ public class storyEngine : MonoBehaviour
         return text;
     }
 
+    private enum InlineCondResult
+    {
+        False,
+        True,
+        Invalid
+    }
+
+    //展开正文里的内联条件段：{条件}["条件为真时显示的文本"]
+    //条件为真只保留 [] 里的文字（[]里的关键字交给后面的替换继续处理），为假整段去掉
+    //语法不完整或条件写错时整段原样保留，方便作者在游戏里直接看到哪里写错了
+    private string resolveInlineConditions(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.IndexOf('}') < 0) return text;
+
+        StringBuilder output = new StringBuilder(text.Length);
+        int i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] != '{')
+            {
+                output.Append(text[i]);
+                i++;
+                continue;
+            }
+
+            //条件里不允许再出现花括号（不支持嵌套），所以第一个 } 就是结束
+            int close = text.IndexOf('}', i + 1);
+            int nextOpen = text.IndexOf('{', i + 1);
+            if (close < 0 || (nextOpen >= 0 && nextOpen < close))
+            {
+                output.Append(text[i]);
+                i++;
+                continue;
+            }
+
+            //} 后面（可隔空格）紧跟 [ 才是条件段，否则还是原来的 {关键字}，留给后面的替换
+            int bracket = close + 1;
+            while (bracket < text.Length && char.IsWhiteSpace(text[bracket])) bracket++;
+            if (bracket >= text.Length || text[bracket] != '[')
+            {
+                output.Append(text[i]);
+                i++;
+                continue;
+            }
+
+            int quote = bracket + 1;
+            while (quote < text.Length && char.IsWhiteSpace(text[quote])) quote++;
+            if (quote >= text.Length || text[quote] != '"')
+            {
+                output.Append(text[i]);
+                i++;
+                continue;
+            }
+
+            //扫 [] 里的文本，到未转义的 " 再要求 ]
+            StringBuilder body = new StringBuilder();
+            int j = quote + 1;
+            bool closed = false;
+            while (j < text.Length)
+            {
+                char c = text[j];
+                if (c == '\\' && j + 1 < text.Length &&
+                    (text[j + 1] == '"' || text[j + 1] == '\\' || text[j + 1] == ']'))
+                {
+                    body.Append(text[j + 1]);
+                    j += 2;
+                    continue;
+                }
+                if (c == '"')
+                {
+                    int end = j + 1;
+                    while (end < text.Length && char.IsWhiteSpace(text[end])) end++;
+                    if (end < text.Length && text[end] == ']')
+                    {
+                        closed = true;
+                        j = end + 1;
+                    }
+                    break;
+                }
+                body.Append(c);
+                j++;
+            }
+
+            if (!closed)
+            {
+                output.Append(text[i]);
+                i++;
+                continue;
+            }
+
+            string conditionText = text.Substring(i + 1, close - i - 1).Trim();
+            InlineCondResult result = evaluateInlineCondition(conditionText);
+            if (result == InlineCondResult.True)
+            {
+                output.Append(body);
+                i = j;
+                continue;
+            }
+            if (result == InlineCondResult.False)
+            {
+                //条件不满足：整段去掉（连同 [] 里的文本）
+                i = j;
+                continue;
+            }
+
+            //条件写错：整段原样保留
+            output.Append(text.Substring(i, j - i));
+            i = j;
+        }
+
+        return output.ToString();
+    }
+
+    //求值一个内联条件；解析结果按条件串缓存，剧情重启时清空
+    private InlineCondResult evaluateInlineCondition(string conditionText)
+    {
+        if (string.IsNullOrWhiteSpace(conditionText))
+        {
+            Debug.LogWarning("正文内联条件的 {} 里是空的，按不满足处理");
+            return InlineCondResult.False;
+        }
+
+        if (badCondExpr.Contains(conditionText)) return InlineCondResult.Invalid;
+
+        storyConditionExpr expr;
+        if (!condExprCache.TryGetValue(conditionText, out expr))
+        {
+            string error;
+            expr = storyConditionExpr.Parse(conditionText, out error);
+            if (expr == null)
+            {
+                badCondExpr.Add(conditionText);
+                Debug.LogWarning($"正文内联条件 {{{conditionText}}} 写错了：{error}；整段按原样保留");
+                return InlineCondResult.Invalid;
+            }
+            condExprCache[conditionText] = expr;
+        }
+
+        if (condSource == null) condSource = new InlineCondSource(this);
+
+        bool valid;
+        bool result = expr.Evaluate(condSource, out valid);
+        if (!valid)
+        {
+            //把解析后的式子一起打出来，好定位是哪个名字没登记
+            Debug.LogWarning($"正文内联条件 {{{conditionText}}}（{expr.Describe()}）求值失败（数值/flag 没登记，或类型对不上），按不满足处理");
+            return InlineCondResult.False;
+        }
+        return result ? InlineCondResult.True : InlineCondResult.False;
+    }
+
+    //内联条件的取值入口：flag → 装备槽位 → 投骰变量 → gold → 数值名（支持 .max / % 后缀）
+    private sealed class InlineCondSource : storyConditionExpr.IValueSource
+    {
+        private readonly storyEngine owner;
+
+        public InlineCondSource(storyEngine owner)
+        {
+            this.owner = owner;
+        }
+
+        public bool TryGetFlag(string name, out bool value)
+        {
+            return owner.tryGetFlag(name, out value);
+        }
+
+        public bool TryGetNumber(string name, out int value)
+        {
+            value = 0;
+            if (owner.playerStats == null || string.IsNullOrWhiteSpace(name)) return false;
+
+            string key = name.Trim();
+
+            //装备槽位：有穿 = 1，没穿 = 0（和 textRules 里槽位条件的左值一致）
+            if (owner.isSlotID(key))
+            {
+                value = string.IsNullOrWhiteSpace(owner.playerStats.GetEquipped(key)) ? 0 : 1;
+                return true;
+            }
+
+            int rollValue;
+            if (owner.rollTable.TryGetValue(key, out rollValue))
+            {
+                value = rollValue;
+                return true;
+            }
+
+            if (string.Equals(key, "gold", StringComparison.OrdinalIgnoreCase))
+            {
+                value = owner.playerStats.Money;
+                return true;
+            }
+
+            //数值名.max（上限）/ 数值名%（当前占上限的百分比）
+            bool useMax = false;
+            bool percent = false;
+            string statName = key;
+            if (statName.EndsWith(".max", StringComparison.OrdinalIgnoreCase))
+            {
+                useMax = true;
+                statName = statName.Substring(0, statName.Length - 4).Trim();
+            }
+            else if (statName.EndsWith("%", StringComparison.Ordinal))
+            {
+                percent = true;
+                statName = statName.Substring(0, statName.Length - 1).Trim();
+            }
+
+            StatType statType;
+            if (!Enum.TryParse(statName, true, out statType)) return false;
+
+            int current;
+            int max;
+            if (!owner.playerStats.TryGetStat(statType, out current, out max)) return false;
+
+            if (percent)
+            {
+                value = max <= 0 ? 0 : Mathf.RoundToInt(current * 100f / max);
+            }
+            else
+            {
+                value = useMax ? max : current;
+            }
+            return true;
+        }
+
+        public bool TryGetEquip(string slotID, out string equipID)
+        {
+            equipID = "";
+            if (owner.playerStats == null || string.IsNullOrWhiteSpace(slotID)) return false;
+
+            string key = slotID.Trim();
+            if (!owner.isSlotID(key)) return false;
+
+            equipID = owner.playerStats.GetEquipped(key);
+            if (equipID == null) equipID = "";
+            return true;
+        }
+    }
+
     void Start()
     {
         startStory();
@@ -872,15 +1598,40 @@ public class storyEngine : MonoBehaviour
 
     void Update()
     {
-        if (!isStoryStarted) return;
         if (Keyboard.current == null) return;
+
+        //F5热重载：flag表、语料表、storyID表都是开局读一次，改完JSON按F5重读，不用重进游戏
+        //剧情进度和玩家数值不动，正在播的正文不会被重播
+        if (Keyboard.current.f5Key.wasPressedThisFrame)
+        {
+            reloadRuntimeTables();
+        }
+
+        if (!isStoryStarted) return;
 
         //弹窗还占着时，这一下输入交给弹窗，不推进剧情
         if (getBoxUI != null && getBoxUI.IsBlockingInput) return;
 
+        //选项面板还占着时，输入交给面板点选，不推进剧情
+        if (optionsUI != null && optionsUI.IsBlockingInput) return;
+
+        //选项面板刚关完：这一下输入用来取玩家选的分支
+        if (optionsUI != null && optionsUI.TryTakeSelected(out int selectedOption))
+        {
+            resolvePendingOption(selectedOption);
+            return;
+        }
+
         //回车推进到下一个节点
         if (Keyboard.current.enterKey.wasPressedThisFrame)
         {
+            //正文已经写完、在等玩家按回车弹出选项的节点
+            if (pendingOptionsNode != null)
+            {
+                showPendingOptions();
+                return;
+            }
+
             //正文已经写完、还在等判定的节点：这一下回车用来投骰
             if (pendingCheckNode != null)
             {

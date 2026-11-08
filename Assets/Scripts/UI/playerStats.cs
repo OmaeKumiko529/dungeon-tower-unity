@@ -11,11 +11,11 @@ public enum StatType
     MP,
     SD,
     //最重要的三个先维护
-    //身体成长档位：0 是最小的一档，词表见 playerStats 里的 CHEST_LEVELS / BUTT_LEVELS
+    //身体成长档位：1 是最小的一档（数字 1~6），词表见 playerStats 里的 CHEST_LEVELS / BUTT_LEVELS
     Chest,
     Butt,
 
-    //属性：描述玩家的主要状态，最多 100，初始大部分是 0
+    //属性：描述玩家的主要状态，最多 100，初始为下限 1（圣洁/力量/意志/学识/魔法除外）
     //剧情里的选项可以要求某项属性到某个值才开分支，也靠 adjust 改
     //JSON 里写小写名字：holiness / beauty / strength / will / lust / exposure
     Holiness, //圣洁
@@ -54,17 +54,25 @@ public class StatEntry
 public class playerStats : MonoBehaviour
 {
 
-    //身体成长词表：下标就是 stat 的数值，0 最小
+    //成长词表：下标就是 stat 的数值（1 是最小的一档，0 只占位，没有 0 档）
     //改这里要同步改面板的 tools/equip-panel/core/storyTokens.js（那边是同一份词表）
-    private static readonly string[] CHEST_LEVELS = { "平坦的", "微隆的", "小巧的", "适中的", "饱满的", "丰满的" };
-    private static readonly string[] BUTT_LEVELS = { "纤细的", "苗条的", "适中的", "软弹的", "圆润的", "丰满的" };
+    //容貌不是身体 stat，词表单独给，正文里用 {stats.Beauty} 取
+    private static readonly string[] CHEST_LEVELS = { "", "平坦的", "微隆的", "小巧的", "适中的", "饱满的", "丰满的" };
+    private static readonly string[] BUTT_LEVELS = { "", "纤细的", "苗条的", "适中的", "软弹的", "圆润的", "丰满的" };
+    private static readonly string[] BEAUTY_LEVELS = { "", "可爱", "清秀", "玲珑", "花枝招展", "梳云掠月", "沉鱼落雁" };
 
-    //身体档位上限 = 词表最后一档的下标
-    public const int BODY_LEVEL_MAX = 5;
+    //身体档位上限 = 词表最后一档的下标（1~6，没有 0 档）
+    public const int BODY_LEVEL_MAX = 6;
+
+    //容貌档位上限：容貌也走 1~6 的词表，只是它的数值上限还是 ATTRIBUTE_MAX
+    public const int BEAUTY_LEVEL_MAX = 6;
 
     //属性/技能的统一上限：都能涨到 100
     public const int ATTRIBUTE_MAX = 100;
     public const int SKILL_MAX = 100;
+
+    //所有数值的下限：0 会让判定比例除 0、也会让「初始为 0」的判定直接报错，统一抬到 1
+    public const int STAT_MIN = 1;
 
     //属性的顺序就是界面上的顺序
     public static readonly StatType[] ATTRIBUTE_TYPES =
@@ -128,9 +136,9 @@ public class playerStats : MonoBehaviour
                 current = e.initial > 0 ? e.initial : e.max
             };
         }
-        //身体两个 stat 不在 initialStats 里，给默认档位：胸部=小巧的(2)、臀部=苗条的(1)
-        EnsureBodyStat(StatType.Chest, 2);
-        EnsureBodyStat(StatType.Butt, 1);
+        //身体两个 stat 不在 initialStats 里，给默认档位：胸部=小巧的(3)、臀部=苗条的(2)
+        EnsureBodyStat(StatType.Chest, 3);
+        EnsureBodyStat(StatType.Butt, 2);
 
         //属性和技能也不走 initialStats，按固定初始值补齐
         EnsureDefaultStats();
@@ -146,7 +154,7 @@ public class playerStats : MonoBehaviour
         Stats[type] = new StatData
         {
             max = BODY_LEVEL_MAX,
-            current = Mathf.Clamp(defaultLevel, 0, BODY_LEVEL_MAX)
+            current = Mathf.Clamp(defaultLevel, STAT_MIN, BODY_LEVEL_MAX)
         };
     }
 
@@ -165,7 +173,7 @@ public class playerStats : MonoBehaviour
         }
     }
 
-    //属性/技能的初始值：圣洁100、力量10、意志10、学识20、魔法20，其余0
+    //属性/技能的初始值：圣洁100、力量10、意志10、学识20、魔法20，其余用下限 1
     private static int getDefaultStatValue(StatType type)
     {
         switch (type)
@@ -175,18 +183,18 @@ public class playerStats : MonoBehaviour
             case StatType.Will: return 10;
             case StatType.Lore: return 20;
             case StatType.Magic: return 20;
-            default: return 0;
+            default: return 1;
         }
     }
 
-    //普通 0~max 的数值补建，已有就不动
+    //普通 STAT_MIN~max 的数值补建，已有就不动
     private void EnsurePlainStat(StatType type, int max, int initial)
     {
         if (Stats.ContainsKey(type)) return;
         Stats[type] = new StatData
         {
             max = max,
-            current = Mathf.Clamp(initial, 0, max)
+            current = Mathf.Clamp(initial, STAT_MIN, max)
         };
     }
 
@@ -223,7 +231,7 @@ public class playerStats : MonoBehaviour
         string[] levels = GetBodyLevels(type);
         if (levels == null)
         {
-            Debug.LogWarning($"GetBodyLabel 只支持Chest/Butt:{type}");
+            Debug.LogWarning($"GetBodyLabel 只支持Chest/Butt/Beauty:{type}");
             return "";
         }
 
@@ -233,7 +241,7 @@ public class playerStats : MonoBehaviour
             return "";
         }
 
-        int index = Mathf.Clamp(data.current, 0, levels.Length - 1);
+        int index = Mathf.Clamp(data.current, STAT_MIN, levels.Length - 1);
         return levels[index];
     }
 
@@ -242,11 +250,27 @@ public class playerStats : MonoBehaviour
     {
         if (type == StatType.Chest) return CHEST_LEVELS;
         if (type == StatType.Butt) return BUTT_LEVELS;
+        if (type == StatType.Beauty) return BEAUTY_LEVELS;
         return null;
     }
 
-    //通用方法，min为下限
-    public void Adjust(StatType type, int delta, int min = 0)
+    //取某个 stat 的成长档位词，给正文 {stats.名字} 用
+    //身体 stat 走 body.chest/body.butt，这里只认容貌，别的名字返回空串
+    public string GetStatWord(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "";
+
+        //和正文关键字一样，两种写法都认：stats.Beauty 和 Beauty
+        string key = name.Trim();
+        if (key.StartsWith("stats.", StringComparison.OrdinalIgnoreCase)) key = key.Substring(6);
+        key = key.Trim();
+
+        if (!Enum.TryParse(key, true, out StatType type) || type != StatType.Beauty) return "";
+        return GetBodyLabel(type);
+    }
+
+    //通用方法，min为下限（默认 STAT_MIN，任何数值都不会掉到 0）
+    public void Adjust(StatType type, int delta, int min = STAT_MIN)
     {
         //先做类型判断
         if(!Stats.TryGetValue(type, out var data))
@@ -255,8 +279,8 @@ public class playerStats : MonoBehaviour
             return;
         }
 
-        //下限不能高过上限
-        int floor = Mathf.Min(min, data.max);
+        //下限不能高过上限，也不能低于 STAT_MIN
+        int floor = Mathf.Min(Mathf.Max(min, STAT_MIN), data.max);
         data.current = Mathf.Clamp(data.current + delta, floor, data.max);
 
         //然后刷新一遍
@@ -415,7 +439,7 @@ public class playerStats : MonoBehaviour
             if (bonus != null) bonus.TryGetValue(e.type, out extra);
 
             data.max = e.max + extra;
-            data.current = Mathf.Clamp(data.current, 0, data.max); //current超过max就夹回上限
+            data.current = Mathf.Clamp(data.current, Mathf.Min(STAT_MIN, data.max), data.max); //下限 STAT_MIN，超过上限就夹回
         }
 
         RefreshHPBar();

@@ -63,6 +63,8 @@ public class packageUI : MonoBehaviour
     private Coroutine toggleRoutine;
     //背景遮罩（场景里摆好）
     [SerializeField] private Image packageMask;
+    //选项面板，选项开着时B键不响应
+    [SerializeField] private optionsUI optionsUI;
     //待机微动淡入进度
     private float idleFade;
     //HUD里除背包按键外的子节点
@@ -125,6 +127,7 @@ public class packageUI : MonoBehaviour
         //B键开合背包
         if (Keyboard.current == null) return;
         if (!Keyboard.current.bKey.wasPressedThisFrame) return;
+        if (optionsUI != null && optionsUI.IsBlockingInput) return;
         if (packageIcon == null || packageKey == null || packageBase == null) return;
 
         //第一次开合时画布尺寸才可靠

@@ -1,0 +1,53 @@
+{
+    "npcs": [
+        {
+            "npcID": "basil",
+            "npcName": "巴兹尔",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "respect",
+                    "valueName": "尊敬",
+                    "value": 20
+                },
+                {
+                    "valueID": "favor",
+                    "valueName": "好感",
+                    "value": 0
+                },
+                {
+                    "valueID": "anger",
+                    "valueName": "愤怒",
+                    "value": 0
+                }
+            ]
+        },
+        {
+            "npcID": "morgan",
+            "npcName": "摩根",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "favor",
+                    "valueName": "好感",
+                    "value": 0
+                }
+            ]
+        },
+        {
+            "npcID": "lord",
+            "npcName": "领主",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "anger",
+                    "valueName": "愤怒",
+                    "value": 10
+                }
+            ]
+        }
+    ]
+}
