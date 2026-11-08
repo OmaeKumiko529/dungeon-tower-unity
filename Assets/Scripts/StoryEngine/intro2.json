@@ -12,11 +12,17 @@
             "nextNodeID": "",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [
+                "is_frist_inter_room"
+            ],
+            "clearFlags": []
         },
         {
             "nodeID": 1,
@@ -29,6 +35,7 @@
             "nextNodeID": "",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 10,
             "addItem": [
@@ -49,8 +56,11 @@
                     "count": 1
                 }
             ],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 12,
@@ -63,11 +73,15 @@
             "nextNodeID": "",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 2,
@@ -93,11 +107,15 @@
             "nextNodeID": "",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 3,
@@ -110,11 +128,15 @@
             "nextNodeID": "9",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 9,
@@ -127,16 +149,20 @@
             "nextNodeID": "30",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 30,
             "characterName": "旁白",
-            "text": "瘦高的男人晃晃悠悠地站起来，一个踉跄又差点跌倒在地，就在这时，一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "瘦高的男人晃晃悠悠地站起来，一个踉跄又差点跌倒在地，就在这时，一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -144,16 +170,20 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 4,
             "characterName": "旁白",
-            "text": "你侧身让开半步，他的手擦过你的衣角，抓了个空。你回过头看了一眼他的情况，只看见一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "你侧身让开半步，他的手擦过你{equip.legs.pants}的衣角，抓了个空。你回过头看了一眼他的情况，只看见一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "seletrea_normal",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -161,11 +191,15 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 5,
@@ -178,6 +212,7 @@
             "nextNodeID": "28",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -188,8 +223,11 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 28,
@@ -202,16 +240,20 @@
             "nextNodeID": "29",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 29,
             "characterName": "旁白",
-            "text": "瘦高的男人冷哼一声，继续不怀好意地靠近。就在你的{equip.chest.shirt}将要被抓住的那一刻，一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "瘦高的男人冷哼一声，继续不怀好意地靠近。就在你的{equip.chest.shirt}将要被抓住的那一刻，一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -219,11 +261,15 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 6,
@@ -236,6 +282,7 @@
             "nextNodeID": "27",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -246,13 +293,16 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 27,
             "characterName": "旁白",
-            "text": "正当瘦高的男人在用不怀好意的目光打量着你{body.chest}胸部与{body.butt}臀部时，一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "正当瘦高的男人在用不怀好意的目光打量着你{body.chest}胸部与{body.butt}臀部时，一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -260,11 +310,15 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 7,
@@ -277,6 +331,7 @@
             "nextNodeID": "11",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -287,8 +342,11 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 11,
@@ -301,11 +359,15 @@
             "nextNodeID": "13",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 13,
@@ -318,6 +380,7 @@
             "nextNodeID": "14",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -328,8 +391,11 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 14,
@@ -342,11 +408,15 @@
             "nextNodeID": "15",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 15,
@@ -372,11 +442,15 @@
             "nextNodeID": "",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 8,
@@ -389,11 +463,15 @@
             "nextNodeID": "31",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 31,
@@ -406,11 +484,15 @@
             "nextNodeID": "32",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 32,
@@ -423,11 +505,15 @@
             "nextNodeID": "33",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 33,
@@ -440,11 +526,15 @@
             "nextNodeID": "34",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 34,
@@ -457,28 +547,49 @@
             "nextNodeID": "35",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 35,
             "characterName": "塞莱特蕾雅",
             "text": "可是我只有{gold}枚金币。",
             "artChanges": "seletrea_shy",
+            "roll": {
+                "q": 2,
+                "d": 4,
+                "ans": "ans"
+            },
+            "check": {
+                "against": "Beauty",
+                "critSuccess": "#41",
+                "success": "#41",
+                "hard": "#41",
+                "fail": "#36",
+                "critFail": "#36"
+            },
             "jumpStoryID": "",
             "jumpNodeID": "",
             "nextStoryID": "",
             "nextNodeID": "36",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 36,
@@ -491,11 +602,15 @@
             "nextNodeID": "37",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 38,
@@ -508,11 +623,15 @@
             "nextNodeID": "40",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": -5,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 40,
@@ -522,14 +641,18 @@
             "jumpStoryID": "",
             "jumpNodeID": "",
             "nextStoryID": "",
-            "nextNodeID": "",
-            "isEnd": true,
+            "nextNodeID": "45",
+            "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 16,
@@ -542,6 +665,7 @@
             "nextNodeID": "18",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -552,8 +676,11 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 18,
@@ -566,6 +693,7 @@
             "nextNodeID": "25",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [
                 {
                     "stat": "SD",
@@ -576,13 +704,16 @@
             ],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 25,
             "characterName": "旁白",
-            "text": "就在你的{equip.chest.underwear}将要被瘦高男人的手粗暴地掀开的那一刻，一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "就在你的{equip.chest.underwear}将要被瘦高男人的手粗暴地掀开的那一刻，一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -590,16 +721,20 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 17,
             "characterName": "旁白",
-            "text": "你大声呼救。就在{equip.chest.shirt}将要被瘦高男人的手粗暴地掀开的那一刻，一只粗壮的手拉住了瘦高男人的手臂。",
+            "text": "你大声呼救。就在{equip.chest.shirt}将要被瘦高男人的手粗暴地掀开的那一刻，一只纤细但不失健壮的手拉住了瘦高男人的手臂。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -607,11 +742,15 @@
             "nextNodeID": "19",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 19,
@@ -624,11 +763,15 @@
             "nextNodeID": "20",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 20,
@@ -641,11 +784,15 @@
             "nextNodeID": "21",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 21,
@@ -658,16 +805,20 @@
             "nextNodeID": "22",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 22,
             "characterName": "旁白",
-            "text": "一记重拳正中瘦高男人的面门。你腿软地坐在地上，只看见那只粗壮的手属于一个满身肌肉的警官。瘦高的男人捂着脸被打倒在地，旁边的几个警官立刻用绳索束缚住他的手脚。",
+            "text": "一记重拳正中瘦高男人的面门。你腿软地坐在地上，只看见那只拳头属于一个身形修长的女警官。瘦高的男人捂着脸被打倒在地，旁边的几个警官立刻用绳索束缚住他的手脚。",
             "artChanges": "",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -675,11 +826,15 @@
             "nextNodeID": "23",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 23,
@@ -692,16 +847,20 @@
             "nextNodeID": "24",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 24,
             "characterName": "塞莱特蕾雅",
-            "text": "治安官先生，谢谢您。刚刚那一拳好厉害...",
+            "text": "治安官小姐，谢谢您。刚刚那一拳好厉害...",
             "artChanges": "seletrea_shocked",
             "jumpStoryID": "",
             "jumpNodeID": "",
@@ -709,9 +868,11 @@
             "nextNodeID": "26",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
             "textRules": [
                 {
@@ -721,13 +882,16 @@
                             "op": "gte",
                             "value": 30,
                             "percent": false,
-                            "useMax": false
+                            "useMax": false,
+                            "equipID": ""
                         }
                     ],
                     "characterName": "塞莱特蕾雅",
                     "text": "啊...谢谢你，摩根，真的非常谢谢你..."
                 }
-            ]
+            ],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 26,
@@ -740,11 +904,15 @@
             "nextNodeID": "8",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 37,
@@ -757,11 +925,15 @@
             "nextNodeID": "39",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": true,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
         },
         {
             "nodeID": 39,
@@ -774,11 +946,145 @@
             "nextNodeID": "38",
             "isEnd": false,
             "links": [],
+            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
+            "npcAdjust": [],
             "isMask": false,
-            "textRules": []
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 41,
+            "characterName": "",
+            "text": "巴兹尔脸上的笑容瞬间变得僵硬了。但很快，他就开始重新打量你的{equip.chest.shirt}和{equip.head.hat}。并在最终审视你{body.chest}胸部后下定了某种决心。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "42",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 42,
+            "characterName": "巴兹尔",
+            "text": "尊贵的圣女大人，您光临我们小店是给我赏光了。要是不介意的话，您在这里的房费全免！我包了！",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "43",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 43,
+            "characterName": "塞莱特蕾雅",
+            "text": "这怎么能行？巴兹尔先生，请不要开玩笑了...",
+            "artChanges": "seletrea_shocked",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "44",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 44,
+            "characterName": "巴兹尔",
+            "text": "这有什么！圣女大人，您的房间就在走廊右转第一间，我就不叨扰您了。不过，恳请圣女大人在领主面前美言几句...",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "45",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 45,
+            "characterName": "塞莱特蕾雅",
+            "text": "（巴兹尔先生好像是一个比较世俗的商人...如果能一直展现出高贵的印象，说不定能从巴兹尔先生这里获得尊重）",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "46",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 46,
+            "characterName": "旁白",
+            "text": "你注意到巴兹尔先生落在你{body.chest}乳房上的异样眼光，但还是向他向道了谢。走过走廊来到房门前，你缓缓打开门。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "home",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [
+                "is_first_open_closet"
+            ],
+            "clearFlags": [
+                "is_closet_cleared"
+            ]
         }
     ]
 }

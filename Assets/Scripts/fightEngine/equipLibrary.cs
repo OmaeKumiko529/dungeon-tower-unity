@@ -137,6 +137,12 @@ public class equipLibrary : MonoBehaviour
         return null;
     }
 
+    //槽位是否存在：不报错的静默查询，剧情条件判断槽位写法用
+    public bool HasSlot(string slotID)
+    {
+        return !string.IsNullOrWhiteSpace(slotID) && slotTable.ContainsKey(slotID);
+    }
+
     //返回上限加成
     public Dictionary<StatType, int> SumMaxBonus(string[] equipIDs)
     {

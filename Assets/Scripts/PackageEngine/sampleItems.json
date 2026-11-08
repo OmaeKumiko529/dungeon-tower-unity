@@ -123,6 +123,10 @@
         {
             "type": "Equipment",
             "id": "pouch_rosemary"
+        },
+        {
+            "type": "Quest",
+            "id": "room-key"
         }
     ],
     "items": [
@@ -235,6 +239,13 @@
             "itemID": "sage-tincture",
             "itemName": "鼠尾草酊剂",
             "itemDescription": "鼠尾草制成的精炼药剂，能回复大量HP。",
+            "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "room-key",
+            "itemName": "客栈钥匙",
+            "itemDescription": "客栈房间的钥匙，要是丢了可就麻烦了。",
             "maxStack": 0,
             "icon": 0
         }
