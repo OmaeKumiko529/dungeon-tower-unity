@@ -229,6 +229,7 @@ flag 是全局布尔标记，用来在节点之间传递状态、开出不同的
 - 剧情节点的 `jumpNodeID` 填本剧情文件里的数字 `nodeID`，进入该节点会立即跳到那个节点（同文件，用于让分支汇合回主线）；目标节点是否存在会自动校验。
 - 剧情节点的 `nextStoryID` / `nextNodeID` 是「本节点正文播完、玩家按回车后」才跳转（和进入即跳的 `jumpStoryID` / `jumpNodeID` 相反），用来让分支结果节点汇合回主线，不会顺次读到下一个分支。
 - 剧情节点的 `isEnd` 为 `true` 时，正文播完就停住，不再顺读下一个节点，也不会走 `next` 系列跳转，用来给一条线收尾（`jump` 和 `check` 仍然优先）。
+- 剧情节点的 `drawCard` 为 `true` 时，正文播完按回车先播全屏抽牌动画，动画结束再按该节点的 `isEnd` / `next*` / 顺读继续；`quality` 是抽牌张数（`<= 0` 或不填按 1 张）。抽牌结果用 `{card}` / `{card.count}` / `{card.N}` 在后面的节点正文里取，详见下面「抽牌（drawCard）」。
 - 剧情节点的 `links` 是「条件出边」：正文播完按回车后，按数组顺序取第一条条件成立的走；每条 `links` 有 `condition`（`left` / `op` / `right`，留空就是无条件兜底边）和跳转目标 `jumpStoryID`（别的剧情文件）或 `jumpNodeID`（本文件节点）。条件两边都能填 `HP`/`MP`/`SD`、本文件的投骰变量名、`body.chest`/`body.butt`、`flag.xxx`（flag 已开启 = 1、未开启 = 0）、`true`/`false`（按 1/0 处理）或数字，比较符是 `gte`/`lte`/`gt`/`lt`/`eq`/`neq`；一条都不成立时剧情停在源节点，面板会警告「没有无条件兜底边」。`check` 和 `links` 同时配时 `check` 先生效。
 - 剧情节点的 `roll` 是投骰（`q` 个 `d` 面骰，结果存到 `ans` 变量名，正文里写 `{ans}` 显示骰值）；`check` 是判定，有 `against`（被比较的值：`HP`/`MP`/`SD` 的**当前值**、本文件的投骰变量名或数字）和五档要跳的目标（`critSuccess` / `success` / `hard` / `fail` / `critFail`）。注意 `against` 取的是当前值不是上限：残血、兴奋值变高都会直接改变判定结果（HP 20 对 2D10 六四开，掉到 HP 8 就大半失败）。目标可以填 `storyID`（别的剧情文件），也可以是 `#节点ID`（当前文件的节点，一场遭遇把所有结果写进同一个文件）。比例区间固定在引擎常量里，JSON 不写数值；目标是否存在、`check` 配了 `roll`、`roll.q`/`roll.d` 是否 ≥1、骰子范围跟目标完全不搭都会自动校验。判定的投骰是「遭遇正文播完、玩家按回车」时才发生的，所以遭遇的描写不会被结果正文当场覆盖。
 - 剧情节点的 `characterName`（说话人）会自动补全：本地服务扫 `Assets/Scripts/StoryEngine` 下所有剧情文件里出现过的 `characterName`（含 `textRules` 里覆盖的名字），去重排序后作为候选；启动面板、打开剧情、保存剧情后都会刷新。`file://` 下没有这份候选。
@@ -357,6 +358,29 @@ flag 是全局布尔标记，用来在节点之间传递状态、开出不同的
 - 面板里节点卡片有 `npcAdjust` 子列表；通过本地服务打开时 `npcID` / `valueID` 会按 NPC 表补全，并校验引用的 NPC / 数值是否存在；`file://` 直开只能手填。
 - 引擎侧由 `npcSystem.cs`（挂在场景 controller 上，`reader` 指向 NPC 表 JSON）执行；`storyEngine` 没指定 `getBoxUI` 时会警告「剧情发放了物品/金钱/NPC数值变化，但尚未指定getBoxUI，提示不会显示」。
 
+### drawCard（抽牌）
+
+节点上的 `drawCard` / `quality` 是「正文播完按回车抽牌」的演出，抽出来的牌名写进正文占位符，给后面的节点使用。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `drawCard` | bool | `true`：该节点正文播完后按回车触发全屏抽牌动画；动画结束再按该节点的 `isEnd` / `next*` / 顺读继续 |
+| `quality` | int | 抽牌张数，配合 `drawCard` 用；`<= 0` 或不填按 1 张处理 |
+
+```json
+{ "nodeID": 20, "characterName": "旁白", "text": "她摊开一副牌，示意你抽一张。", "drawCard": true, "quality": 1, "nextNodeID": "21" }
+{ "nodeID": 21, "characterName": "旁白", "text": "你翻开牌面：{card}。" }
+```
+
+- 抽牌结果占位符：`{card}` = 所有牌名用「、」连接，`{card.count}` = 张数，`{card.1}` / `{card.2}` / … = 第 N 张牌名（1 基，越界为空）。
+- 抽牌舞台是全屏临时覆盖、独立透视相机渲染 3D 卡牌，组件是 `Assets/Scripts/UI/drawCard.cs` 的 `drawCard`，`storyEngine` 上的 `drawCard` 字段留空时会在 `Start` 自动创建；动画播放期间引擎屏蔽输入。
+- 抽牌 UI（覆盖层 Canvas / 背景 RawImage / 标题 / 红色斜条 / 副标题 / 结果 / 提示）默认由代码运行时临时创建；要在 Editor 里自己摆 UI，用菜单 **Tools → 抽牌 → 把抽牌 UI 生成到场景**，它会在 `gameplay.unity` 里生成这些对象、自动挂到 `drawCard` 的「场景 UI 引用」字段并保存场景；**Tools → 抽牌 → 删除场景抽牌 UI** 可以删掉重来。背景 RawImage 的贴图和颜色、标题 / 副标题 / 结果 / 提示的文字内容由代码运行时写入，场景里改样式（字体字号颜色位置等）即可。
+- 抽牌流程：舞台淡入 → 抽中的牌从屏幕上方非线性落下（最多同屏 5 张，多抽只多算牌名）→ 鼠标悬停略微放大、点击翻开 → 全部翻开后牌名淡入、停留 1.5s → 淡出结束；没有洗牌和牌堆，`autoFlipDelay`（默认 10s）不点会自动翻开防止卡剧情。
+- 牌面表在 `drawCard.cs` 的 `cardTable`，一项字段：`cardName`（牌的唯一标识）、`displayName`（牌名，占位符里显示的就是它）、`facePath`（牌面图的 Resources 路径，**不带扩展名**，如 `UI/card/xxx`）；新牌面 png 放进 `Assets/Resources/UI/card/`。
+- 调试：游戏运行时按 `F8` 直接预览抽牌动画（抽 1 张），不用先跑到抽牌节点。
+- 面板校验：`drawCard` 为 `true` 但 `quality` 没填或 `<= 0` → 提示（按 1 张处理）；`drawCard` 和 `isEnd` 同配 → 警告（抽完会停住，不会继续 `next` 节点）；只填了正的 `quality` 而 `drawCard` 不是 `true` → 提示（不生效）。
+- 抽牌节点照常先结算 `adjust` / `money` / `addItem` / `npcAdjust` 和正文，动画是在「玩家按回车」之后、按 `options` > `check` > `isEnd` > `links` > `next*` 继续之前播。
+
 ## 选项（options）
 
 节点上的 `options` 数组是**玩家选择支**：正文照常先播完，玩家按回车才弹出选项面板，选完按该选项的跳转目标走。最多配置 3 个（游戏里的选项面板只有 3 块板），引擎按顺序显示前 3 个。
@@ -446,8 +470,8 @@ flag 是全局布尔标记，用来在节点之间传递状态、开出不同的
 分三级显示在 JSON 页，只提示不阻塞导出。
 
 - 错误：必填项为空、ID 重复、引用的槽位/词条/物品/装备/NPC/下属数值/flag 不存在、选项的 `optionText` 为空、选项的跳转目标不存在。
-- 警告：枚举值不在建议范围、名称为空、索引与条目对不上、`op` / `special` / `handler` 为空、占位符缺失、`npcAdjust` 的增减量为 0（不会弹提示）、选项超过 3 个、选项两个跳转都填、选项和 `check` / `isEnd` / `links` / `next*` 同时配置（优先级冲突）等。
-- 提示：需要导入其它文件才能完成的跨文件校验（没导入剧情参考库时，选项的跨文件目标只提示不报错）。
+- 警告：枚举值不在建议范围、名称为空、索引与条目对不上、`op` / `special` / `handler` 为空、占位符缺失、`npcAdjust` 的增减量为 0（不会弹提示）、选项超过 3 个、选项两个跳转都填、选项和 `check` / `isEnd` / `links` / `next*` 同时配置（优先级冲突）、`drawCard` 和 `isEnd` 同配（抽牌动画结束后会停住，不会继续 `next` 节点）等。
+- 提示：需要导入其它文件才能完成的跨文件校验（没导入剧情参考库时，选项的跨文件目标只提示不报错）；`drawCard` 为 `true` 但 `quality` 没填 / `<= 0`（抽牌按 1 张处理），以及只填了正的 `quality`、`drawCard` 不是 `true`（`quality` 不生效）。
 
 规则对齐 Unity 的 `equipLibrary.Load()`、`packageSystem.Load()`、`storyEngine` 的加载期检查，能在填的时候提前发现问题。
 

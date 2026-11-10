@@ -646,6 +646,7 @@
           tags.push({ kind: 'text', text: '文案 ' + n.textRules.length + (summary ? ' · ' + summary : '') });
         }
         if (n.isMask) tags.push({ kind: 'mask', text: '遮罩' });
+        if (n.drawCard) tags.push({ kind: 'draw', text: '抽牌' + (n.quality > 1 ? ' ' + n.quality + ' 张' : '') });
         if (n.jumpStoryID || n.jumpNodeID) tags.push({ kind: 'jump', text: '立即跳' });
         if (n.nextStoryID || n.nextNodeID) tags.push({ kind: 'next', text: '回车跳' });
         if (Array.isArray(n.links) && n.links.length) tags.push({ kind: 'link', text: '条件 ' + n.links.length });

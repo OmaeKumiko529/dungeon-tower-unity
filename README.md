@@ -80,6 +80,8 @@ dungeon-tower-unity/
 | `addItem` | array | 发放物品 / 装备，可带 flag 条件 |
 | `npcAdjust` | array | 修改 NPC 下属数值 |
 | `isMask` | bool | 立绘遮罩 |
+| `drawCard` | bool | 正文播完按回车播抽牌动画，见 2.11 |
+| `quality` | int | 抽牌张数（`<= 0` 或不填按 1 张），配 `drawCard` |
 | `roll` | object | 本节点投骰 |
 | `check` | object | 判定五档，见 2.7 |
 | `links` | array | 条件出边，见 2.5 |
@@ -117,6 +119,7 @@ home     剧情 home 的第一个节点（nodeID 0）
   → 求值内联条件段 {条件}["文本"]
   → 写正文
 等玩家按回车
+  → drawCard（配了就先播全屏抽牌动画，动画结束再往下走）
   → options > check > isEnd > links > next* > 顺读下一个节点（优先级从高到低）
 ```
 
@@ -247,6 +250,7 @@ flag 是全局布尔标记，必须在 `flagLibrary.json` 里登记，引擎开�
 | `{equip.hand.weapon}` | 该槽位当前穿着的装备显示名；槽位空着时原样保留并警告 |
 | `{gold}` | 当前金币数（纯数字） |
 | `{corpus.xxx}` | 从这条随机语料里抽一句 |
+| `{card}` / `{card.count}` / `{card.N}` | 抽牌结果：全部牌名 / 张数 / 第 N 张，见 2.11 |
 
 内联条件是「条件为真才显示」的一段文字：
 
@@ -261,6 +265,36 @@ flag 是全局布尔标记，必须在 `flagLibrary.json` 里登记，引擎开�
 - 条件为假时整段（含 `[]` 里的文字）去掉；条件为真时只留 `[]` 里的文字；语法错时整段按普通文字原样显示，交给校验报错。
 
 实现上分两半：词法 / 语法 / 求值在 `storyConditionExpr.cs`，取值入口 `IValueSource` 由 `storyEngine` 内的 `InlineCondSource` 提供。
+
+### 2.11 抽牌（drawCard）
+
+节点上配 `drawCard: true` 时，这段正文播完、玩家按回车先播一段全屏抽牌 3D 动画，动画结束后再按该节点的 `isEnd` / `next*` / 顺读继续；动画期间引擎屏蔽输入。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `drawCard` | bool | `true` = 正文播完按回车触发抽牌动画 |
+| `quality` | int | 抽牌张数；`<= 0` 或不填按 1 张处理 |
+
+```json
+{ "nodeID": 30, "characterName": "旁白", "text": "她摊开一副牌，示意你抽一张。", "drawCard": true, "quality": 1, "nextNodeID": "31" }
+{ "nodeID": 31, "characterName": "旁白", "text": "牌面朝上：{card}。这张是第 {card.count} 张。" }
+```
+
+抽牌结果在**后面的节点**正文里用占位符取：
+
+| 写法 | 替换成 |
+| --- | --- |
+| `{card}` | 所有牌名用「、」连接 |
+| `{card.count}` | 张数 |
+| `{card.1}` / `{card.2}` / … | 第 N 张牌名（1 基，越界为空） |
+
+- 牌面表在 `Assets/Scripts/UI/drawCard.cs` 的 `cardTable`，加一张牌就是加一项：`cardName`（牌的唯一标识）/ `displayName`（牌名，`{card}` 里显示的就是它）/ `facePath`（牌面图的 Resources 路径，**不带扩展名**，如 `UI/card/xxx`）。新牌面 png 放进 `Assets/Resources/UI/card/`。
+- 抽牌舞台：动画期间全屏临时覆盖，用独立透视相机渲染 3D 卡牌；`storyEngine` 的 `drawCard` 字段留空即可，运行时会在 `Start` 自动创建该组件。
+- 抽牌 UI（覆盖层 Canvas / 背景 RawImage / 标题 / 红色斜条 / 副标题 / 结果 / 提示）：默认由代码运行时临时创建；要在 Editor 里亲自摆 UI，用菜单 **Tools → 抽牌 → 把抽牌 UI 生成到场景**——它会在 `gameplay.unity` 里生成这些对象、自动挂到 `drawCard` 的「场景 UI 引用」字段并保存场景。之后直接改场景对象即可；想重来用 **Tools → 抽牌 → 删除场景抽牌 UI** 再生成。引用留空时仍会自动临时创建（兜底）。注意：背景 RawImage 的贴图会在运行时换成抽牌舞台的 RenderTexture、颜色重置为白色；标题 / 副标题 / 结果 / 提示的文字内容由代码在抽牌时写入，但字体、字号、颜色、位置等样式都能在场景里调。
+- 抽牌流程：舞台淡入 → 抽中的牌从屏幕上方非线性地落到展示位（`quality` 张，最多同屏 5 张）→ 鼠标移到牌上会略微放大、点击翻开（翻面约 0.35s）→ 全部翻开后牌名淡入、停留 1.5s → 淡出结束。没有洗牌和牌堆；`autoFlipDelay`（默认 10s）内没点击会自动翻开，避免卡住剧情。
+- 卡牌材质：运行时用 **Unlit** 的 Sprite 材质（`Universal Render Pipeline/2D/Sprite-Unlit-Default`，找不到则退回内置 `Sprites/Default`），不依赖场景光源——工程的 Renderer2D 默认 Sprite 材质是 Lit，而抽牌舞台是独立相机 + RenderTexture，拿不到场景里的 2D 光源，用 Lit 会整张牌发黑。所以**不需要**给抽牌舞台加 Light2D；想手动换材质可以给 `drawCard.cardMaterialOverride` 塞一个（留空即自动创建）。
+- 调试：游戏运行时按 `F8` 直接预览抽牌动画（抽 1 张）。
+- 抽牌动画会等节点自己的 `adjust` / `money` / `addItem` / `npcAdjust` 和正文都结算完、玩家按回车之后才播。
 
 ## III.数值与装备
 
@@ -329,6 +363,7 @@ flag 是全局布尔标记，必须在 `flagLibrary.json` 里登记，引擎开�
 | NPC | `NPC/npcSystem.cs` + `npcLibrary.json` | 每个 NPC 有印象、关系描述和一组 0~100 的下属数值（每个 NPC 的数值项可以不同），剧情用 `npcAdjust` 改 |
 | 诱惑值 | `Temptation/temptationSystem.cs` | 单独一条数值 + 界面上的诱惑条，装备的 `temptation` mod 也参与 |
 | 立绘 | `UI/heroChanges.cs` | 按 `artChanges` 切立绘差分，图片按文件名当 id（`Resources/Characters`） |
+| 抽牌 | `UI/drawCard.cs` | `drawCard` 节点触发的全屏 3D 抽牌动画（牌面表 `cardTable`），`F8` 预览 |
 | 正文 | `UI/conversationWrite.cs` | 逐字写入对话框 |
 | 获得提示 | `UI/getBoxUI.cs` | 金钱 / 物品 / NPC 数值变化的合并提示窗 |
 | 选项面板 | `UI/optionsUI.cs` | 三块选项板，鼠标或数字键选择 |

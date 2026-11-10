@@ -461,6 +461,8 @@ function parseStoryKeywords(text) {
   out.kinds.corpus = /Contains\(\s*"\{corpus\./.test(body) || /\\\{corpus\\\./.test(body);
   //正文内联条件：resolvePlaceholders 开头调用 resolveInlineConditions("{条件}[\"文本\"]")
   out.kinds.cond = /resolveInlineConditions\s*\(/.test(body);
+  //抽牌结果：text.Contains("{card.") / text.Contains("{card}") + Regex.Replace(@"\{card\.(\d+)\}")
+  out.kinds.card = /Contains\(\s*"\{card/.test(body) || /\\\{card\\\./.test(body);
 
   //给前端用的清单：只列引擎真的支持的那几种
   if (out.kinds.roll) {
@@ -492,6 +494,14 @@ function parseStoryKeywords(text) {
       kind: 'cond',
       source: 'storyEngine.resolvePlaceholders → resolveInlineConditions（storyConditionExpr.cs）',
       desc: '条件为真才显示 [] 里的文字，为假整段消失；条件里可写 flag、数值名（可加 .max / %）、投骰变量、gold、装备槽位、equip.槽位ID == "装备ID"'
+    });
+  }
+  if (out.kinds.card) {
+    out.placeholders.push({
+      token: '{card}',
+      kind: 'card',
+      source: 'drawCard.Draw(count) 返回的 drawResult.names · storyEngine.resolvePlaceholders（{card}/{card.N}/{card.count}）',
+      desc: '最近一次抽牌抽到的牌名，多张用「、」连接；{card.count} 是张数，{card.N} 是第 N 张（从 1 开始，越界为空）'
     });
   }
   return out;
