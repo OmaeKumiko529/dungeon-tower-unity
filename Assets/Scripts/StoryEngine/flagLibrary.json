@@ -19,6 +19,10 @@
         {
             "flagID": "is_closet_cleared",
             "desc": "衣柜是否已经清理"
+        },
+        {
+            "flagID": "met_sigrika",
+            "desc": "见过占卜师西格莉卡"
         }
     ]
 }

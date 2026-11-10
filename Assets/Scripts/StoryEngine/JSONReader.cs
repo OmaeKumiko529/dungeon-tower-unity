@@ -20,10 +20,10 @@ public class StoryNode
     public string artChanges;
     public StoryRoll roll; //投骰，不配就不投
     public StoryCheck check; //判定，不配就不判定
-    public string jumpStoryID; //非空时进入本节点立即跳到该storyID的剧情，从头播放
-    public string jumpNodeID; //非空时进入本节点立即跳到当前剧情文件里的这个nodeID
-    public string nextStoryID; //非空时本节点正文播完、玩家按回车后跳到该storyID的剧情
-    public string nextNodeID; //非空时本节点正文播完、玩家按回车后跳到当前剧情文件里的这个nodeID
+    public string jumpStoryID; //非空时进入本节点立即跳到该storyID的剧情，从它的nodeID 0开始
+    public string jumpNodeID; //非空时进入本节点立即跳走。节点引用写法：7/#7=本文件nodeID 7，home:7=剧情home的nodeID 7，home=剧情home的nodeID 0。和jumpStoryID同时配时认它
+    public string nextStoryID; //非空时本节点正文播完、玩家按回车后跳到该storyID的剧情，从它的nodeID 0开始
+    public string nextNodeID; //非空时本节点正文播完、玩家按回车后跳走。节点引用写法同jumpNodeID。和nextStoryID同时配时认它
     public bool isEnd; //true表示正文播完就停住，不再顺读下一个节点
     public StoryLink[] links; //条件出边，按顺序取第一条条件满足的走，都不满足就停住
     public StoryOption[] options; //选项列表，正文播完按回车弹出，最多显示3个
@@ -102,7 +102,7 @@ public class StoryRoll
 
 [Serializable]
 //判定：骰值除以被比较的值得到比例，引擎按固定比例分五档，每档跳一个目标
-//每档都能填 storyID（别的剧情文件），也能填 #节点ID（当前剧情文件里的节点）
+//每档都按节点引用写：3/#3=当前文件nodeID 3，home:7=剧情home的nodeID 7，home=剧情home的nodeID 0
 public class StoryCheck
 {
     public string against; //被比较的值：HP/MP/SD/投骰变量名/数字，是数值名时取上限
@@ -118,17 +118,17 @@ public class StoryCheck
 public class StoryLink
 {
     public StoryCondition condition; //不配就是无条件边
-    public string jumpStoryID; //非空时跳到该storyID的剧情，从头播放
-    public string jumpNodeID; //非空时跳到当前剧情文件里的这个nodeID
+    public string jumpStoryID; //非空时跳到该storyID的剧情，从它的nodeID 0开始
+    public string jumpNodeID; //非空时跳走。节点引用写法：7/#7=本文件nodeID 7，home:7=剧情home的nodeID 7，home=剧情home的nodeID 0。和jumpStoryID同时配时认它
 }
 
 [Serializable]
-//单个选项：玩家选了就按目标跳走，跨文件优先再跳本文件节点
+//单个选项：玩家选了就按目标跳走
 public class StoryOption
 {
     public string optionText; //选项文字，能写正文里的关键字
-    public string jumpStoryID; //非空时跳到该storyID的剧情，从头播放
-    public string jumpNodeID; //非空时跳到当前剧情文件里的这个nodeID，可写 #9
+    public string jumpStoryID; //非空时跳到该storyID的剧情，从它的nodeID 0开始
+    public string jumpNodeID; //非空时跳走。节点引用写法：9/#9=本文件nodeID 9，home:7=剧情home的nodeID 7，home=剧情home的nodeID 0。和jumpStoryID同时配时认它
 }
 
 [Serializable]
