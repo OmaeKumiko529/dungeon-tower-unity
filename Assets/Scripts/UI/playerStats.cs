@@ -55,7 +55,7 @@ public class playerStats : MonoBehaviour
 {
 
     //成长词表：下标就是 stat 的数值（1 是最小的一档，0 只占位，没有 0 档）
-    //改这里要同步改面板的 tools/equip-panel/core/storyTokens.js（那边是同一份词表）
+    //改这里要同步改面板的 tools/story-editor/core/storyTokens.js（那边是同一份词表）
     //容貌不是身体 stat，词表单独给，正文里用 {stats.Beauty} 取
     private static readonly string[] CHEST_LEVELS = { "", "平坦的", "微隆的", "小巧的", "适中的", "饱满的", "丰满的" };
     private static readonly string[] BUTT_LEVELS = { "", "纤细的", "苗条的", "适中的", "软弹的", "圆润的", "丰满的" };

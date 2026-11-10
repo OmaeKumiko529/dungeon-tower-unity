@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>剧情工坊 · JSON 面板</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div id="app" v-cloak class="ide" :class="{ 'side-collapsed': sidebarCollapsed }">
+
+  <!-- ========== 左侧：资源管理器 ========== -->
+  <aside class="ide-side" aria-label="资源管理器">
+    <div class="side-head">
+      <div class="brand">
+        <span class="ide-logo">◈</span>
+        <span class="brand-text">
+          <strong>剧情工坊</strong>
+          <small>JSON Studio</small>
+        </span>
+      </div>
+      <button type="button" class="icon-btn" @click="loadMeta" title="重新扫描项目：文件树 / 剧情 / NPC / 装备 / 引擎关键字（一次请求）">⟳</button>
+    </div>
+
+    <div class="side-search">
+      <input v-model="fileFilter" placeholder="筛选文件…" spellcheck="false">
+    </div>
+
+    <div class="side-tree" @contextmenu.prevent="openSideMenu($event, { type: 'blank' })">
+      <template v-for="g in fileGroups" :key="g.key">
+        <button type="button" class="side-folder" @click="toggleFolder(g.key)"
+          @contextmenu.prevent.stop="openSideMenu($event, { type: 'kind', kind: g.kind, label: g.label, defaultDir: g.defaultDir })">
+          <span class="side-caret">{{ collapsedFolders[g.key] ? '▸' : '▾' }}</span>
+          <span>{{ g.label }}</span>
+          <span class="side-count">{{ g.count }}</span>
+        </button>
+        <template v-for="row in (collapsedFolders[g.key] ? [] : g.rows)" :key="row.key">
+          <button v-if="row.type === 'dir'" type="button" class="side-folder side-subfolder"
+            :style="{ paddingLeft: (8 + row.depth * 14) + 'px' }" @click="toggleFolder(row.key)"
+            @contextmenu.prevent.stop="openSideMenu($event, { type: 'dir', name: row.name, realDir: row.realDir })">
+            <span class="side-caret">{{ collapsedFolders[row.key] ? '▸' : '▾' }}</span>
+            <span>{{ row.name }}</span>
+          </button>
+          <button v-else type="button" class="side-file" :class="{ active: row.path === serverPath }"
+            :style="{ paddingLeft: (20 + row.depth * 14) + 'px' }" :title="row.path"
+            @click="openServerFile(row.path)"
+            @contextmenu.prevent.stop="openSideMenu($event, { type: 'file', path: row.path, name: row.name })">
+            <span class="side-dot"></span>{{ row.name }}
+          </button>
+        </template>
+      </template>
+      <p v-if="!serverAvailable" class="side-empty">没有连上本地服务。<br>双击 start-panel.cmd 后，用 <code>http://127.0.0.1:8735/</code> 打开本页面，左侧就会列出项目里的 JSON。</p>
+      <p v-else-if="!fileGroups.length" class="side-empty">没有匹配的 JSON 文件。</p>
+    </div>
+
+    <div class="side-foot">
+      <div class="side-conn">
+        <span class="status-dot" :class="{ on: serverAvailable }"></span>
+        <span>{{ serverAvailable ? '本地服务已连接' : '本地服务未连接' }}</span>
+      </div>
+      <button type="button" class="side-help" @click="openHelp" title="快捷键 / 正文关键字 / 使用说明（F1）">
+        快捷键与关键字 <kbd class="kbd">F1</kbd>
+      </button>
+      <details class="tips">
+        <summary>参考库</summary>
+        <p class="hint">
+          参考库：{{ refSummary }}（导入物品库 / 装备库后自动记入本次会话，用于跨文件引用校验）
+          <button v-if="refItems || refEquip" type="button" class="sm ghost" @click="clearRefs">清空参考库</button>
+        </p>
+        <p class="hint">保存装备库时，服务会把库里新加、但物品库 index 还没登记的装备自动补进物品库（不用再手动同步）。</p>
+      </details>
+    </div>
+  </aside>
+
+  <!-- ========== 右侧：工作区 ========== -->
+  <main class="ide-main">
+
+    <!-- 顶栏 -->
+    <header class="ide-top">
+      <div class="top-bar-left">
+        <button type="button" class="icon-btn" @click="toggleSidebar" title="折叠 / 展开侧栏（Ctrl+B）">☰</button>
+        <div class="doc-title">
+          <span class="doc-name">{{ title }}</span>
+          <span class="doc-sub">{{ fileStatus }}</span>
+        </div>
+        <span class="status-badge" :class="{ dirty: dirty }" v-if="dirty">未保存</span>
+      </div>
+      <div class="ide-actions">
+        <button type="button" class="top-search" @click="openQuickOpen" title="快速打开项目里的 JSON 文件（Ctrl+P）">
+          <span class="top-search-icon">⌕</span>
+          <span class="top-search-text">快速打开文件</span>
+          <kbd class="kbd">Ctrl P</kbd>
+        </button>
+        <button type="button" class="icon-btn" @click="openCommands" title="命令面板（Ctrl+Shift+P）">⌘</button>
+        <button type="button" class="primary" @click="openJson" title="打开本地 JSON 文件（也可直接把文件拖进页面）">打开 JSON</button>
+        <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="onFileChange">
+        <button type="button" @click="saveJson" title="写回打开的原文件（Ctrl+S）">保存（Ctrl+S）</button>
+        <button type="button" class="icon-btn" @click="toggleTheme" :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'">{{ theme === 'dark' ? '☀' : '☾' }}</button>
+      </div>
+    </header>
+
+    <!-- 标签栏 -->
+    <div class="ide-tabs">
+      <div class="tabs">
+        <button v-for="t in tabs" :key="t.key" type="button" class="ide-tab" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.name }}</button>
+      </div>
+      <div class="ide-tabs-meta">
+        <span v-if="saveHint" class="save-hint">{{ saveHint }}</span>
+        <span>{{ modeLabel }}</span>
+      </div>
+    </div>
+
+    <!-- 通知 -->
+    <div class="ide-notices">
+      <p class="notice warn-hint" v-if="!serverAvailable">当前页面不是由本地服务打开的（file:// 下浏览器不允许网页写回原文件），所以 Ctrl+S 只能另存为 / 下载。想直接保存到原路径：双击面板目录里的 <strong>start-panel.cmd</strong>，再用它打开的 <code>http://127.0.0.1:8735/</code> 地址。</p>
+    </div>
+
+    <!-- 编辑区 -->
+    <div class="ide-view">
+
+      <!-- ===== 装备库 ===== -->
+      <template v-if="mode === 'equip'">
+
+        <section v-show="tab === 'slots'" class="pane-wide pane-slots">
+          <div class="pane-head">
+            <div>
+              <h2>装备槽位</h2>
+              <p class="muted">slotID 用「部位.类型」格式；装备的 slot 字段必须指向这里，否则运行时穿戴会报错。</p>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="primary sm" @click="addSlot">＋ 添加槽位</button>
+            </div>
+          </div>
+          <div class="table-wrap" v-if="equipDoc.slots.length">
+            <table>
+              <thead><tr><th style="width:52px">#</th><th>slotID</th><th>slotName</th><th style="width:76px"></th></tr></thead>
+              <tbody>
+                <tr v-for="(s, i) in equipDoc.slots" :key="i">
+                  <td class="muted">{{ i + 1 }}</td>
+                  <td><input v-model="s.slotID" placeholder="hand.weapon"></td>
+                  <td><input v-model="s.slotName" placeholder="武器"></td>
+                  <td><button type="button" class="danger sm" @click="removeSlot(i)">删除</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="empty-state"><strong>还没有槽位</strong><span>先添加槽位，装备才能挂到对应部位上。</span></div>
+        </section>
+
+        <section v-show="tab === 'effects'" class="pane-wide pane-effects">
+          <div class="pane-head">
+            <div>
+              <h2>装备词条</h2>
+              <p class="muted">trigger / op 可自由填写，下拉只是常用建议；op 为 special 时 handler 必填。</p>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="sm" v-if="legacyFieldCount" @click="cleanupLegacyFields"
+                title="删除旧版 JSON 遗留的 name / level 字段，保存后原文件里不再包含它们">清理旧版字段（{{ legacyFieldCount }}）</button>
+              <button type="button" class="primary sm" @click="addEffect">＋ 添加词条</button>
+            </div>
+          </div>
+          <div class="table-wrap" v-if="equipDoc.effects.length">
+            <table>
+              <thead><tr><th>effectID</th><th>trigger</th><th>op</th><th>handler</th><th>text</th><th style="width:76px"></th></tr></thead>
+              <tbody>
+                <tr v-for="(e, i) in equipDoc.effects" :key="i">
+                  <td>
+                    <input v-model="e.effectID" placeholder="reduce-damage">
+                    <div v-if="e.__extra && e.__extra.name" class="legacy-note">旧版 name：{{ e.__extra.name }}</div>
+                  </td>
+                  <td><input v-model="e.trigger" list="trigger-list" placeholder="takeDamage"></td>
+                  <td><input v-model="e.op" list="op-list" placeholder="reduce"></td>
+                  <td><input v-model="e.handler" placeholder="special 时填方法名"></td>
+                  <td><input v-model="e.text" class="wide" placeholder="受到{damageType}伤害时，减免{value}点"></td>
+                  <td><button type="button" class="danger sm" @click="removeEffect(i)">删除</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="empty-state"><strong>还没有词条</strong><span>词条描述装备的特殊效果，装备通过 effectID 引用它们。</span></div>
+          <p class="hint">旧版 JSON 里的 <code>name</code> 字段已不参与编辑：读取时原样保留在「未识别字段」里，新增词条不再写它。需要彻底清理时点上方按钮。</p>
+        </section>
+
+        <section v-show="tab === 'equips'" class="pane-wide">
+          <div class="pane-head">
+            <div>
+              <h2>装备</h2>
+              <p class="muted">装备由 slot 决定穿戴部位，mods 是永久数值修正，effects 是战斗中触发效果的引用。</p>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="sm" v-if="legacyFieldCount" @click="cleanupLegacyFields">清理旧版字段（{{ legacyFieldCount }}）</button>
+              <button type="button" class="primary sm" @click="addEquip">＋ 添加装备</button>
+            </div>
+          </div>
+
+          <div v-for="(q, qi) in equipDoc.equips" :key="qi" class="card">
+            <div class="card-head">
+              <label class="card-title">
+                <span class="card-eyebrow">装备名称 · equipName</span>
+                <input class="title-input" v-model="q.equipName" placeholder="例如：醉汉的外套">
+              </label>
+              <div class="card-tools">
+                <button type="button" class="danger sm" @click="removeEquip(qi)">删除此装备</button>
+              </div>
+            </div>
+
+            <div class="grid">
+              <label>equipID<input v-model="q.equipID" placeholder="drunk-coat"></label>
+              <label>slot
+                <select v-model="q.slot">
+                  <option value="">（未选）</option>
+                  <option v-for="o in slotOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                  <option v-if="q.slot && slotIDs.indexOf(q.slot) === -1" :value="q.slot">{{ q.slot }}（不存在）</option>
+                </select>
+              </label>
+              <label>prop<input v-model="q.prop" list="prop-list" placeholder="physical"></label>
+              <label>icon<input v-model.number="q.icon" type="number" step="1" min="0"></label>
+              <label class="span2">desc<input v-model="q.desc" placeholder="描述"></label>
+            </div>
+
+            <details v-if="extraKeys(q).length">
+              <summary>未识别字段（原样保留）：{{ extraKeys(q).join('、') }}</summary>
+              <pre>{{ stringifyValue(q.__extra) }}</pre>
+            </details>
+
+            <div class="sub">
+              <div class="sub-head">
+                <strong>mods</strong>
+                <span class="hint">stat 支持 maxHp / maxMp / sdMax / temptation，其它值运行时会被忽略。</span>
+                <button type="button" class="sm" @click="addMod(q)">＋ 数值</button>
+              </div>
+              <table v-if="q.mods.length">
+                <thead><tr><th>stat</th><th>value</th><th style="width:76px"></th></tr></thead>
+                <tbody>
+                  <tr v-for="(m, mi) in q.mods" :key="mi">
+                    <td><input v-model="m.stat" list="stat-list" placeholder="maxHp"></td>
+                    <td><input v-model.number="m.value" type="number" step="1"></td>
+                    <td><button type="button" class="danger sm" @click="removeMod(q, mi)">删除</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="muted">没有数值修正。</p>
+            </div>
+
+            <div class="sub">
+              <div class="sub-head">
+                <strong>effects</strong>
+                <span class="hint">引用本文件的词条；value 是效果强度，damageType 用于文本里的 {damageType}。</span>
+                <button type="button" class="sm" @click="addEffectRef(q)">＋ 词条引用</button>
+              </div>
+              <table v-if="q.effects.length">
+                <thead><tr><th>effectID</th><th style="width:96px">value</th><th style="width:180px">damageType</th><th style="width:76px"></th></tr></thead>
+                <tbody>
+                  <template v-for="(r, ri) in q.effects" :key="ri">
+                    <tr>
+                      <td>
+                        <select v-model="r.effectID">
+                          <option value="">（未选）</option>
+                          <option v-for="o in effectOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                          <option v-if="r.effectID && effectIDs.indexOf(r.effectID) === -1" :value="r.effectID">{{ r.effectID }}（不存在）</option>
+                        </select>
+                        <div v-if="r.__extra && r.__extra.level !== undefined" class="legacy-note">旧版 level：{{ r.__extra.level }}</div>
+                      </td>
+                      <td><input v-model.number="r.value" type="number" step="1"></td>
+                      <td><input v-model="r.damageType" list="damage-type-list" placeholder="physical"></td>
+                      <td><button type="button" class="danger sm" @click="removeEffectRef(q, ri)">删除</button></td>
+                    </tr>
+                    <tr v-if="effectLine(r)" class="effect-preview-row">
+                      <td colspan="4" class="hint">效果：{{ effectLine(r) }}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <p v-else class="muted">没有词条引用。</p>
+              <p class="hint">旧版 JSON 里的 <code>level</code> 字段已不参与编辑：读取时原样保留为未识别字段，新增引用不再写它。</p>
+            </div>
+          </div>
+
+          <div v-if="!equipDoc.equips.length" class="empty-state"><strong>还没有装备</strong><span>添加一件装备，填写名称、槽位与数值修正。</span></div>
+        </section>
+      </template>
+
+      <!-- ===== 剧情 / 物品库 / NPC 等 schema 页面 ===== -->
+      <template v-else-if="mode !== 'raw'">
+        <section v-if="genericTopFields.length" v-show="tab === '__top'">
+          <div class="pane-head">
+            <div>
+              <h2>基本信息</h2>
+              <p class="muted">文件级字段，保存在 JSON 顶层。</p>
+            </div>
+          </div>
+          <div class="card">
+            <record-fields :fields="genericTopFields" :model="doc.top" :value-list="statValueOptions"></record-fields>
+          </div>
+        </section>
+
+        <section v-for="sec in genericSections" :key="sec.key" v-show="tab === sec.key" class="pane-wide">
+          <div class="pane-head">
+            <div>
+              <h2>{{ sec.label }} <span class="muted" style="font-weight:400">· {{ (doc.sections[sec.key] || []).length }}</span></h2>
+              <p class="muted" v-if="sec.key === 'nodes'">Ctrl+D 新建节点，nodeID 自动编号；右键画布 / 节点可进行更多操作。</p>
+            </div>
+            <div class="pane-actions">
+              <template v-if="isStoryNodes(sec)">
+                <button type="button" class="sm" :class="{ on: nodeView === 'graph' }" @click="nodeView = 'graph'">节点图</button>
+                <button type="button" class="sm" :class="{ on: nodeView === 'cards' }" @click="nodeView = 'cards'">卡片列表</button>
+              </template>
+              <button type="button" class="primary sm" @click="addRecord(sec)">＋ 添加{{ sec.label }}</button>
+            </div>
+          </div>
+
+          <story-graph
+            v-if="isStoryNodes(sec) && nodeView === 'graph'"
+            :nodes="doc.sections[sec.key]"
+            :fields="sec.itemFields"
+            :positions="nodePositions"
+            @remove="removeStoryNode"
+            @add-linear="addLinearAfterNode"
+            @disconnect="disconnectEdge"
+            @add-condition="addConditionEdge"
+            @link="linkStoryNodes"
+            @add-node="addStoryNode"
+            @move-node="moveStoryNode"
+            @reset-layout="resetNodePositions"></story-graph>
+
+          <template v-else-if="sec.display === 'table'">
+            <div class="table-wrap" v-if="doc.sections[sec.key].length">
+              <table>
+                <thead>
+                  <tr>
+                    <th v-for="f in sec.itemFields" :key="f.key">{{ f.label }}</th>
+                    <th style="width:76px"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(rec, i) in doc.sections[sec.key]" :key="i">
+                    <td v-for="f in sec.itemFields" :key="f.key"><field-input :field="f" :model="rec"></field-input></td>
+                    <td><button type="button" class="danger sm" @click="removeRecord(sec, i)">删除</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="empty-state"><strong>还没有{{ sec.label }}</strong><span>点右上角「添加{{ sec.label }}」开始。</span></div>
+          </template>
+
+          <template v-else>
+            <div v-for="(rec, i) in doc.sections[sec.key]" :key="i" class="card">
+              <div class="card-head">
+                <strong class="card-eyebrow">{{ recordTitle(sec, rec, i) }}</strong>
+                <div class="card-tools">
+                  <button type="button" class="danger sm" @click="removeRecord(sec, i)">删除此{{ sec.label }}</button>
+                </div>
+              </div>
+              <record-fields :fields="sec.itemFields" :model="rec" :value-list="statValueOptions"></record-fields>
+              <details v-if="extraKeys(rec).length">
+                <summary>未识别字段（原样保留）：{{ extraKeys(rec).join('、') }}</summary>
+                <pre>{{ stringifyValue(rec.__extra) }}</pre>
+              </details>
+            </div>
+            <div v-if="!doc.sections[sec.key].length" class="empty-state"><strong>还没有{{ sec.label }}</strong><span>点右上角「添加{{ sec.label }}」开始。</span></div>
+          </template>
+        </section>
+      </template>
+
+      <!-- ===== JSON / 校验 ===== -->
+      <section v-show="tab === 'json'" class="pane-wide">
+        <div class="pane-head">
+          <div>
+            <h2>JSON 与校验</h2>
+            <p class="muted">这里和表单是同一份数据：表单里新增节点、填 equipID / jumpStoryID 等改动都会立即反映在这里。</p>
+          </div>
+          <div class="pane-actions">
+            <span class="code-chip">{{ preview.length }} 字符</span>
+            <button v-if="mode === 'raw'" type="button" class="sm" @click="formatJson" title="按 4 空格缩进重排（Shift+Alt+F）">格式化</button>
+            <button type="button" class="sm" @click="copyJson">复制 JSON</button>
+            <button type="button" class="sm" @click="exportJson">导出 JSON</button>
+          </div>
+        </div>
+
+        <div class="problem-summary">
+          <span class="chip error" v-if="errorCount">错误 {{ errorCount }}</span>
+          <span class="chip warn" v-if="warnCount">警告 {{ warnCount }}</span>
+          <span class="chip info" v-if="infoCount">提示 {{ infoCount }}</span>
+          <span class="chip ok" v-if="!problems.length">校验通过</span>
+          <button v-if="problems.length" type="button" class="sm ghost problem-next" @click="goProblem(1)" title="跳到下一个问题（F8，Shift+F8 上一个）">下一个问题 <kbd class="kbd">F8</kbd></button>
+        </div>
+
+        <ul v-if="problems.length" class="problems">
+          <li v-for="(p, i) in problems" :key="i" :class="[p.level, { on: i === problemIndex }]" :title="'点击定位这条问题'" @click="showProblem(i)">
+            <span class="problem-level">[{{ levelName(p.level) }}]</span>{{ p.msg }}
+          </li>
+        </ul>
+        <div v-else class="empty-state"><strong>校验通过</strong><span>没有发现引用缺失、字段类型或编号问题。</span></div>
+
+        <textarea v-if="mode === 'raw'" class="json" v-model="rawText" spellcheck="false"></textarea>
+        <div v-else class="code-view">
+          <div class="code-lines" aria-hidden="true"><span v-for="(line, i) in previewLines" :key="i">{{ i + 1 }}</span></div>
+          <pre class="code-body"><code v-html="previewHtml"></code></pre>
+        </div>
+        <p v-if="mode === 'raw'" class="hint">原始模式：这里改的内容会直接导出；按 Shift+Alt+F 或点「格式化」可重排缩进，想重新识别结构，保存后重新导入即可。</p>
+      </section>
+
+    </div><!-- /.ide-view -->
+
+    <!-- 状态栏 -->
+    <footer class="ide-status">
+      <div class="status-left">
+        <span class="status-dot" :class="{ on: serverAvailable }"></span>
+        <span class="status-file">{{ fileStatus }}</span>
+        <span class="status-badge">{{ modeLabel }}</span>
+        <span v-if="dirty">未保存</span>
+      </div>
+      <div class="status-right">
+        <span class="muted">{{ counts }}</span>
+        <button type="button" class="status-link" :class="errorCount ? 'error' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">错误 {{ errorCount }}</button>
+        <button type="button" class="status-link" :class="warnCount ? 'warn' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页（F8 逐个跳转）">警告 {{ warnCount }}</button>
+        <button type="button" class="status-link" :class="infoCount ? 'info' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">提示 {{ infoCount }}</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 命令面板 / 快速打开 / 快捷键帮助（Ctrl+P · Ctrl+Shift+P · F1） -->
+  <div v-if="paletteOpen" class="palette-mask" @click.self="closePalette">
+    <div class="palette" role="dialog" aria-label="命令面板">
+      <div class="palette-input-row">
+        <span class="palette-mode">{{ paletteModeLabel }}</span>
+        <input ref="paletteInput" v-model="paletteQuery" @keydown="onPaletteKey" @input="paletteIndex = 0"
+          :placeholder="palettePlaceholder" spellcheck="false" autocomplete="off">
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <div v-if="paletteMode !== 'help'" class="palette-list">
+        <button v-for="(it, i) in paletteItems" :key="it.key" type="button" class="palette-item"
+          :class="{ on: i === paletteIndex }" @mousemove="paletteHover(i)" @click="runPaletteIndex(i)">
+          <span class="palette-icon">{{ it.kind === 'file' ? '▤' : '▸' }}</span>
+          <span class="palette-main">
+            <span class="palette-title">{{ it.title }}</span>
+            <span class="palette-hint">{{ it.hint }}</span>
+          </span>
+          <kbd v-if="it.shortcut" class="kbd">{{ it.shortcut }}</kbd>
+        </button>
+        <p v-if="!paletteItems.length" class="palette-empty">没有匹配项</p>
+      </div>
+      <div v-else class="palette-help">
+        <section v-for="g in shortcutGroups" :key="g.title" class="shortcut-group">
+          <h3 class="shortcut-title">{{ g.title }}</h3>
+          <div v-for="it in g.items" :key="it.text" class="shortcut-row">
+            <span class="shortcut-keys"><kbd class="kbd">{{ it.keys }}</kbd></span>
+            <span class="shortcut-text">{{ it.text }}</span>
+          </div>
+        </section>
+      </div>
+      <div class="palette-foot">
+        <span v-if="paletteMode === 'help'">Esc 关闭</span>
+        <span v-else>↑↓ 选择 · Enter 执行 · Esc 关闭</span>
+        <span v-if="paletteMode === 'file'">输入 <code>></code> 切到命令</span>
+        <span v-else-if="paletteMode === 'command'">输入关键字过滤命令</span>
+        <span v-else>快捷键速查</span>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="dragging" class="drop-mask">松开鼠标导入 JSON 文件</div>
+
+  <!-- 消息提示 -->
+  <div v-if="message" class="toast" :class="messageKind">
+    <span class="toast-text">{{ message }}</span>
+    <button type="button" class="icon-btn tiny toast-close" @click="clearMessage" title="关闭">✕</button>
+  </div>
+
+  <!-- 资源管理器右键菜单 -->
+  <div v-if="sideMenu" class="side-menu" :style="{ left: sideMenu.x + 'px', top: sideMenu.y + 'px' }"
+    @click.stop @contextmenu.prevent>
+    <p class="side-menu-title">{{ sideMenuTitle() }}</p>
+    <button v-for="k in newFileKinds" :key="k.id" type="button" @click="createSideFile(k.id)">＋ 新建{{ k.label }}文件</button>
+    <button type="button" @click="createSideFolder">＋ 新建文件夹</button>
+    <button v-if="sideMenu.target.type === 'file' || sideMenu.target.type === 'dir'" type="button"
+      @click="renameSideTarget">✎ 重命名</button>
+    <button v-if="sideMenu.target.type === 'file' || sideMenu.target.type === 'dir'" type="button"
+      class="danger" @click="deleteSideTarget">🗑 删除</button>
+  </div>
+
+  <!-- 下拉建议（datalist） -->
+  <datalist id="trigger-list">
+    <option v-for="o in triggers" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="op-list">
+    <option v-for="o in ops" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="stat-list">
+    <option v-for="o in knownStats" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="prop-list">
+    <option v-for="o in knownProps" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="damage-type-list">
+    <option v-for="o in damageTypes" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="item-id-list">
+    <option v-for="o in itemOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="equip-id-list">
+    <option v-for="o in equipOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="npc-id-list">
+    <option v-for="o in npcOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="npc-value-id-list">
+    <option v-for="(o, i) in npcValueOptions" :key="i + '-' + o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="art-list">
+    <option v-for="o in artOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="story-id-list">
+    <option v-for="o in storyOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="character-name-list">
+    <option v-for="name in characterNames" :key="name" :value="name"></option>
+  </datalist>
+  <datalist id="flag-id-list">
+    <option v-for="o in flagOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="stat-value-list">
+    <option v-for="o in statValueOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+  <datalist id="stat-or-slot-list">
+    <option v-for="o in statOrSlotOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+</div>
+
+<script src="vue.global.prod.js"></script>
+<script src="core.js"></script>
+<script src="core/registry.js"></script>
+<script src="core/jsonDoc.js"></script>
+<script src="core/schemas/equipLibrary.js"></script>
+<script src="core/schemas/story.js"></script>
+<script src="core/schemas/flagLibrary.js"></script>
+<script src="core/schemas/corpus.js"></script>
+<script src="core/schemas/items.js"></script>
+<script src="core/schemas/storyIndex.js"></script>
+<script src="core/schemas/npcLibrary.js"></script>
+<script src="core/storyLayout.js"></script>
+<script src="core/storyTokens.js"></script>
+<script src="core/storyCond.js"></script>
+<script src="story-graph.js"></script>
+<script src="text-rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
