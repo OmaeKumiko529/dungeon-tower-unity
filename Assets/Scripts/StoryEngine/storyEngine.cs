@@ -49,6 +49,9 @@ public class storyEngine : MonoBehaviour
     [Header("NPC数值")]
     [SerializeField] private npcSystem npcSystem;
 
+    [Header("抽牌动画")]
+    public drawCard drawCard; //抽牌动画组件，场景里没有会在 Start 自动创建
+
     //当前加载的剧情
     private StoryFile currentStory;
 
@@ -87,6 +90,15 @@ public class storyEngine : MonoBehaviour
 
     //正文已经写出来、正等着玩家按回车弹出选项的节点，null表示没有待选
     private StoryNode pendingOptionsNode;
+
+    //正文已经写出来、正等着玩家按回车抽牌的节点，null表示没有待抽牌
+    private StoryNode pendingDrawNode;
+
+    //抽牌动画已经请求播放，等它播完再继续剧情
+    private bool drawStarted;
+
+    //最近一次抽牌的结果，正文里用{card}/{card.N}/{card.count}取
+    private drawResult lastDrawResult;
 
     //剧情是否已经开始
     private bool isStoryStarted = false;
@@ -139,6 +151,9 @@ public class storyEngine : MonoBehaviour
         pendingCheckNode = null;
         pendingLinksNode = null;
         pendingOptionsNode = null;
+        pendingDrawNode = null;
+        drawStarted = false;
+        lastDrawResult = null;
         currentNodeIndex = 0;
         isStoryStarted = true;
         //重开剧情时把选项面板无动画收掉，避免留着上一轮的选择
@@ -211,6 +226,14 @@ public class storyEngine : MonoBehaviour
 
             //最后结算遮罩
             applyMask(node.isMask);
+
+            //抽牌节点：正文播完后等回车触发抽牌动画
+            //抽牌优先级高于选项/判定/条件出边/isEnd，抽完由finishPendingDraw决定停不停
+            if (node.drawCard)
+            {
+                pendingDrawNode = node;
+                return;
+            }
 
             //本节点配了选项：正文先停在这里，等玩家按回车再弹出选项
             //不然选项面板会盖住这段正文
@@ -1170,6 +1193,31 @@ public class storyEngine : MonoBehaviour
         return false;
     }
 
+    //抽牌动画播完：按节点的 isEnd/next*/顺序继续剧情
+    private void finishPendingDraw()
+    {
+        StoryNode node = pendingDrawNode;
+        pendingDrawNode = null;
+        if (node == null) return;
+
+        //抽牌节点配了isEnd：抽完就停住，不再往下读
+        if (node.isEnd)
+        {
+            isStoryStarted = false;
+            return;
+        }
+
+        //和回车推进同一套：先看有没有配播完后的跳转，没有就顺次读下一个节点
+        if (handleNextTarget())
+        {
+            if (isStoryStarted) writeStory();
+            return;
+        }
+
+        currentNodeIndex++;
+        writeStory();
+    }
+
     //玩家按回车后，给停在这里的节点投骰并判定，跳到命中档位的目标
     private void resolvePendingCheck()
     {
@@ -1644,6 +1692,33 @@ public class storyEngine : MonoBehaviour
             text = text.Replace("{gold}", playerStats.Money.ToString());
         }
 
+        //抽牌关键字：先换长的，避免{card}抢先匹配
+        if (text.Contains("{card.") || text.Contains("{card}"))
+        {
+            //{card.count}：本次抽牌张数，没抽过牌按0
+            text = text.Replace("{card.count}",
+                lastDrawResult == null ? "0" : lastDrawResult.count.ToString());
+
+            //{card.N}：第N张牌名（1基），没抽过牌或越界换成空串
+            text = Regex.Replace(text, @"\{card\.(\d+)\}", match =>
+            {
+                if (!int.TryParse(match.Groups[1].Value, out int cardIndex)) return "";
+                if (lastDrawResult == null || lastDrawResult.names == null) return "";
+                if (cardIndex < 1 || cardIndex > lastDrawResult.names.Length) return "";
+
+                return lastDrawResult.names[cardIndex - 1] ?? "";
+            });
+
+            //{card}：本次抽到的牌名用「、」连接，没抽过牌换成空串
+            string cardNames = "";
+            if (lastDrawResult != null && lastDrawResult.names != null && lastDrawResult.names.Length > 0)
+            {
+                cardNames = string.Join("、", lastDrawResult.names);
+            }
+
+            text = text.Replace("{card}", cardNames);
+        }
+
         return text;
     }
 
@@ -1889,6 +1964,13 @@ public class storyEngine : MonoBehaviour
 
     void Start()
     {
+        //抽牌动画组件：场景里没配就自己建一个，抽牌不依赖手动挂载
+        drawCard = FindAnyObjectByType<drawCard>();
+        if (drawCard == null)
+        {
+            drawCard = new GameObject("drawCardSystem").AddComponent<drawCard>();
+        }
+
         startStory();
     }
 
@@ -1911,6 +1993,17 @@ public class storyEngine : MonoBehaviour
         //选项面板还占着时，输入交给面板点选，不推进剧情
         if (optionsUI != null && optionsUI.IsBlockingInput) return;
 
+        //抽牌动画播放中，屏蔽推进输入
+        if (drawCard != null && drawCard.IsBlockingInput) return;
+
+        //抽牌动画播完了：先收尾继续剧情，这一下输入不再算推进
+        if (drawStarted && drawCard != null && !drawCard.IsBlockingInput)
+        {
+            drawStarted = false;
+            finishPendingDraw();
+            return;
+        }
+
         //选项面板刚关完：这一下输入用来取玩家选的分支
         if (optionsUI != null && optionsUI.TryTakeSelected(out int selectedOption))
         {
@@ -1921,6 +2014,22 @@ public class storyEngine : MonoBehaviour
         //回车推进到下一个节点
         if (Keyboard.current.enterKey.wasPressedThisFrame)
         {
+            //正文已经写完、在等玩家按回车抽牌的节点：这一下回车开始抽牌动画
+            if (pendingDrawNode != null)
+            {
+                //组件在Start里兜底创建，正常不会为空；真丢了就直接按抽完继续，避免剧情卡死
+                if (drawCard == null)
+                {
+                    finishPendingDraw();
+                    return;
+                }
+
+                int count = pendingDrawNode.quality > 0 ? pendingDrawNode.quality : 1;
+                lastDrawResult = drawCard.Draw(count);
+                drawStarted = true;
+                return;
+            }
+
             //正文已经写完、在等玩家按回车弹出选项的节点
             if (pendingOptionsNode != null)
             {

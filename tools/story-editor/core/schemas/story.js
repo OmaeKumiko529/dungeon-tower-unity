@@ -435,6 +435,7 @@
     var hasEquipAdjust = false;
     var hasNpcAdjust = false;
     var hasFlagWrite = false;
+    var hasDrawCard = false;
     if (!top.storyID) add('warn', '基本信息：storyID 为空，存档与索引可能对不上');
 
     //先收集本文件里的 nodeID 和 roll 变量名，判定和正文都可能引用
@@ -513,6 +514,20 @@
         if (node.links && node.links.length) {
           add('warn', at + '：isEnd 为 true，条件出边也不会走，等于剧情停在这里');
         }
+      }
+
+      //drawCard：正文播完按回车先播全屏抽牌动画，动画结束后再按 isEnd / next* / 顺读继续
+      //quality 是抽牌张数，引擎对 <=0 或不填按 1 张处理，所以这几种情况都只提示
+      if (node.drawCard) {
+        hasDrawCard = true;
+        if ((node.quality || 0) <= 0) {
+          add('info', at + '：drawCard 为 true 但 quality 没填或 <=0，抽牌时按 1 张处理');
+        }
+        if (node.isEnd) {
+          add('warn', at + '：drawCard 配了 isEnd，抽牌动画结束后会停住，不会继续 next 节点');
+        }
+      } else if ((node.quality || 0) > 0) {
+        add('info', at + '：填了 quality 但 drawCard 不是 true，quality 不会生效（要配合 drawCard 用）');
       }
 
       //条件出边：正文停住，玩家按回车后按顺序取第一条满足条件的走
@@ -885,6 +900,9 @@
     if (hasEnd) {
       add('info', '节点里有 isEnd：正文播完就停住，用来给一条线收尾');
     }
+    if (hasDrawCard) {
+      add('info', '节点里有 drawCard：正文播完按回车播全屏抽牌动画，动画结束再按该节点的 isEnd / next* / 顺读继续');
+    }
     if (hasEquipAdjust && !equipIDs) {
       add('info', 'adjust 里有 equipID：导入装备库后可以校验装备是否存在');
     }
@@ -1031,6 +1049,8 @@
             ]
           },
           { key: 'isMask', label: 'isMask', type: 'bool' },
+          { key: 'drawCard', label: 'drawCard（true=正文播完按回车触发抽牌动画，抽完按 isEnd/next* 继续）', type: 'bool', omitEmpty: true },
+          { key: 'quality', label: 'quality（抽牌张数，配合 drawCard；<=0 或不填按 1 张）', type: 'int', omitEmpty: true },
           {
             key: 'textRules', label: 'textRules', type: 'array',
             //面板不用通用表单渲染它，换成 text-rules.js 的行内规则清单（能看见 AND / 顺序）

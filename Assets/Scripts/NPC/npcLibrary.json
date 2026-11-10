@@ -48,6 +48,29 @@
                     "value": 10
                 }
             ]
+        },
+        {
+            "npcID": "sigrika",
+            "npcName": "西格莉卡",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "favor",
+                    "valueName": "好感",
+                    "value": 0
+                },
+                {
+                    "valueID": "dependency",
+                    "valueName": "依赖",
+                    "value": 0
+                },
+                {
+                    "valueID": "purity",
+                    "valueName": "纯洁",
+                    "value": 100
+                }
+            ]
         }
     ]
 }

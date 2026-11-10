@@ -97,7 +97,7 @@
     return kw.kinds;
   }
 
-  //关键字清单：投骰值 + 每个装备槽位一个 + 身体 + 金币
+  //关键字清单：投骰值 + 每个装备槽位一个 + 身体 + 金币 + 随机语料 + 抽牌结果
   //每种都只在「引擎支持」或「不知道支不支持」时才列出来
   function catalog(ctx) {
     ctx = ctx || readCtx();
@@ -210,6 +210,35 @@
       });
     }
 
+    //抽牌结果：{card} 本次抽到的牌名、{card.N} 第 N 张、{card.count} 张数
+    //引擎侧见 storyEngine.resolvePlaceholders（drawCard.Draw 返回的 drawResult）
+    if (!kinds || kinds.card) {
+      list.push({
+        token: '{card}',
+        kind: 'card',
+        part: '抽牌',
+        label: '抽到的牌名',
+        desc: '最近一次抽牌抽到的牌名，多张用「、」连接；还没抽过牌时是空',
+        source: 'drawCard.Draw(count) 的 drawResult.names · storyEngine.resolvePlaceholders'
+      });
+      list.push({
+        token: '{card.count}',
+        kind: 'card',
+        part: '抽牌',
+        label: '抽牌张数',
+        desc: '最近一次抽到的牌数量；还没抽过牌时是 0',
+        source: 'drawCard.drawResult.count · storyEngine.resolvePlaceholders'
+      });
+      list.push({
+        token: '{card.N}',
+        kind: 'card',
+        part: '抽牌',
+        label: '第 N 张牌名',
+        desc: '最近一次抽牌里的第 N 张（从 1 开始）；没抽过牌或越界时是空',
+        source: 'drawCard.drawResult.names[N-1] · storyEngine.resolvePlaceholders'
+      });
+    }
+
     return list;
   }
 
@@ -229,6 +258,20 @@
     while ((match = re.exec(text)) !== null) {
       var token = match[0];
       var hit = map[token];
+      //{card.N} 这种带数字的写法不在 catalog 的固定清单里，按前缀认成抽牌关键字
+      if (!hit && /^\{card\.\d+\}$/.test(token)) {
+        var kinds = engineKinds(ctx && ctx.meta);
+        if (!kinds || kinds.card) {
+          hit = {
+            token: token,
+            kind: 'card',
+            part: '抽牌',
+            label: '第 N 张牌名',
+            desc: '最近一次抽牌里的第 N 张（从 1 开始）；没抽过牌或越界时是空',
+            source: 'drawCard.drawResult.names[N-1] · storyEngine.resolvePlaceholders'
+          };
+        }
+      }
       out.push({
         token: token,
         start: match.index,

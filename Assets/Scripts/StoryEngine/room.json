@@ -298,7 +298,7 @@
             "jumpNodeID": "",
             "nextStoryID": "town",
             "nextNodeID": "",
-            "isEnd": true,
+            "isEnd": false,
             "links": [],
             "options": [],
             "adjust": [],

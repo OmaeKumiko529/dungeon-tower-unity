@@ -981,6 +981,7 @@ html[data-theme="light"] .j-bool { color: #0000ff; }
 .tok-hl .tok-gold { color: #b5cea8; }
 .tok-hl .tok-corpus { color: #d7a6e0; }
 .tok-hl .tok-cond { color: #d7a6e0; }
+.tok-hl .tok-card { color: #f2a7bb; }
 .tok-hl .tok-bad { color: var(--error); text-decoration: underline wavy; text-decoration-color: color-mix(in srgb, var(--error) 70%, transparent); }
 
 .value-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px; }
@@ -1061,10 +1062,12 @@ html[data-theme="light"] .j-bool { color: #0000ff; }
 .tok-part-equip { background: #1f3245; color: #9cdcfe; }
 .tok-part-body { background: #3a2a24; color: #e8b39a; }
 .tok-part-gold { background: #2c3626; color: #b5cea8; }
+.tok-part-card { background: #3d2430; color: #f2a7bb; }
 html[data-theme="light"] .tok-part-roll { background: #fdf3d0; color: #7a5d00; }
 html[data-theme="light"] .tok-part-equip { background: #dcecfb; color: #0b5a8f; }
 html[data-theme="light"] .tok-part-body { background: #fbe6da; color: #8a3c12; }
 html[data-theme="light"] .tok-part-gold { background: #e6f2d9; color: #41611c; }
+html[data-theme="light"] .tok-part-card { background: #fbe0ea; color: #8f2d55; }
 .tok-tip { margin: 6px 8px 4px; font-size: 11px; color: var(--faint); line-height: 1.6; }
 
 /* ---------- 9. 剧情节点图 ---------- */
@@ -1254,6 +1257,7 @@ html[data-theme="light"] .tok-part-gold { background: #e6f2d9; color: #41611c; }
 .sg-tag-item { background: #1f3a2c; color: #8fd6b0; }
 .sg-tag-text { background: #332a3f; color: #c4a8e8; max-width: 172px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-tag-mask { background: #333; color: #bbb; }
+.sg-tag-draw { background: #3d2430; color: #f2a7bb; }
 .sg-tag-jump { background: #352a45; color: #c9a7f0; }
 .sg-tag-next { background: #1f3a38; color: #8fd6c8; }
 .sg-tag-link { background: #1f3a30; color: #8fd6b0; }
@@ -1266,6 +1270,7 @@ html[data-theme="light"] .tok-part-gold { background: #e6f2d9; color: #41611c; }
 .sg-card-text .tok-body { background: #3a2a24; color: #e8b39a; }
 .sg-card-text .tok-gold { background: #2c3626; color: #b5cea8; }
 .sg-card-text .tok-corpus { background: #35243d; color: #d7a6e0; }
+.sg-card-text .tok-card { background: #3d2430; color: #f2a7bb; }
 .sg-card-text .tok-bad { background: #3b2420; color: var(--error); text-decoration: underline wavy color-mix(in srgb, var(--error) 70%, transparent); }
 
 .sg-menu {

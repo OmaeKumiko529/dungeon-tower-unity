@@ -32,6 +32,8 @@ public class StoryNode
     public StoryItemAdd[] addItem; //发放物品列表，道具和装备都走这里
     public StoryNpcAdjust[] npcAdjust; //NPC数值变化列表，和物品/金钱合并进同一个获得提示窗
     public bool isMask; //是否显示立绘遮罩
+    public bool drawCard; //true 时本节点正文播完按回车触发抽牌动画，抽完按 isEnd/next*/顺序继续
+    public int quality; //抽牌张数，<=0 或不写按 1 张处理
     public StoryTextRule[] textRules; //按数值切换文案
     public string[] setFlags; //进入本节点时把这些全局flag置为true（flagID要在flagLibrary.json里登记）
     public string[] clearFlags; //进入本节点时把这些全局flag置为false
