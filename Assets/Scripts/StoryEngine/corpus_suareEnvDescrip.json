@@ -1,0 +1,7 @@
+{
+    "corpusID": "squareEnvDescrip",
+    "corpus": [
+        "你看见有几个冒险者在喷泉边{corpus.adv}踱步。",
+        "你看见一些市民正在{corpus.adv}走过广场。"
+    ]
+}

@@ -10,7 +10,6 @@
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
 #
-# Recommended: add any editor/OS/tool-specific ignore rules from the Global/ templates as needed.
 # See: https://github.com/github/gitignore/tree/main/Global
 #
 .utmp/
@@ -112,10 +111,10 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
-# Private docs, do not commit
-/docs/
-
-# Sample Game
-/Degress Of Lewdity/
-# Affinity 临时锁文件
 *.af~lock~
+
+# ---- 仓库根 = Unity 工程根，以下为仓库级额外忽略 ----
+# 私有设计文档（不公开）
+/docs/
+# 第三方游戏样本
+/Degress Of Lewdity/
