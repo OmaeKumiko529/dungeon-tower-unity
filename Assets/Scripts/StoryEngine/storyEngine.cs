@@ -111,6 +111,9 @@ public class storyEngine : MonoBehaviour
         //开局统一注册flag与语料：flag全部先置false，读不到没写入过的flag时也不会是null
         loadRuntimeTables();
 
+        //开局把所有剧情文件里的跳转目标校验一遍，配错了这里就能看到
+        validateJumpTargets();
+
         //读索引
         IndexFile index = JsonUtility.FromJson<IndexFile>(indexJson.text);
         if (index == null || string.IsNullOrWhiteSpace(index.story))
@@ -160,33 +163,27 @@ public class storyEngine : MonoBehaviour
 
             StoryNode node = currentStory.nodes[currentNodeIndex];
 
-            //节点配了跳转就立即切换剧情，从目标剧情的第一个节点继续
-            if (!string.IsNullOrWhiteSpace(node.jumpStoryID))
-            {
-                jumpCount++;
-                if (jumpCount > 32)
-                {
-                    Debug.LogError($"剧情跳转超过32次，可能存在循环:{node.jumpStoryID}");
-                    isStoryStarted = false;
-                    return;
-                }
-
-                if (!jumpToStory(node.jumpStoryID)) return;
-                continue;
-            }
-
-            //只在本剧情文件里跳节点
+            //节点配了跳转就立即切走，目标可以是本文件的nodeID，也可以写成 "home:7" 跨剧情
+            //jumpNodeID 优先于 jumpStoryID，两个都配时只认 jumpNodeID
+            string jumpTarget = null;
             if (!string.IsNullOrWhiteSpace(node.jumpNodeID))
             {
-                jumpCount++;
-                if (jumpCount > 32)
+                jumpTarget = node.jumpNodeID;
+                if (!string.IsNullOrWhiteSpace(node.jumpStoryID))
                 {
-                    Debug.LogError($"剧情跳转超过32次，可能存在循环:节点{node.nodeID}跳{node.jumpNodeID}");
-                    isStoryStarted = false;
-                    return;
+                    Debug.LogWarning($"节点{node.nodeID}同时配了jumpStoryID和jumpNodeID，按jumpNodeID跳:{node.jumpNodeID}");
                 }
+            }
+            else if (!string.IsNullOrWhiteSpace(node.jumpStoryID))
+            {
+                jumpTarget = node.jumpStoryID;
+            }
 
-                if (!jumpToNodeID(node.jumpNodeID)) return;
+            if (jumpTarget != null)
+            {
+                jumpCount++;
+                if (!isJumpWithinLimit(jumpCount, $"节点{node.nodeID}跳{jumpTarget}")) return;
+                if (!jumpToNodeRef(jumpTarget)) return;
                 continue;
             }
 
@@ -309,6 +306,13 @@ public class storyEngine : MonoBehaviour
             return false;
         }
 
+        return switchToStoryFile(storyID, file);
+    }
+
+    //读一个剧情文件并切过去，停在它的第一个节点
+    //「第一个节点」按nodeID 0定位，不是取数组下标0：房间剧情这类nodeID乱序排过的文件，下标0不一定是nodeID 0
+    private bool switchToStoryFile(string storyID, string file)
+    {
         StoryFile nextStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{file}");
         if (nextStory == null || nextStory.nodes == null || nextStory.nodes.Length == 0)
         {
@@ -318,8 +322,141 @@ public class storyEngine : MonoBehaviour
         }
 
         currentStory = nextStory;
-        currentNodeIndex = 0;
+        currentNodeIndex = findNodeIndex(0);
+
+        //没有nodeID 0就从头读，行为和老版本一致
+        if (currentNodeIndex < 0)
+        {
+            Debug.LogWarning($"剧情{storyID}里没有nodeID 0，从文件里的第一个节点开始");
+            currentNodeIndex = 0;
+        }
         return true;
+    }
+
+    //当前剧情里按nodeID找节点下标，找不到返回-1
+    private int findNodeIndex(int nodeID)
+    {
+        if (currentStory == null || currentStory.nodes == null) return -1;
+
+        for (int i = 0; i < currentStory.nodes.Length; i++)
+        {
+            if (currentStory.nodes[i] == null) continue;
+            if (currentStory.nodes[i].nodeID == nodeID) return i;
+        }
+
+        return -1;
+    }
+
+    //跨文件的nodeID分隔符：写成 "storyID:nodeID"，例如 "home:7"
+    //本文件的节点直接写 "7"（老写法），也可以写 "#7"
+    private const char NODE_REF_SEPARATOR = ':';
+
+    //解析节点引用，返回要跳的剧情文件名；nodeID交给参数带回去
+    //storyID返回null表示跳本文件
+    //  "7"       → 本文件 nodeID 7
+    //  "#7"      → 同上
+    //  "home:7"  → storyID为home的剧情里nodeID 7
+    //  "home"    → storyID为home的剧情的第一个节点（nodeID 0），兼容老的nextStoryID/jumpStoryID
+    private bool resolveNodeRef(string text, out string storyID, out int nodeID)
+    {
+        storyID = null;
+        nodeID = -1;
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Debug.LogError("节点引用为空");
+            return false;
+        }
+
+        string target = text.Trim();
+        int split = target.IndexOf(NODE_REF_SEPARATOR);
+
+        //没有冒号：本文件节点（可带#），或者只写了storyID
+        if (split < 0)
+        {
+            string body = target.TrimStart('#').Trim();
+            if (isNodeIDText(body))
+            {
+                nodeID = int.Parse(body);
+                return true;
+            }
+
+            storyID = body;
+            nodeID = 0;
+            return true;
+        }
+
+        //有冒号：前面是storyID，后面是nodeID
+        string storyPart = target.Substring(0, split).Trim();
+        string nodePart = target.Substring(split + 1).Trim().TrimStart('#').Trim();
+        if (string.IsNullOrWhiteSpace(storyPart) || !isNodeIDText(nodePart))
+        {
+            Debug.LogError($"节点引用格式错误:{target}（跨文件要写成 storyID:nodeID，例如 home:7）");
+            return false;
+        }
+
+        storyID = storyPart;
+        nodeID = int.Parse(nodePart);
+        return true;
+    }
+
+    //是不是能直接当nodeID读的数字（可带#）
+    private static bool isNodeIDText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        return int.TryParse(text.Trim().TrimStart('#').Trim(), out _);
+    }
+
+    //按节点引用跳转：本文件就换下标，跨文件就换剧情文件再定位节点
+    //所有出口（进入节点跳转/正文播完/判定档位/条件出边/选项）都走这里
+    private bool jumpToNodeRef(string text)
+    {
+        string storyID;
+        int nodeID;
+        if (!resolveNodeRef(text, out storyID, out nodeID))
+        {
+            isStoryStarted = false;
+            return false;
+        }
+
+        //本文件：直接换下标
+        if (string.IsNullOrEmpty(storyID))
+        {
+            return jumpToNodeID(nodeID.ToString());
+        }
+
+        //跨文件：先切文件，再在新文件里找nodeID
+        if (storyFileTable == null || !storyFileTable.TryGetValue(storyID, out string file))
+        {
+            Debug.LogError($"剧情跳转失败，找不到storyID:{storyID}（跳转目标:{text}）");
+            isStoryStarted = false;
+            return false;
+        }
+
+        if (!switchToStoryFile(storyID, file)) return false;
+
+        if (nodeID == 0 && findNodeIndex(0) < 0) return true;
+
+        int index = findNodeIndex(nodeID);
+        if (index < 0)
+        {
+            Debug.LogError($"剧情跳转失败，剧情{storyID}里找不到nodeID:{nodeID}（跳转目标:{text}）");
+            isStoryStarted = false;
+            return false;
+        }
+
+        currentNodeIndex = index;
+        return true;
+    }
+
+    //跳转前的循环次数检查：节点靠跳转串起来时，配错会原地打转
+    private bool isJumpWithinLimit(int jumpCount, string what)
+    {
+        if (jumpCount <= 32) return true;
+
+        Debug.LogError($"剧情跳转超过32次，可能存在循环:{what}");
+        isStoryStarted = false;
+        return false;
     }
 
     //应用剧情节点的遮罩
@@ -787,6 +924,119 @@ public class storyEngine : MonoBehaviour
         loadCorpusTable();
     }
 
+    //把剧情里所有跳转目标过一遍，看storyID和nodeID是否都存在
+    //开局和F5热更时各跑一次：配错了在这里一次报出来，不用等玩家玩到那一步才发现
+    private void validateJumpTargets()
+    {
+        if (jsonReader == null || storyFileTable == null || storyFileTable.Count == 0) return;
+
+        int errorCount = 0;
+        foreach (KeyValuePair<string, string> pair in storyFileTable)
+        {
+            StoryFile story = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{pair.Value}");
+            if (story == null || story.nodes == null) continue;
+
+            string where = $"剧情{story.storyID}（{pair.Value}）";
+            foreach (StoryNode node in story.nodes)
+            {
+                if (node == null) continue;
+
+                string jumpTarget = null;
+                if (!string.IsNullOrWhiteSpace(node.jumpNodeID)) jumpTarget = node.jumpNodeID;
+                else if (!string.IsNullOrWhiteSpace(node.jumpStoryID)) jumpTarget = node.jumpStoryID;
+                if (jumpTarget != null && !tryCheckJumpTarget(where, node.nodeID, jumpTarget)) errorCount++;
+
+                string nextTarget = null;
+                if (!string.IsNullOrWhiteSpace(node.nextNodeID)) nextTarget = node.nextNodeID;
+                else if (!string.IsNullOrWhiteSpace(node.nextStoryID)) nextTarget = node.nextStoryID;
+                if (nextTarget != null && !tryCheckJumpTarget(where, node.nodeID, nextTarget)) errorCount++;
+
+                if (node.links != null)
+                {
+                    foreach (StoryLink link in node.links)
+                    {
+                        if (link == null) continue;
+
+                        string linkTarget = null;
+                        if (!string.IsNullOrWhiteSpace(link.jumpNodeID)) linkTarget = link.jumpNodeID;
+                        else if (!string.IsNullOrWhiteSpace(link.jumpStoryID)) linkTarget = link.jumpStoryID;
+                        if (linkTarget == null) continue;
+                        if (!tryCheckJumpTarget(where, node.nodeID, linkTarget)) errorCount++;
+                    }
+                }
+
+                if (node.options != null)
+                {
+                    foreach (StoryOption option in node.options)
+                    {
+                        if (option == null) continue;
+
+                        string optionTarget = null;
+                        if (!string.IsNullOrWhiteSpace(option.jumpNodeID)) optionTarget = option.jumpNodeID;
+                        else if (!string.IsNullOrWhiteSpace(option.jumpStoryID)) optionTarget = option.jumpStoryID;
+                        if (optionTarget == null)
+                        {
+                            Debug.LogError($"{where}节点{node.nodeID}的选项没有配跳转目标");
+                            errorCount++;
+                            continue;
+                        }
+
+                        if (!tryCheckJumpTarget(where, node.nodeID, optionTarget)) errorCount++;
+                    }
+                }
+            }
+        }
+
+        if (errorCount > 0)
+        {
+            Debug.LogWarning($"剧情跳转校验完成：{errorCount} 个跳转目标有问题，详情见上面的报错");
+        }
+        else
+        {
+            Debug.LogWarning($"剧情跳转校验完成：{storyFileTable.Count} 个剧情文件的跳转目标都有效");
+        }
+    }
+
+    //校验单个跳转目标，只报错不打断剧情
+    private bool tryCheckJumpTarget(string where, int nodeID, string text)
+    {
+        string storyID;
+        int targetNodeID;
+        if (!resolveNodeRef(text, out storyID, out targetNodeID))
+        {
+            Debug.LogError($"{where}节点{nodeID}的跳转目标解析失败:{text}");
+            return false;
+        }
+
+        //本文件节点
+        if (string.IsNullOrEmpty(storyID)) return true;
+
+        string file;
+        if (!storyFileTable.TryGetValue(storyID, out file))
+        {
+            Debug.LogError($"{where}节点{nodeID}的跳转目标找不到storyID:{storyID}（跳转目标:{text}）");
+            return false;
+        }
+
+        StoryFile targetStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{file}");
+        if (targetStory == null || targetStory.nodes == null)
+        {
+            Debug.LogError($"{where}节点{nodeID}的跳转目标剧情{storyID}读取失败或没有节点（跳转目标:{text}）");
+            return false;
+        }
+
+        //不带nodeID的写法只要求剧情文件读得出来，跳的时候从第一个节点开始
+        if (text.IndexOf(NODE_REF_SEPARATOR) < 0) return true;
+
+        foreach (StoryNode targetNode in targetStory.nodes)
+        {
+            if (targetNode != null && targetNode.nodeID == targetNodeID) return true;
+        }
+
+        Debug.LogError($"{where}节点{nodeID}的跳转目标在剧情{storyID}里找不到nodeID:{targetNodeID}（跳转目标:{text}）");
+        return false;
+    }
+
     //F5热重载：只重读 JSON，不动玩家数值和剧情进度
     //编辑器里先读 Assets 下的源文件，改完不用重进游戏
     //打包后 Unity 不会带 Assets 里的 json，改读持久化目录，把改好的 json 覆盖过去就能生效
@@ -795,6 +1045,9 @@ public class storyEngine : MonoBehaviour
         if (jsonReader == null) return;
 
         loadRuntimeTables();
+
+        //改完json按F5，跳转目标改错了也能马上看到
+        validateJumpTargets();
 
         //等玩家决定的节点：正文已经写出去了，重读选项文字时只换选项，不重播正文
         if (pendingOptionsNode != null && optionsUI != null)
@@ -875,18 +1128,18 @@ public class storyEngine : MonoBehaviour
         return false;
     }
 
-    //判定档位的跳转目标：以#开头是本文件里的nodeID，否则当作别的剧情文件
+    //判定档位的跳转目标：和别的出口同一套节点引用写法
+    //  "#3" / "3" → 本文件的nodeID 3
+    //  "home:7"   → home 的nodeID 7
+    //  "home"     → home 的第一个节点
     private bool jumpToCheckTarget(string target)
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
 
-        //"#3"这种写法表示跳本文件的nodeID 3
-        if (target[0] == '#') return jumpToNodeID(target.Substring(1).Trim());
-
-        return jumpToStory(target);
+        return jumpToNodeRef(target);
     }
 
-    //本节点正文播完后要不要跳走：配了nextStoryID或nextNodeID就跳并返回true
+    //本节点正文播完后要不要跳走：配了nextNodeID或nextStoryID就跳并返回true
     //跳失败也算处理过，不再往后读下一个节点
     private bool handleNextTarget()
     {
@@ -896,16 +1149,21 @@ public class storyEngine : MonoBehaviour
         StoryNode node = currentStory.nodes[currentNodeIndex];
         if (node == null) return false;
 
-        //跨文件优先
-        if (!string.IsNullOrWhiteSpace(node.nextStoryID))
+        //nextNodeID 是节点引用，能跨文件写 "home:7"
+        if (!string.IsNullOrWhiteSpace(node.nextNodeID))
         {
-            jumpToStory(node.nextStoryID);
+            if (!string.IsNullOrWhiteSpace(node.nextStoryID))
+            {
+                Debug.LogWarning($"节点{node.nodeID}同时配了nextStoryID和nextNodeID，按nextNodeID跳:{node.nextNodeID}");
+            }
+
+            jumpToNodeRef(node.nextNodeID);
             return true;
         }
 
-        if (!string.IsNullOrWhiteSpace(node.nextNodeID))
+        if (!string.IsNullOrWhiteSpace(node.nextStoryID))
         {
-            jumpToNodeID(node.nextNodeID);
+            jumpToNodeRef(node.nextStoryID);
             return true;
         }
 
@@ -970,13 +1228,18 @@ public class storyEngine : MonoBehaviour
                 continue;
             }
 
-            if (!string.IsNullOrWhiteSpace(link.jumpStoryID))
+            if (!string.IsNullOrWhiteSpace(link.jumpNodeID))
             {
-                if (!jumpToStory(link.jumpStoryID)) return;
+                if (!string.IsNullOrWhiteSpace(link.jumpStoryID))
+                {
+                    Debug.LogWarning($"节点{node.nodeID}的条件出边同时配了jumpStoryID和jumpNodeID，按jumpNodeID跳:{link.jumpNodeID}");
+                }
+
+                if (!jumpToNodeRef(link.jumpNodeID)) return;
             }
             else
             {
-                if (!jumpToNodeID(link.jumpNodeID)) return;
+                if (!jumpToNodeRef(link.jumpStoryID)) return;
             }
 
             writeStory();
@@ -1053,15 +1316,19 @@ public class storyEngine : MonoBehaviour
             return;
         }
 
-        //跨文件优先，再跳本文件节点
-        if (!string.IsNullOrWhiteSpace(option.jumpStoryID))
+        //jumpNodeID 是节点引用，可以写本文件的 "9"/"#9"，也可以跨文件写 "home:7"
+        if (!string.IsNullOrWhiteSpace(option.jumpNodeID))
         {
-            if (!jumpToStory(option.jumpStoryID)) return;
+            if (!string.IsNullOrWhiteSpace(option.jumpStoryID))
+            {
+                Debug.LogWarning($"节点{node.nodeID}的第{selectedOption + 1}个选项同时配了jumpStoryID和jumpNodeID，按jumpNodeID跳:{option.jumpNodeID}");
+            }
+
+            if (!jumpToNodeRef(option.jumpNodeID)) return;
         }
-        else if (!string.IsNullOrWhiteSpace(option.jumpNodeID))
+        else if (!string.IsNullOrWhiteSpace(option.jumpStoryID))
         {
-            //兼容 "#9" 这种写法，和判定档位的目标写法一致
-            if (!jumpToNodeID(option.jumpNodeID.Trim().TrimStart('#'))) return;
+            if (!jumpToNodeRef(option.jumpStoryID)) return;
         }
         else
         {
@@ -1326,20 +1593,49 @@ public class storyEngine : MonoBehaviour
         }
 
         //语料关键字：{corpus.corpusID} 随机取该语料里的一条
+        //语料行里可以继续写 {corpus.其它语料ID}（语料引用语料），逐层展开；最多 8 层，避免循环引用时无限递归
         if (text.Contains("{corpus."))
         {
-            text = Regex.Replace(text, @"\{corpus\.([^{}\s]+)\}", match =>
+            const int MAX_CORPUS_DEPTH = 8;
+            HashSet<string> warnedMissingCorpus = new HashSet<string>();
+            for (int corpusDepth = 0; corpusDepth < MAX_CORPUS_DEPTH; corpusDepth++)
             {
-                string corpusID = match.Groups[1].Value.Trim();
-                if (!corpusTable.TryGetValue(corpusID, out string[] lines) ||
-                    lines == null || lines.Length == 0)
+                bool replaced = false;
+                text = Regex.Replace(text, @"\{corpus\.([^{}\s]+)\}", match =>
                 {
-                    Debug.LogWarning($"正文关键字{match.Value}没有对应的语料，已原样保留");
-                    return match.Value;
+                    string corpusID = match.Groups[1].Value.Trim();
+                    if (!corpusTable.TryGetValue(corpusID, out string[] lines) ||
+                        lines == null || lines.Length == 0)
+                    {
+                        //同一个缺失的语料在多轮展开里会重复遇到，只提醒一次
+                        if (warnedMissingCorpus.Add(corpusID))
+                            Debug.LogWarning($"正文关键字{match.Value}没有对应的语料，已原样保留");
+                        return match.Value;
+                    }
+
+                    replaced = true;
+                    return lines[UnityEngine.Random.Range(0, lines.Length)];
+                });
+
+                //展开结果里还有语料关键字就继续展开一层；没有再引用的就结束
+                if (!replaced || !text.Contains("{corpus.")) break;
+            }
+
+            //循环到底还有语料关键字：只有「还认识的语料ID」才说明是层数/循环超限；
+            //不认识的ID上面已经按缺失告警过，不再误报成嵌套超限
+            if (text.Contains("{corpus."))
+            {
+                bool depthExceeded = false;
+                foreach (Match leftover in Regex.Matches(text, @"\{corpus\.([^{}\s]+)\}"))
+                {
+                    if (corpusTable.ContainsKey(leftover.Groups[1].Value.Trim())) { depthExceeded = true; break; }
                 }
 
-                return lines[UnityEngine.Random.Range(0, lines.Length)];
-            });
+                if (depthExceeded)
+                {
+                    Debug.LogWarning($"语料嵌套超过 {MAX_CORPUS_DEPTH} 层（可能存在循环引用），剩余的语料关键字已原样保留：{text}");
+                }
+            }
         }
 
         //金钱关键字：{gold} 换成当前持有的金币数

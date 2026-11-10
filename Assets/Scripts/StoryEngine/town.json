@@ -1,4 +1,327 @@
 {
     "storyID": "town",
-    "nodes": []
+    "nodes": [
+        {
+            "nodeID": 0,
+            "characterName": "旁白",
+            "text": "你正在广场上，这是整个城镇最中心的地带。{corpus.squareEnvDescrip}\n",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "河岸街",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "1"
+                },
+                {
+                    "optionText": "城门",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "2"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 1,
+            "characterName": "",
+            "text": "你现在正在河岸街上。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "3",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "柑橘巷",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "3"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 3,
+            "characterName": "旁白",
+            "text": "你正身处于柑橘巷里。这是一条古色古香的小巷。你能看见远处大街上的人来人往。{!flag.met_sigrika}[\"你注意到一个特别的摊位，一个橘色头发的少女正在摆弄纸牌，旁边的牌子上写着“运势占卜”。\"]",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "河岸街",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "1"
+                },
+                {
+                    "optionText": "去占卜摊看看",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "4"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 2,
+            "characterName": "旁白",
+            "text": "你现在在城门内。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": true,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 4,
+            "characterName": "西格莉卡",
+            "text": "圣女小姐，今天要占卜什么事情呢？",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [
+                {
+                    "condition": {
+                        "left": "flag.met_sigrika",
+                        "op": "eq",
+                        "right": "0"
+                    },
+                    "jumpStoryID": "",
+                    "jumpNodeID": "5"
+                }
+            ],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "flag.met_sigrika",
+                            "op": "eq",
+                            "value": 0,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "橘色头发的少女",
+                    "text": "欢迎光临哦客人，今天要占卜什么呢？"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 5,
+            "characterName": "旁白",
+            "text": "橘色头发的头巾少女抬头看向你。你惊讶地发现她有一双明澈的潮汐颜色的双瞳，仿佛海面上落着一层温柔的日光。在你回过神来的时候，你发现少女正同样惊讶地看着你的{equip.head.hat}和金黄色头发。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "6",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 6,
+            "characterName": "橘色头发的少女",
+            "text": "哇...你就是圣女吗？",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "我是",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "7"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 7,
+            "characterName": "旁白",
+            "text": "橘色头发的少女盯着你的{stats.Beauty}的脸庞，又看着你的{body.chest}胸部，脸微微羞红。你在她眼前挥了几遍手后，她才醒过神来。",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "8",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": true,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 8,
+            "characterName": "塞莱特蕾雅",
+            "text": "你还好吗？",
+            "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "9",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 9,
+            "characterName": "橘色头发的少女",
+            "text": "啊！...对不起，让你见笑了。请问要试试占卜吗？第一次的话，可以免费哦。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "试试看吧？",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "10"
+                },
+                {
+                    "optionText": "还是算了吧...",
+                    "jumpStoryID": "",
+                    "jumpNodeID": "11"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 10,
+            "characterName": "橘色头发的少女",
+            "text": "",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": true,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 11,
+            "characterName": "橘色头发的少女",
+            "text": "来嘛来嘛~这次算我请你的。",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        }
+    ]
 }

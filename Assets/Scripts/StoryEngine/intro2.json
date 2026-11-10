@@ -1083,7 +1083,8 @@
                 "is_first_open_closet"
             ],
             "clearFlags": [
-                "is_closet_cleared"
+                "is_closet_cleared",
+                "met_sigrika"
             ]
         }
     ]
