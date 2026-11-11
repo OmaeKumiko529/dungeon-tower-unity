@@ -24,10 +24,19 @@ public class drawResult
     public int count;
 }
 
-//抽牌系统：维护牌面表、从牌库随机抽牌，并播放一段3D抽牌动画
-//3D舞台（透视相机 + RenderTexture + 全屏RawImage）全部在运行时自动创建，不需要手动搭场景
+//抽牌系统：维护牌面表、从牌库随机抽牌，并播放一段 3D 抽牌动画。
+//
+//分工：
+//  - UI 覆盖层全部来自场景：脚本挂在场景对象上，Inspector 里拖好 drawCardOverlay 及其子对象
+//    （StageImage / Title / result / Hint）。运行时只换画面引用、改结果文字、控制 CanvasGroup 显隐，
+//    不再用 new GameObject 生成任何 UI。
+//  - 会运动的部分才在运行时生成：透视相机 + RenderTexture + 5 张卡牌 SpriteRenderer。
+//    它们不依赖场景布局，抽完就收起来。
 public class drawCard : MonoBehaviour
 {
+    //场景里覆盖层根对象的名字。Inspector 引用没拖时，Awake 按这个名字在场景里兜底查找
+    private const string OverlayObjectName = "drawCardOverlay";
+
     [Header("牌面表")]
     [Tooltip("牌面贴图放在 Assets/Resources 下的路径，facePath 不写扩展名")]
     public List<cardFace> cardTable = new List<cardFace>
@@ -58,11 +67,6 @@ public class drawCard : MonoBehaviour
     [Tooltip("一直没点击时，多少秒后自动翻开（防止剧情卡住）")]
     public float autoFlipDelay = 10f;
 
-    [Header("文字")]
-    [Tooltip("只在没挂场景标题（titleLabel）时用作兜底文字；挂了场景标题就完全用场景里的文字")]
-    public string titleText = "抽 牌";
-    public string titleEnText = "DRAW";
-
     [Header("调试")]
     [Tooltip("打勾后，运行时按 F8 直接抽一张牌看动画")]
     public bool debugPreviewKey = true;
@@ -71,21 +75,19 @@ public class drawCard : MonoBehaviour
     [Tooltip("可选：卡牌用的 Sprite 材质。留空则运行时自动创建 Unlit 材质（抽牌舞台不依赖场景光源）")]
     public Material cardMaterialOverride;
 
-    [Header("场景 UI 引用")]
-    [Tooltip("抽牌覆盖层的 Canvas。留空则运行时自动临时创建（兜底用）。\n填了之后下面的 CanvasGroup / 画面 / 文字都应该挂在这个 Canvas 下面，方便你在 Editor 里自己改。")]
+    [Header("场景 UI 引用（drawCardOverlay 及其子对象）")]
+    [Tooltip("抽牌覆盖层的 Canvas。留空时按对象名 drawCardOverlay 在场景里查找")]
     public Canvas overlayCanvas;
     [Tooltip("覆盖层的 CanvasGroup，用来控制整体淡入淡出。留空时自动取 Canvas 上的组件")]
     public CanvasGroup overlayGroup;
-    [Tooltip("全屏显示抽牌舞台 RenderTexture 的 RawImage")]
+    [Tooltip("全屏显示抽牌舞台 RenderTexture 的 RawImage（场景里的 StageImage）")]
     public RawImage screenImage;
-    [Tooltip("顶部标题")]
+    [Tooltip("顶部标题（场景里的 Title）。只是引用，代码不会改它的文字")]
     public TMP_Text titleLabel;
-    [Tooltip("底部结果文字（这一次抽到的牌名）")]
+    [Tooltip("底部结果文字（场景里的 result），显示这一次抽到的牌名")]
     public TMP_Text resultLabel;
-    [Tooltip("底部操作提示")]
+    [Tooltip("底部操作提示（场景里的 Hint）。只是引用，代码不会改它的文字")]
     public TMP_Text hintLabel;
-    [Tooltip("标题下的红色斜条（菜单里生成的是 Image）")]
-    public Image accentBar;
 
     //最近一次抽牌结果，正文里用 {card}/{card.N}/{card.count} 取
     public drawResult LastResult { get; private set; }
@@ -101,7 +103,6 @@ public class drawCard : MonoBehaviour
     private GameObject cardsRoot;
     private Camera stageCamera;
     private RenderTexture stageRT;
-    private bool ownsOverlay;       //覆盖层是运行时临时创建的才负责销毁，场景里拖进来的不能删
 
     private Sprite solidSprite;     //纯白 1x1 Sprite，背面黑底/白边都用它加颜色
     private Texture2D solidTexture; //上面那个 Sprite 的贴图
@@ -137,11 +138,17 @@ public class drawCard : MonoBehaviour
     private float stageVisibleHeight = 4f;
     private float stageVisibleWidth = 7f;
 
-    private static readonly Color AccentColor = new Color(0.82f, 0.14f, 0.12f, 1f);
+    private float cardWidth = 1f;
+    private float cardHeight = 2f;
 
     void Awake()
     {
+        //建 3D 舞台，并把场景里的覆盖层引用接好
         EnsureBuilt();
+
+        //不抽牌时覆盖层完全不显示，也不挡住剧情 UI
+        HideOverlay();
+        HideResultLabel();
     }
 
     void OnDisable()
@@ -178,7 +185,7 @@ public class drawCard : MonoBehaviour
         DestroyRuntimeObject(stageRT);
 
         if (stageRoot != null) Destroy(stageRoot);
-        if (ownsOverlay && overlayCanvas != null) Destroy(overlayCanvas.gameObject);
+        //覆盖层是场景里的对象，不属于本脚本，销毁时不要动它
     }
 
     //抽 count 张牌：立即返回结果并开始播放动画；动画结束前 IsBlockingInput 为 true
@@ -193,6 +200,13 @@ public class drawCard : MonoBehaviour
 
         //牌表为空时没有牌面可展示，直接返回结果，不播动画
         if (result.names == null || result.names.Length == 0)
+        {
+            IsBlockingInput = false;
+            return result;
+        }
+
+        //场景里没有覆盖层（或组件被禁用）时不播动画，别让剧情卡在阻塞状态
+        if (overlayCanvas == null || !isActiveAndEnabled)
         {
             IsBlockingInput = false;
             return result;
@@ -493,14 +507,12 @@ public class drawCard : MonoBehaviour
 
         //只把结果文字收起来，其他文字保持场景里的样子
         HideResultLabel();
-        overlayGroup.alpha = 0f;
         StopPlayback();
 
-        //先让舞台停一帧再关，避免最后一帧画面停在屏幕上
         IsBlockingInput = false;
     }
 
-    //关掉舞台，下次抽牌再打开
+    //关掉舞台和覆盖层，下次抽牌再打开
     private void StopPlayback()
     {
         if (animRoutine != null)
@@ -509,8 +521,7 @@ public class drawCard : MonoBehaviour
             animRoutine = null;
         }
 
-        if (overlayCanvas != null) overlayCanvas.enabled = false;
-        if (overlayGroup != null) overlayGroup.alpha = 0f;
+        HideOverlay();
         if (stageCamera != null) stageCamera.enabled = false;
         if (cardsRoot != null) cardsRoot.SetActive(false);
     }
@@ -533,7 +544,106 @@ public class drawCard : MonoBehaviour
         card.spinner.localRotation = Quaternion.Euler(0f, Mathf.Lerp(180f, 0f, flip), 0f);
     }
 
-    //构建3D舞台和UI覆盖层（只建一次）
+    //---------- 场景覆盖层 ----------
+
+    //覆盖层完全由场景提供：这里只解析引用，缺引用时按名字兜底查找，绝不创建
+    private void ResolveOverlayReferences()
+    {
+        if (overlayCanvas == null)
+        {
+            Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                if (canvases[i] != null && canvases[i].gameObject.name == OverlayObjectName)
+                {
+                    overlayCanvas = canvases[i];
+                    break;
+                }
+            }
+        }
+
+        if (overlayCanvas == null)
+        {
+            Debug.LogError("drawCard: 场景里找不到 " + OverlayObjectName +
+                           "（Canvas）。抽牌只返回结果，不播放动画。请把场景里的覆盖层拖到 drawCard 的引用上。");
+            return;
+        }
+
+        if (overlayGroup == null)
+        {
+            overlayGroup = overlayCanvas.GetComponent<CanvasGroup>();
+            if (overlayGroup == null) overlayGroup = overlayCanvas.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        Transform root = overlayCanvas.transform;
+        if (screenImage == null) screenImage = FindChildComponent<RawImage>(root, "StageImage");
+        if (titleLabel == null) titleLabel = FindChildComponent<TMP_Text>(root, "Title");
+        if (resultLabel == null) resultLabel = FindChildComponent<TMP_Text>(root, "result");
+        if (hintLabel == null) hintLabel = FindChildComponent<TMP_Text>(root, "Hint");
+
+        overlayGroup.alpha = 0f;
+        overlayGroup.interactable = false;
+        overlayGroup.blocksRaycasts = false;
+    }
+
+    //把舞台 RenderTexture 接到场景里的全屏 RawImage 上
+    private void BindStageImage()
+    {
+        if (screenImage == null) return;
+        screenImage.texture = stageRT;
+        //场景里通常给一个深色占位底方便在 Editor 里看排版；运行时要恢复成白色，否则画面会被压暗
+        screenImage.color = Color.white;
+    }
+
+    //覆盖层隐藏：alpha 归零并关掉整个对象，连布局/渲染都不参与
+    private void HideOverlay()
+    {
+        if (overlayGroup != null) overlayGroup.alpha = 0f;
+        if (overlayCanvas != null && overlayCanvas.gameObject.activeSelf)
+        {
+            overlayCanvas.gameObject.SetActive(false);
+        }
+    }
+
+    //结果文字（牌名）平时不显示：抽牌开始时归零，全部翻开后才淡入
+    private void HideResultLabel()
+    {
+        if (resultLabel == null) return;
+        SetTextAlpha(resultLabel, 0f);
+    }
+
+    private void ShowResultLabel()
+    {
+        if (resultLabel == null) return;
+        if (!resultLabel.gameObject.activeSelf) resultLabel.gameObject.SetActive(true);
+        SetTextAlpha(resultLabel, 0f);
+    }
+
+    //在覆盖层下面按名字找子对象（Find 走的是 Transform 层级，覆盖层隐藏着也能找到）
+    private static T FindChildComponent<T>(Transform root, string childName) where T : Component
+    {
+        Transform child = FindDescendant(root, childName);
+        return child != null ? child.GetComponent<T>() : null;
+    }
+
+    private static Transform FindDescendant(Transform root, string name)
+    {
+        if (root == null) return null;
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform child = root.GetChild(i);
+            if (child.name == name) return child;
+
+            Transform found = FindDescendant(child, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    //---------- 3D 舞台构建 ----------
+
+    //构建3D舞台（只建一次）：透视相机 + RenderTexture + 卡牌容器
     private void EnsureBuilt()
     {
         if (isBuilt) return;
@@ -620,57 +730,9 @@ public class drawCard : MonoBehaviour
         }
         cardsRoot.SetActive(true);
 
-        EnsureOverlayUI();
-    }
-
-    //覆盖层 UI：优先用场景里拖进来的对象（方便在 Editor 里自己调），一个都没挂才运行时临时创建
-    private void EnsureOverlayUI()
-    {
-        if (overlayCanvas == null)
-        {
-            BuildOverlayUI();
-            return;
-        }
-
-        //CanvasGroup 没挂就自动补一个
-        if (overlayGroup == null)
-        {
-            overlayGroup = overlayCanvas.GetComponent<CanvasGroup>();
-            if (overlayGroup == null) overlayGroup = overlayCanvas.gameObject.AddComponent<CanvasGroup>();
-        }
-
-        overlayGroup.alpha = 0f;
-        overlayGroup.interactable = false;
-        overlayGroup.blocksRaycasts = false;
-
-        //把舞台画面接到场景里的 RawImage 上（颜色恢复成白色，否则场景里设的占位底色会把画面压暗）
-        if (screenImage != null)
-        {
-            screenImage.texture = stageRT;
-            screenImage.color = Color.white;
-        }
-
-        //没抽牌时覆盖层先不显示，抽牌开始时 EnsureStageReady 会打开
-        overlayCanvas.enabled = false;
-        ownsOverlay = false;
-
-        HideResultLabel();
-    }
-
-    //结果文字（牌名）平时不显示：抽牌开始时归零，全部翻开后才淡入
-    //注意结果文字如果直接挂在 Canvas 根下，会跟着 Canvas 一起被关掉，所以这里同时管对象和 alpha
-    private void HideResultLabel()
-    {
-        if (resultLabel == null) return;
-        SetTextAlpha(resultLabel, 0f);
-        if (overlayCanvas != null && resultLabel.transform.parent == overlayCanvas.transform) resultLabel.gameObject.SetActive(false);
-    }
-
-    private void ShowResultLabel()
-    {
-        if (resultLabel == null) return;
-        if (resultLabel.transform.parent == overlayCanvas.transform && !resultLabel.gameObject.activeSelf) resultLabel.gameObject.SetActive(true);
-        SetTextAlpha(resultLabel, 0f);
+        //覆盖层引用：只在场景里找，不创建
+        ResolveOverlayReferences();
+        BindStageImage();
     }
 
     //给一张牌三个面片设同一个 sortingOrder：
@@ -745,116 +807,6 @@ public class drawCard : MonoBehaviour
         return material;
     }
 
-    //全屏RawImage + 文字覆盖层，全部是UI，保证显示在剧情界面最上层（没有挂场景引用时的兜底）
-    private void BuildOverlayUI()
-    {
-        ownsOverlay = true;
-
-        GameObject canvasGO = new GameObject("drawCardOverlay");
-        overlayCanvas = canvasGO.AddComponent<Canvas>();
-        overlayCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        overlayCanvas.sortingOrder = 500;
-        overlayCanvas.enabled = false;
-
-        CanvasScaler scaler = canvasGO.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        overlayGroup = canvasGO.AddComponent<CanvasGroup>();
-        overlayGroup.alpha = 0f;
-        overlayGroup.interactable = false;
-        overlayGroup.blocksRaycasts = false;
-
-        //全屏画面：显示3D舞台渲染出来的RenderTexture
-        GameObject imageGO = new GameObject("StageImage");
-        imageGO.transform.SetParent(canvasGO.transform, false);
-        screenImage = imageGO.AddComponent<RawImage>();
-        screenImage.texture = stageRT;
-        screenImage.color = Color.white;
-        screenImage.raycastTarget = false;
-        RectTransform imageRect = screenImage.rectTransform;
-        imageRect.anchorMin = Vector2.zero;
-        imageRect.anchorMax = Vector2.one;
-        imageRect.offsetMin = Vector2.zero;
-        imageRect.offsetMax = Vector2.zero;
-
-        //标题
-        titleLabel = CreateText(canvasGO.transform, "Title", "", 96f, TextAlignmentOptions.Center, Color.white);
-        RectTransform titleRect = titleLabel.rectTransform;
-        titleRect.anchorMin = new Vector2(0.5f, 1f);
-        titleRect.anchorMax = new Vector2(0.5f, 1f);
-        titleRect.pivot = new Vector2(0.5f, 1f);
-        titleRect.anchoredPosition = new Vector2(0f, -96f);
-        titleRect.sizeDelta = new Vector2(1200f, 130f);
-        titleRect.localRotation = Quaternion.Euler(0f, 0f, 2f);
-
-        //标题下的红色斜条
-        GameObject accentGO = new GameObject("Accent");
-        accentGO.transform.SetParent(canvasGO.transform, false);
-        accentBar = accentGO.AddComponent<Image>();
-        accentBar.color = AccentColor;
-        accentBar.raycastTarget = false;
-        RectTransform accentRect = accentBar.rectTransform;
-        accentRect.anchorMin = new Vector2(0.5f, 1f);
-        accentRect.anchorMax = new Vector2(0.5f, 1f);
-        accentRect.pivot = new Vector2(0.5f, 1f);
-        accentRect.anchoredPosition = new Vector2(0f, -222f);
-        accentRect.sizeDelta = new Vector2(300f, 10f);
-        accentRect.localRotation = Quaternion.Euler(0f, 0f, -2f);
-
-        //底部结果文字：这一次抽到的牌名
-        resultLabel = CreateText(canvasGO.transform, "Result", "", 52f, TextAlignmentOptions.Center, Color.white);
-        RectTransform resultRect = resultLabel.rectTransform;
-        resultRect.anchorMin = new Vector2(0.5f, 0f);
-        resultRect.anchorMax = new Vector2(0.5f, 0f);
-        resultRect.pivot = new Vector2(0.5f, 0f);
-        resultRect.anchoredPosition = new Vector2(0f, 140f);
-        resultRect.sizeDelta = new Vector2(1500f, 130f);
-
-        //底部提示：告诉玩家可以怎么操作
-        hintLabel = CreateText(canvasGO.transform, "Hint", "", 38f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.75f));
-        RectTransform hintRect = hintLabel.rectTransform;
-        hintRect.anchorMin = new Vector2(0.5f, 0f);
-        hintRect.anchorMax = new Vector2(0.5f, 0f);
-        hintRect.pivot = new Vector2(0.5f, 0f);
-        hintRect.anchoredPosition = new Vector2(0f, 52f);
-        hintRect.sizeDelta = new Vector2(1200f, 60f);
-
-        overlayGroup.alpha = 0f;
-    }
-
-    private TMP_Text CreateText(Transform parent, string name, string content, float size, TextAlignmentOptions align, Color color)
-    {
-        GameObject go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-
-        TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
-        text.text = content;
-        text.fontSize = size;
-        text.alignment = align;
-        text.color = color;
-        text.raycastTarget = false;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = size * 0.45f;
-        text.fontSizeMax = size;
-
-        TMP_FontAsset font = LoadFont();
-        if (font != null) text.font = font;
-
-        return text;
-    }
-
-    private TMP_FontAsset LoadFont()
-    {
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts/SourceHanSerifSC-Heavy SDF");
-        if (font != null) return font;
-        font = Resources.Load<TMP_FontAsset>("Fonts/OptionLabel SDF");
-        if (font != null) return font;
-        return TMP_Settings.defaultFontAsset;
-    }
-
     //按屏幕比例算扇形位置：牌大时自动缩小，抽得多也排得下
     private void LayoutStage(int totalCount)
     {
@@ -868,12 +820,12 @@ public class drawCard : MonoBehaviour
             stageRT = new RenderTexture(rtWidth, rtHeight, 24, RenderTextureFormat.ARGB32);
             stageRT.name = "drawCardRT";
             stageRT.antiAliasing = 1;
-            if (screenImage != null) screenImage.texture = stageRT;
             if (stageCamera != null)
             {
                 stageCamera.targetTexture = stageRT;
                 stageCamera.aspect = (float)rtWidth / Mathf.Max(1, rtHeight);
             }
+            BindStageImage();
         }
 
         //记下当前相机能看到的世界尺寸，落牌起点就靠它算
@@ -921,9 +873,6 @@ public class drawCard : MonoBehaviour
         }
     }
 
-    private float cardWidth = 1f;
-    private float cardHeight = 2f;
-
     private Vector3 GetSlotPosition(int index)
     {
         int shown = Mathf.Clamp(displayCount, 1, MaxDisplayCards);
@@ -954,13 +903,21 @@ public class drawCard : MonoBehaviour
             1f);
     }
 
+    //抽牌开始时打开舞台和场景覆盖层
     private void EnsureStageReady()
     {
         EnsureBuilt();
-        if (cardsRoot != null) cardsRoot.SetActive(true);
-        if (overlayCanvas != null) overlayCanvas.enabled = true;
+
+        if (overlayCanvas != null)
+        {
+            overlayCanvas.gameObject.SetActive(true);
+        }
+        if (overlayGroup != null) overlayGroup.alpha = 0f;
+
         if (stageCamera != null) stageCamera.enabled = true;
-        overlayGroup.alpha = 0f;
+        if (cardsRoot != null) cardsRoot.SetActive(true);
+
+        BindStageImage();
     }
 
     //加载一张牌面 Sprite：优先用导入好的 Sprite，没有再拿贴图现做一张
@@ -1018,22 +975,6 @@ public class drawCard : MonoBehaviour
     {
         if (card == null) return;
         if (card.root != null) Destroy(card.root);
-    }
-
-    //缓动
-    private static float EaseOutCubic(float t)
-    {
-        t = Mathf.Clamp01(t);
-        float p = 1f - t;
-        return 1f - p * p * p;
-    }
-
-    private static float EaseInOutCubic(float t)
-    {
-        t = Mathf.Clamp01(t);
-        if (t < 0.5f) return 4f * t * t * t;
-        float p = -2f * t + 2f;
-        return 1f - p * p * p * 0.5f;
     }
 
     void Update()

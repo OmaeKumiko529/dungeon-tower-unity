@@ -110,7 +110,7 @@ public static class DrawCardSceneUIBuilder
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -240f), new Vector2(800f, 60f), 0f);
 
         //底部结果（牌名）
-        TextMeshProUGUI result = CreateText(canvasGO.transform, "Result", "「纯洁 XI」", 52f, TextAlignmentOptions.Center, Color.white,
+        TextMeshProUGUI result = CreateText(canvasGO.transform, "result", "「纯洁 XI」", 52f, TextAlignmentOptions.Center, Color.white,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 140f), new Vector2(1500f, 130f), 0f);
 
         //底部操作提示
@@ -178,7 +178,86 @@ public static class DrawCardSceneUIBuilder
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("drawCard: 已删除场景里的抽牌 UI，drawCard 会回退到运行时自动创建。");
+        Debug.Log("drawCard: 已删除场景里的抽牌 UI。drawCard 只使用场景里挂好的覆盖层，不会再运行时自动创建。");
+    }
+
+    //场景里已经有 drawCardOverlay 时，用这个菜单把 drawCard 组件挂到场景对象上，
+    //并把覆盖层及其子对象（StageImage / Title / result / Hint）拖到对应引用上。
+    //不会重建或改动任何 UI，只接线，适合在手动调过覆盖层布局之后使用。
+    [MenuItem("Tools/抽牌/把 drawCard 挂到场景并接好引用", false, 22)]
+    public static void AttachAndWire()
+    {
+        Scene scene = EnsureGameplayScene();
+        if (!scene.IsValid()) return;
+
+        GameObject overlay = FindRoot(scene, OverlayName);
+        if (overlay == null)
+        {
+            Debug.LogError("drawCard: 场景里没有 " + OverlayName + "，先用 Tools/抽牌/把抽牌 UI 生成到场景。");
+            return;
+        }
+
+        Canvas canvas = overlay.GetComponent<Canvas>();
+        CanvasGroup group = overlay.GetComponent<CanvasGroup>();
+        if (canvas == null)
+        {
+            Debug.LogError("drawCard: " + OverlayName + " 上没有 Canvas 组件。");
+            return;
+        }
+        if (group == null) group = overlay.AddComponent<CanvasGroup>();
+
+        RawImage screen = FindDescendantComponent<RawImage>(overlay.transform, "StageImage");
+        TextMeshProUGUI title = FindDescendantComponent<TextMeshProUGUI>(overlay.transform, "Title");
+        TextMeshProUGUI result = FindDescendantComponent<TextMeshProUGUI>(overlay.transform, "result");
+        TextMeshProUGUI hint = FindDescendantComponent<TextMeshProUGUI>(overlay.transform, "Hint");
+
+        Undo.IncrementCurrentGroup();
+        Undo.SetCurrentGroupName("挂载 drawCard");
+        int undoGroup = Undo.GetCurrentGroup();
+
+        //组件本身：优先复用它，没有就挂到场景的 systems 根（gameObject）上
+        drawCard card = FindDrawCard();
+        if (card == null)
+        {
+            GameObject systemsRoot = FindRoot(scene, "gameObject");
+            if (systemsRoot == null)
+            {
+                systemsRoot = new GameObject("drawCardSystem");
+                Undo.RegisterCreatedObjectUndo(systemsRoot, "Create drawCard system");
+                SceneManager.MoveGameObjectToScene(systemsRoot, scene);
+            }
+            card = Undo.AddComponent<drawCard>(systemsRoot);
+        }
+
+        //接线：只填引用，不碰 UI 的布局和文字
+        SerializedObject so = new SerializedObject(card);
+        SetObjectReference(so, "overlayCanvas", canvas);
+        SetObjectReference(so, "overlayGroup", group);
+        SetObjectReference(so, "screenImage", screen);
+        SetObjectReference(so, "titleLabel", title);
+        SetObjectReference(so, "resultLabel", result);
+        SetObjectReference(so, "hintLabel", hint);
+        so.ApplyModifiedProperties();
+
+        //storyEngine 也指向同一个组件，Inspector 里能直接看到
+        storyEngine engine = Object.FindAnyObjectByType<storyEngine>(FindObjectsInactive.Include);
+        if (engine != null)
+        {
+            SerializedObject engineSO = new SerializedObject(engine);
+            SetObjectReference(engineSO, "drawCard", card);
+            engineSO.ApplyModifiedProperties();
+        }
+
+        Selection.activeGameObject = overlay;
+        EditorSceneManager.MarkSceneDirty(scene);
+        if (!EditorSceneManager.SaveScene(scene))
+        {
+            Debug.LogWarning("drawCard: 场景保存失败，请检查是否处于播放模式或文件被占用。");
+        }
+
+        Undo.CollapseUndoOperations(undoGroup);
+        Debug.Log("drawCard: 已挂到场景对象上并接好引用（" + OverlayName +
+                  " → StageImage/Title/result/Hint）。覆盖层的显隐和文字由 drawCard 运行时接管。");
     }
 
     //---------- 工具方法 ----------
@@ -252,6 +331,40 @@ public static class DrawCardSceneUIBuilder
         font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/OptionLabel SDF.asset");
         if (font != null) return font;
         return TMP_Settings.defaultFontAsset;
+    }
+
+    //给 SerializedObject 的一个对象引用字段赋值（字段不存在就跳过，避免改字段名后菜单直接报错）
+    private static void SetObjectReference(SerializedObject so, string propertyName, Object value)
+    {
+        SerializedProperty prop = so.FindProperty(propertyName);
+        if (prop == null)
+        {
+            Debug.LogWarning("drawCard: SerializedObject 上找不到字段 " + propertyName);
+            return;
+        }
+        prop.objectReferenceValue = value;
+    }
+
+    //在层级下面按名字找组件（覆盖层在场景里可能是隐藏的，Transform 递归查找不受影响）
+    private static T FindDescendantComponent<T>(Transform root, string childName) where T : Component
+    {
+        Transform child = FindDescendant(root, childName);
+        return child != null ? child.GetComponent<T>() : null;
+    }
+
+    private static Transform FindDescendant(Transform root, string name)
+    {
+        if (root == null) return null;
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform child = root.GetChild(i);
+            if (child.name == name) return child;
+
+            Transform found = FindDescendant(child, name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
 }

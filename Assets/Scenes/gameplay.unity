@@ -10994,7 +10994,6 @@ GameObject:
   - component: {fileID: 989173402}
   - component: {fileID: 989173403}
   - component: {fileID: 989173404}
-  - component: {fileID: 989173405}
   m_Layer: 0
   m_Name: gameObject
   m_TagString: Untagged
@@ -11132,47 +11131,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::npcSystem
   reader: {fileID: 989173403}
---- !u!114 &989173405
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 989173395}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 274c2c99c5f9f684b9e947623cf5340f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::drawCard
-  cardTable:
-  - cardName: PurityXI
-    displayName: "\u7EAF\u6D01 XI"
-    facePath: UI/card/PurityXI
-  - cardName: JusticeX
-    displayName: "\u6B63\u4E49 X"
-    facePath: UI/card/JusticeX
-  cardLayer: 8
-  cameraDistance: 6
-  cameraFov: 40
-  backdropColor: {r: 0.045, g: 0.045, b: 0.055, a: 1}
-  fadeInTime: 0.3
-  dealTime: 0.55
-  dealStagger: 0.15
-  flipTime: 0.35
-  holdTime: 1.5
-  fadeOutTime: 0.35
-  autoFlipDelay: 10
-  titleText: "\u62BD \u724C"
-  titleEnText: DRAW
-  debugPreviewKey: 1
-  cardMaterialOverride: {fileID: 0}
-  overlayCanvas: {fileID: 1581529883}
-  overlayGroup: {fileID: 1581529880}
-  screenImage: {fileID: 1360235480}
-  titleLabel: {fileID: 1569027745}
-  resultLabel: {fileID: 196678588}
-  hintLabel: {fileID: 1067817401}
-  accentBar: {fileID: 0}
 --- !u!1 &994585427
 GameObject:
   m_ObjectHideFlags: 0
@@ -18524,7 +18482,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!225 &1581529880
 CanvasGroup:
   m_ObjectHideFlags: 0
