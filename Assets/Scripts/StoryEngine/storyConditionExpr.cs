@@ -645,7 +645,14 @@ public sealed class storyConditionExpr
             while (position < source.Length)
             {
                 char c = source[position];
-                if (char.IsLetterOrDigit(c) || c == '_' || c == '.' || c == '%') position++;
+                if (char.IsLetterOrDigit(c) || c == '_' || c == '.' || c == '%')
+                {
+                    position++;
+                    continue;
+                }
+
+                //词条ID里会有连字符（high-heel），引擎没有减法运算符，所以名字中间的 - 可以放心读进名字
+                if (c == '-' && position > start) position++;
                 else break;
             }
             return new Token { type = TokenType.Name, text = source.Substring(start, position - start) };

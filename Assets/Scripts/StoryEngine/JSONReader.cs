@@ -31,9 +31,11 @@ public class StoryNode
     public int money; //金钱增减：正数加钱，负数扣钱，0 不处理
     public StoryItemAdd[] addItem; //发放物品列表，道具和装备都走这里
     public StoryNpcAdjust[] npcAdjust; //NPC数值变化列表，和物品/金钱合并进同一个获得提示窗
+    public StoryCondition[] adjustConditions; //调整条件：全部满足才结算 adjust/money/addItem/npcAdjust；不填=无条件结算
     public bool isMask; //是否显示立绘遮罩
     public bool drawCard; //true 时本节点正文播完按回车触发抽牌动画，抽完按 isEnd/next*/顺序继续
     public int quality; //抽牌张数，<=0 或不写按 1 张处理
+    public string[] drawCards; //指定抽牌结果：按 cardTable 的 cardName（或 displayName）依次固定，留空/写错的位随机；张数取 quality 与数组长度的较大值
     public StoryTextRule[] textRules; //按数值切换文案
     public string[] setFlags; //进入本节点时把这些全局flag置为true（flagID要在flagLibrary.json里登记）
     public string[] clearFlags; //进入本节点时把这些全局flag置为false
@@ -82,10 +84,10 @@ public class StoryTextRule
 public class StoryTextCondition
 {
     //两种用法：
-    //1) 普通数值：stat 填 StatType（HP/MP/SD/…），和 value 比
+    //1) 普通数值：stat 填 statTable.json 里的数值ID（HP/MP/SD/…，含 Temptation），和 value 比
     //2) 装备：stat 填槽位ID（如 chest.shirt），equipID 非空时判断该槽位穿的是不是这件装备；
     //   equipID 留空则判断该槽位有没有穿东西（左值 1=有 0=无），配合 value/op 使用
-    public string stat; //StatType 数值名，或装备条件的槽位ID
+    public string stat; //数值ID，或装备条件的槽位ID
     public string op; //gte/lte/gt/lt/eq/neq
     public int value; //比较阈值；装备条件里左值只有 1/0
     public bool percent; //按百分比比较（仅普通数值条件有效）
