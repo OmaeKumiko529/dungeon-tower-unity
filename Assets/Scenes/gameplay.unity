@@ -11030,10 +11030,11 @@ MonoBehaviour:
   conversationWrite: {fileID: 1774762376}
   heroChanges: {fileID: 1117095726}
   playerStats: {fileID: 1526735903}
-  equipLibrary: {fileID: 989173400}
+  equipLibrary: {fileID: 0}
   packageSystem: {fileID: 989173402}
   getBoxUI: {fileID: 117527501}
   optionsUI: {fileID: 2000000005}
+  temptationSystem: {fileID: 1900000191}
   npcSystem: {fileID: 989173404}
   drawCard: {fileID: 0}
 --- !u!4 &989173398
@@ -17587,6 +17588,16 @@ MonoBehaviour:
   hpBarView: {fileID: 2094315001}
   mpBarView: {fileID: 2094315002}
   sdBarView: {fileID: 2094315003}
+  initialStats:
+  - type: 0
+    max: 20
+    initial: 20
+  - type: 1
+    max: 20
+    initial: 20
+  - type: 2
+    max: 100
+    initial: 5
   equipLibrary: {fileID: 989173400}
   initialMoney: 0
 --- !u!114 &1526735904
@@ -21735,8 +21746,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::temptationSystem
   stats: {fileID: 1526735903}
+  library: {fileID: 989173400}
   barView: {fileID: 0}
   fillImage: {fileID: 1559619526}
+  baseTemptation: 0
+  maxTemptation: 100
 --- !u!1 &1900634952
 GameObject:
   m_ObjectHideFlags: 0
@@ -23159,7 +23173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::statBarView
   fillImage: {fileID: 588556755}
-  statID: HP
+  statType: 0
   arcane: 0
   numberFont: {fileID: 0}
   paperColor: {r: 0.72, g: 0.11, b: 0.15, a: 1}
@@ -23251,7 +23265,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::statBarView
   fillImage: {fileID: 1927037725}
-  statID: MP
+  statType: 1
   arcane: 1
   numberFont: {fileID: 0}
   paperColor: {r: 0.3, g: 0.3, b: 0.72, a: 1}
@@ -23343,7 +23357,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::statBarView
   fillImage: {fileID: 843272139}
-  statID: SD
+  statType: 2
   arcane: 0
   numberFont: {fileID: 0}
   paperColor: {r: 0.76, g: 0.11, b: 0.56, a: 1}

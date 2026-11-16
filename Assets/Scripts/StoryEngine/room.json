@@ -6,6 +6,10 @@
             "characterName": "旁白",
             "text": "你正处于自己的房间。{corpus.room}{is_frist_inter_room}[\"你看见床头柜上有一串锃亮的钥匙，上面标注着你的房号，这应该是房间的钥匙。如果不妥善保管的话，就又要麻烦巴兹尔先生了。\"]",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "3",
             "isEnd": false,
             "links": [
                 {
@@ -14,6 +18,7 @@
                         "op": "eq",
                         "right": "1"
                     },
+                    "jumpStoryID": "",
                     "jumpNodeID": "2"
                 },
                 {
@@ -22,6 +27,7 @@
                         "op": "eq",
                         "right": "0"
                     },
+                    "jumpStoryID": "",
                     "jumpNodeID": "3"
                 }
             ],
@@ -159,15 +165,21 @@
             "characterName": "塞莱特蕾雅",
             "text": "接下来要怎么做呢？",
             "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [
                 {
                     "optionText": "查看房间",
+                    "jumpStoryID": "",
                     "jumpNodeID": "4"
                 },
                 {
                     "optionText": "还是出去吧",
+                    "jumpStoryID": "",
                     "jumpNodeID": "5"
                 }
             ],
@@ -185,6 +197,9 @@
             "characterName": "塞莱特蕾雅",
             "text": "整理一下自己的东西吧...?",
             "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
             "nextNodeID": "15",
             "isEnd": false,
             "links": [],
@@ -200,10 +215,13 @@
         },
         {
             "nodeID": 15,
-            "characterName": "旁白",
-            "text": "你收拾了自己的行李，把没用的东西先丢到一旁。忙活了好一阵，终于把整个房间整理地井井有条。",
+            "characterName": "",
+            "text": "这里先暂时接room方便测试，后面再写新手任务引导",
             "artChanges": "",
-            "nextNodeID": "4",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "0",
             "isEnd": false,
             "links": [],
             "options": [],
@@ -219,19 +237,46 @@
             ]
         },
         {
+            "nodeID": 16,
+            "characterName": "",
+            "text": "",
+            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
             "nodeID": 4,
             "characterName": "旁白",
-            "text": "你环视了一圈房间，{corpus.room}\n你的床紧挨着一个破败的书桌，桌边有一个看起来十分华贵的落地镜。落地镜旁是一个古典风格的衣柜。{is_first_open_closet}[\"你说不定可以在衣柜里存放衣服和装备。\"]{!is_first_open_closet||is_closet_cleared}[\"如果要用衣柜的话，叫巴兹尔先生来清理一下比较好。\"]\n{corpus.roomEnvDescrip}",
+            "text": "你环视了一圈房间。{corpus.room}\n你的床紧挨着书桌，桌边有一个看起来十分华贵的落地镜。落地镜旁是一个古典风格的衣柜。{is_first_open_closet}[\"你说不定可以在衣柜里存放衣服和装备。\"]{!is_first_open_closet||is_closet_cleared}[\"如果要用衣柜的话，叫巴兹尔先生来清理一下比较好。\"]\n{corpus.roomEnvDescrip}",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [
                 {
                     "optionText": "看看衣柜和镜子",
+                    "jumpStoryID": "",
                     "jumpNodeID": "6"
                 },
                 {
                     "optionText": "看看书桌和床",
+                    "jumpStoryID": "",
                     "jumpNodeID": "7"
                 }
             ],
@@ -249,7 +294,10 @@
             "characterName": "塞莱特蕾雅",
             "text": "收拾收拾东西，出一趟门吧?",
             "artChanges": "seletrea_normal",
-            "nextStoryID": "hotel",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "town",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [],
@@ -267,19 +315,26 @@
             "characterName": "旁白",
             "text": "你{corpus.adv}走到了镜子和衣柜的前面。\n{corpus.roomEnvDescrip}",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [
                 {
                     "optionText": "还是回去吧。",
+                    "jumpStoryID": "",
                     "jumpNodeID": "4"
                 },
                 {
                     "optionText": "看看镜子里自己{stats.Beauty}的脸庞。",
+                    "jumpStoryID": "",
                     "jumpNodeID": "9"
                 },
                 {
                     "optionText": "打开衣柜。",
+                    "jumpStoryID": "",
                     "jumpNodeID": "10"
                 }
             ],
@@ -297,16 +352,17 @@
             "characterName": "旁白",
             "text": "你{corpus.adv}走到了书桌和床的夹缝间。\n{corpus.roomEnvDescrip}",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [
                 {
-                    "optionText": "在床边坐下",
+                    "optionText": "在床边坐下。",
+                    "jumpStoryID": "",
                     "jumpNodeID": "8"
-                },
-                {
-                    "optionText": "在书桌前坐下",
-                    "jumpNodeID": "17"
                 }
             ],
             "adjust": [],
@@ -323,6 +379,9 @@
             "characterName": "塞莱特蕾雅",
             "text": "哇呜~真的好累呀...",
             "artChanges": "seletrea_shy",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
             "nextNodeID": "12",
             "isEnd": false,
             "links": [],
@@ -341,11 +400,16 @@
             "characterName": "旁白",
             "text": "这是一张柔软的床铺。虽然比不上你在王都的寝宫，但总体来说还是不错。你看着柔软的床单和被褥，真想立刻扑上去把全身都放松。\n{corpus.roomEnvDescrip}你现在要休息吗？",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [],
             "options": [
                 {
-                    "optionText": "还是算了吧",
+                    "optionText": "还是算了吧。",
+                    "jumpStoryID": "",
                     "jumpNodeID": "13"
                 }
             ],
@@ -361,14 +425,19 @@
         {
             "nodeID": 9,
             "characterName": "旁白",
-            "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你的脸上浮现出一抹轻微的绯红。{is_first_mirror_today}[\"虽然有点害羞，但是你感觉你的状态回复了一些。\"]",
+            "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你的脸上浮现出一抹轻微的绯红。虽然有点害羞，但是你感觉你的状态回复了一些。",
             "artChanges": "seletrea_shy",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": true,
             "links": [],
             "options": [
                 {
                     "optionText": "差不多可以了。",
-                    "jumpNodeID": "16"
+                    "jumpStoryID": "",
+                    "jumpNodeID": "0"
                 }
             ],
             "adjust": [
@@ -400,13 +469,6 @@
             "money": 0,
             "addItem": [],
             "npcAdjust": [],
-            "adjustConditions": [
-                {
-                    "left": "flag.is_first_mirror_today",
-                    "op": "eq",
-                    "right": "true"
-                }
-            ],
             "isMask": true,
             "textRules": [
                 {
@@ -476,6 +538,10 @@
             "characterName": "塞莱特蕾雅",
             "text": "打开衣柜看看吧。",
             "artChanges": "seletrea_shocked",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
+            "nextNodeID": "",
             "isEnd": false,
             "links": [
                 {
@@ -484,6 +550,7 @@
                         "op": "eq",
                         "right": "0"
                     },
+                    "jumpStoryID": "",
                     "jumpNodeID": "11"
                 }
             ],
@@ -517,6 +584,9 @@
             "characterName": "旁白",
             "text": "拉开衣柜门，衣柜里面已经塞满了杂物。没有地方可以用来放东西了。",
             "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
             "nextNodeID": "14",
             "isEnd": false,
             "links": [],
@@ -537,6 +607,9 @@
             "characterName": "塞莱特蕾雅",
             "text": "还是先让巴兹尔先生来清理一下吧？",
             "artChanges": "seletrea_normal",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
             "nextNodeID": "0",
             "isEnd": false,
             "links": [],
@@ -555,102 +628,9 @@
             "characterName": "塞莱特蕾雅",
             "text": "虽然床很温暖，但是还是不要休息了吧？",
             "artChanges": "",
-            "nextNodeID": "0",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 16,
-            "characterName": "旁白",
-            "text": "你从镜子旁走开了。",
-            "artChanges": "",
-            "nextNodeID": "0",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": [
-                "is_first_mirror_today"
-            ]
-        },
-        {
-            "nodeID": 17,
-            "characterName": "旁白",
-            "text": "你在书桌前坐下。{temptation>=50}[\"窗外好像有人正透过玻璃在看你。\"]\n{corpus.roomEnvDescrip}",
-            "artChanges": "",
-            "nextNodeID": "18",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 18,
-            "characterName": "塞莱特蕾雅",
-            "text": "写点东西吧？",
-            "artChanges": "",
-            "nextNodeID": "19",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 19,
-            "characterName": "旁白",
-            "text": "这是一张很矮的书桌，坐在摇摇晃晃的椅子上让你十分不舒服。{corpus.roomEnvDescrip}\n{!flag.do_sth_at_desk}[\"你好像没有什么事情要做。\"]",
-            "artChanges": "",
-            "isEnd": false,
-            "links": [],
-            "options": [
-                {
-                    "optionText": "还是算了吧",
-                    "jumpNodeID": "20"
-                }
-            ],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 20,
-            "characterName": "塞莱特蕾雅",
-            "text": "好像没有什么事情要做呢...?",
-            "artChanges": "",
+            "jumpStoryID": "",
+            "jumpNodeID": "",
+            "nextStoryID": "",
             "nextNodeID": "0",
             "isEnd": false,
             "links": [],

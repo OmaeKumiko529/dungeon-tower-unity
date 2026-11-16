@@ -50,6 +50,8 @@ function detectJsonKind(value) {
   if (Array.isArray(value.equips) || Array.isArray(value.slots) || Array.isArray(value.effects)) return 'equip';
   if (Array.isArray(value.index) && Array.isArray(value.items)) return 'items';
   if (Array.isArray(value.npcs)) return 'npc';
+  //数值表：{ stats: [ { id, label, group, min, max, initial, levels, maxBonus, bodyKeyword } ] }
+  if (Array.isArray(value.stats) && value.stats.every((s) => s && typeof s === 'object' && !Array.isArray(s))) return 'statTable';
   return 'other';
 }
 
@@ -225,6 +227,27 @@ async function listSlots(projectRoot) {
     .sort((a, b) => a.slotID.localeCompare(b.slotID));
 }
 
+//项目装备库里的词条清单，供剧情条件 effect.<槽位ID>.<词条ID> 的校验用
+async function listEffects(projectRoot) {
+  projectRoot = projectRoot || PROJECT_ROOT;
+  const file = path.join(projectRoot, 'Assets', 'Scripts', 'FightEngine', 'equipLibrary.json');
+  let raw;
+  try {
+    raw = JSON.parse(await fsp.readFile(file, 'utf8'));
+  } catch (err) {
+    return [];
+  }
+  if (!raw || !Array.isArray(raw.effects)) return [];
+  return raw.effects
+    .filter((effect) => effect && typeof effect.effectID === 'string' && effect.effectID)
+    .map((effect) => ({
+      effectID: effect.effectID,
+      trigger: effect.trigger || '',
+      text: effect.text || ''
+    }))
+    .sort((a, b) => a.effectID.localeCompare(b.effectID));
+}
+
 //读取NPC表，返回 [{ npcID, npcName, values: [{ valueID, valueName }] }]（剧情 npcAdjust 的补全/校验用）
 async function listNpcs(projectRoot) {
   projectRoot = projectRoot || PROJECT_ROOT;
@@ -293,108 +316,117 @@ async function listCorpora(projectRoot) {
   return out.sort((a, b) => a.corpusID.localeCompare(b.corpusID));
 }
 
-// ── 剧情正文的关键字真值：直接读 C# 源码，面板不另抄一份 ──────────────
-// 读 playerStats.cs：StatType 的中文名、属性/技能清单、初始值、身体档位词表
-function parsePlayerStats(text) {
-  const out = { stats: [], attributes: [], skills: [], bodyLevels: {}, bodyDefaults: {}, max: {} };
-  if (typeof text !== 'string' || !text) return out;
+// ── 数值真值：Assets/Resources/statTable.json 是玩家数值的唯一数据源 ─────────
+// C# 侧 statLibrary.cs 读的就是这个文件；面板不再从 playerStats.cs 反解枚举/初始值/档位词，
+// 只做只读校验：有问题的条目跳过，问题文本进 meta.warnings。
+const STAT_GROUPS = ['resource', 'body', 'attribute', 'skill', 'special'];
 
-  //1. GetStatLabel 的 switch：case StatType.HP: return "生命";
-  //（跳过注释：只认真正的 `case StatType.X: return "…";`）
-  const labelFnAt = text.indexOf('GetStatLabel');
-  if (labelFnAt !== -1) {
-    const body = text.slice(labelFnAt, labelFnAt + 4000);
-    const re = /case\s+StatType\.(\w+)\s*:\s*return\s+"([^"]*)"/g;
-    let m;
-    while ((m = re.exec(body))) out.stats.push({ type: m[1], label: m[2] });
+function statInt(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.round(num) : null;
+}
+
+// 读 statTable.json 并校验：id 唯一（不区分大小写）、group 合法、min>=0、max>min、
+// initial 落在 [min,max]、levels 每档非空（建议 6 档）、bodyKeyword 全局唯一。
+function parseStatTable(text) {
+  const out = {
+    stats: [], statGroups: {}, bodyKeywords: {}, bodyLevels: {}, bodyDefaults: {},
+    defaults: {}, max: {}, warnings: []
+  };
+  const warnings = out.warnings;
+  STAT_GROUPS.forEach((group) => { out.statGroups[group] = []; });
+
+  let raw = null;
+  try {
+    raw = JSON.parse(typeof text === 'string' && text.trim() ? text : '{}');
+  } catch (err) {
+    warnings.push('statTable.json 解析失败：' + err.message);
+    return out;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    warnings.push('statTable.json 顶层不是对象');
+    return out;
+  }
+  if (!Array.isArray(raw.stats)) {
+    warnings.push('statTable.json 里没有 stats 数组');
+    return out;
   }
 
-  //2. 属性与技能的清单（顺序就是界面顺序）
-  const attrAt = text.indexOf('ATTRIBUTE_TYPES');
-  if (attrAt !== -1) {
-    const span = text.slice(attrAt, attrAt + 800);
-    const open = span.indexOf('{');
-    const close = span.indexOf('}', open);
-    if (open !== -1 && close !== -1) {
-      out.attributes = (span.slice(open + 1, close).match(/StatType\.(\w+)/g) || []).map((s) => s.slice(9));
+  const seenIDs = {};
+  const seenKeywords = {};
+  raw.stats.forEach((item, index) => {
+    const at = 'statTable.json stats[' + (index + 1) + ']';
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      warnings.push(at + ' 不是对象，已跳过');
+      return;
     }
-  }
-  const skillAt = text.indexOf('SKILL_TYPES');
-  if (skillAt !== -1) {
-    const span = text.slice(skillAt, skillAt + 800);
-    const open = span.indexOf('{');
-    const close = span.indexOf('}', open);
-    if (open !== -1 && close !== -1) {
-      out.skills = (span.slice(open + 1, close).match(/StatType\.(\w+)/g) || []).map((s) => s.slice(9));
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    if (!id) {
+      warnings.push(at + ' 的 id 为空，已跳过');
+      return;
     }
-  }
-
-  //3. 默认初始值：getDefaultStatValue 的 switch，没写的分支就是 default（现在的下限 1）
-  const defAt = text.indexOf('getDefaultStatValue');
-  const defaults = {};
-  if (defAt !== -1) {
-    const body = text.slice(defAt, defAt + 2000);
-    const re = /case\s+StatType\.(\w+)\s*:\s*return\s+(-?\d+)\s*;/g;
-    let m;
-    while ((m = re.exec(body))) defaults[m[1]] = Number(m[2]);
-    const defM = /default\s*:\s*return\s+(-?\d+)\s*;/.exec(body);
-    out.defaultValue = defM ? Number(defM[1]) : 1; //所有数值下限 1
-  }
-
-  //4. 上限
-  const maxAttr = /ATTRIBUTE_MAX\s*=\s*(-?\d+)/.exec(text);
-  const maxSkill = /SKILL_MAX\s*=\s*(-?\d+)/.exec(text);
-  out.max.attribute = maxAttr ? Number(maxAttr[1]) : null;
-  out.max.skill = maxSkill ? Number(maxSkill[1]) : null;
-
-  //5. 身体档位词表：CHEST_LEVELS = { "", "平坦的", ... }（第 0 位空串占位，下标 = 档位数字 1~N）；默认档位来自 Awake 里的 EnsureBodyStat(StatType.Chest, 3)
-  //容貌也有一份同样格式的词表 BEAUTY_LEVELS（它是普通属性，默认档位走 getDefaultStatValue）
-  //（注释里也会提到这几个名字，所以要找 `string[] CHEST_LEVELS` 的声明处）
-  const levelNames = { Chest: 'CHEST_LEVELS', Butt: 'BUTT_LEVELS', Beauty: 'BEAUTY_LEVELS' };
-  Object.keys(levelNames).forEach((type) => {
-    const name = levelNames[type];
-    const decl = new RegExp('string\\[\\]\\s*' + name + '\\s*=');
-    const declAt = decl.exec(text);
-    if (!declAt) return;
-    const at = declAt.index;
-    const span = text.slice(at, text.indexOf('};', at) + 1);
-    const open = span.indexOf('{');
-    const close = span.lastIndexOf('}');
-    if (open === -1 || close === -1) return;
-    const levels = (span.slice(open + 1, close).match(/"([^"]*)"/g) || []).map((s) => s.slice(1, -1));
-    if (levels.length) out.bodyLevels[type] = levels;
-  });
-  const bodyDefaultRe = /EnsureBodyStat\(\s*StatType\.(\w+)\s*,\s*(\d+)\s*\)/g;
-  let bm;
-  while ((bm = bodyDefaultRe.exec(text))) out.bodyDefaults[bm[1]] = Number(bm[2]);
-  const bodyMax = /BODY_LEVEL_MAX\s*=\s*(-?\d+)/.exec(text);
-  out.max.body = bodyMax ? Number(bodyMax[1]) : null;
-
-  //6. 把属性和技能的默认值挂回去
-  out.attributes = out.attributes.map((type) => ({ type, label: (out.stats.find((s) => s.type === type) || {}).label || type, value: defaults[type] !== undefined ? defaults[type] : out.defaultValue }));
-  out.skills = out.skills.map((type) => ({ type, label: (out.stats.find((s) => s.type === type) || {}).label || type, value: defaults[type] !== undefined ? defaults[type] : out.defaultValue }));
-
-  //7. 枚举清单：StatType 的声明顺序就是下拉框的顺序，GetStatLabel 的值已经挂在 out.stats 上
-  //（引擎里 Enum.TryParse 不区分大小写，所以校验时统一按小写比）
-  out.enum = [];
-  const enumAt = text.indexOf('enum StatType');
-  if (enumAt !== -1) {
-    const open = text.indexOf('{', enumAt);
-    const close = text.indexOf('}', open);
-    if (open !== -1 && close !== -1) {
-      const body = text.slice(open + 1, close).replace(/\/\/[^\n\r]*/g, '');
-      out.enum = (body.match(/[A-Za-z_]\w*/g) || []);
+    if (seenIDs[id.toLowerCase()]) {
+      warnings.push(at + ' 的 id「' + id + '」重复（id 不区分大小写），已跳过');
+      return;
     }
-  }
-  //枚举里没解析出来时退回 GetStatLabel 认到的顺序
-  if (!out.enum.length) out.enum = out.stats.map((s) => s.type);
+    seenIDs[id.toLowerCase()] = true;
 
-  //8. 每个数值的初始值：HP/MP/SD/身体档位 + 属性 + 技能，没写分支的就是 default
-  out.defaults = {};
-  out.enum.forEach((type) => {
-    if (defaults[type] !== undefined) out.defaults[type] = defaults[type];
-    else if (out.bodyDefaults[type] !== undefined) out.defaults[type] = out.bodyDefaults[type];
-    else out.defaults[type] = out.defaultValue;
+    const label = typeof item.label === 'string' ? item.label.trim() : '';
+    if (!label) warnings.push(at + '（' + id + '）的 label 为空，面板和游戏里会显示成 id');
+    const group = typeof item.group === 'string' ? item.group.trim() : '';
+    if (STAT_GROUPS.indexOf(group) === -1) {
+      warnings.push(at + '（' + id + '）的 group「' + group + '」不合法，只能是 ' + STAT_GROUPS.join('/'));
+    }
+    const min = statInt(item.min);
+    const max = statInt(item.max);
+    const initial = statInt(item.initial);
+    if (min === null) warnings.push(at + '（' + id + '）的 min 不是整数');
+    else if (min < 0) warnings.push(at + '（' + id + '）的 min 不能小于 0');
+    if (max === null) warnings.push(at + '（' + id + '）的 max 不是整数');
+    else if (min !== null && max <= min) warnings.push(at + '（' + id + '）的 max 必须大于 min');
+    if (initial === null) warnings.push(at + '（' + id + '）的 initial 不是整数');
+    else if (min !== null && max !== null && (initial < min || initial > max)) {
+      warnings.push(at + '（' + id + '）的 initial ' + initial + ' 超出 [' + min + ',' + max + ']');
+    }
+
+    const levels = Array.isArray(item.levels)
+      ? item.levels.map((word) => (typeof word === 'string' ? word.trim() : String(word === undefined || word === null ? '' : word)))
+      : [];
+    if (levels.length) {
+      levels.forEach((word, i) => {
+        if (!word) warnings.push(at + '（' + id + '）的 levels[' + (i + 1) + '] 为空');
+      });
+      if (levels.length !== 6) warnings.push(at + '（' + id + '）有 ' + levels.length + ' 档档位词（一般 6 档）');
+    }
+
+    const keyword = typeof item.bodyKeyword === 'string' ? item.bodyKeyword.trim() : '';
+    if (keyword && seenKeywords[keyword.toLowerCase()]) {
+      warnings.push(at + '（' + id + '）的 bodyKeyword「' + keyword + '」和 ' + seenKeywords[keyword.toLowerCase()] + ' 重复，已忽略');
+    } else if (keyword) {
+      seenKeywords[keyword.toLowerCase()] = id;
+      out.bodyKeywords[keyword] = id;
+      if (levels.length) out.bodyLevels[keyword] = levels.slice();
+      if (initial !== null) out.bodyDefaults[keyword] = initial;
+    }
+    if (group === 'body' && !keyword) {
+      warnings.push(at + '（' + id + '）是 body 数值但没有 bodyKeyword，正文里没法用 {body.X} 取它的档位词');
+    }
+
+    const stat = {
+      id,
+      label: label || id,
+      group: STAT_GROUPS.indexOf(group) === -1 ? 'special' : group,
+      min: min === null ? 0 : min,
+      max: max === null ? 0 : max,
+      initial: initial === null ? 0 : initial,
+      levels,
+      maxBonus: item.maxBonus === true,
+      bodyKeyword: keyword
+    };
+    out.stats.push(stat);
+    if (out.statGroups[stat.group]) out.statGroups[stat.group].push(id);
+    out.defaults[id] = stat.initial;
+    out.max[id] = stat.max;
   });
 
   return out;
@@ -463,6 +495,8 @@ function parseStoryKeywords(text) {
   out.kinds.cond = /resolveInlineConditions\s*\(/.test(body);
   //抽牌结果：text.Contains("{card.") / text.Contains("{card}") + Regex.Replace(@"\{card\.(\d+)\}")
   out.kinds.card = /Contains\(\s*"\{card/.test(body) || /\\\{card\\\./.test(body);
+  //诱惑值：text.Contains("{temptation}") / text.Replace("{temptation}", …)
+  out.kinds.temptation = /Contains\(\s*"\{temptation\}"/.test(body) || /Replace\(\s*"\{temptation\}"/.test(body);
 
   //给前端用的清单：只列引擎真的支持的那几种
   if (out.kinds.roll) {
@@ -496,6 +530,14 @@ function parseStoryKeywords(text) {
       desc: '条件为真才显示 [] 里的文字，为假整段消失；条件里可写 flag、数值名（可加 .max / %）、投骰变量、gold、装备槽位、equip.槽位ID == "装备ID"'
     });
   }
+  if (out.kinds.temptation) {
+    out.placeholders.push({
+      token: '{temptation}',
+      kind: 'temptation',
+      source: 'temptationSystem.Current · storyEngine.resolvePlaceholders（{temptation}）',
+      desc: '玩家当前的诱惑值（纯数字，初始值到上限之间）；条件里仍写 Temptation >= N'
+    });
+  }
   if (out.kinds.card) {
     out.placeholders.push({
       token: '{card}',
@@ -507,49 +549,99 @@ function parseStoryKeywords(text) {
   return out;
 }
 
-// 把两个源码文件合成面板要的关键字数据
+// ── 抽牌牌面表：读 drawCard.cs 的 cardTable 初始化，面板补全/校验用 ──────
+// 返回 [{ cardName, displayName, facePath }]；读不到返回 []
+function parseCards(text) {
+  const out = [];
+  if (!text) return out;
+  //只看 cardTable 初始化那一段，别把别处 new cardFace 的调试代码算进来
+  let body = text;
+  const decl = text.indexOf('cardTable');
+  if (decl !== -1) {
+    const end = text.indexOf('};', decl);
+    if (end !== -1) body = text.slice(decl, end);
+  }
+  const field = (src, name) => {
+    const m = new RegExp(name + '\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"').exec(src);
+    return m ? m[1].replace(/\\"/g, '"') : '';
+  };
+  const re = /new\s+cardFace\s*\{([^}]*)\}/g;
+  let m;
+  while ((m = re.exec(body)) !== null) {
+    const cardName = field(m[1], 'cardName').trim();
+    if (!cardName) continue;
+    out.push({
+      cardName,
+      displayName: field(m[1], 'displayName').trim(),
+      facePath: field(m[1], 'facePath').trim()
+    });
+  }
+  return out;
+}
+
+//读取 drawCard.cs 的牌面表，返回 [{ cardName, displayName, facePath }]
+async function listCards(projectRoot) {
+  projectRoot = projectRoot || PROJECT_ROOT;
+  const file = path.join(projectRoot, 'Assets', 'Scripts', 'UI', 'drawCard.cs');
+  let text;
+  try {
+    text = await fsp.readFile(file, 'utf8');
+  } catch (err) {
+    return [];
+  }
+  return parseCards(text);
+}
+
+// 把 statTable.json 与引擎源码合成面板要的 meta
+// 数值唯一数据源是 Assets/Resources/statTable.json（C# 侧 statLibrary.cs 读同一个文件）
 async function readStoryMeta(projectRoot) {
   projectRoot = projectRoot || PROJECT_ROOT;
-  const statsFile = path.join(projectRoot, 'Assets', 'Scripts', 'UI', 'playerStats.cs');
+  const statTableFile = path.join(projectRoot, 'Assets', 'Resources', 'statTable.json');
   const engineFile = path.join(projectRoot, 'Assets', 'Scripts', 'StoryEngine', 'storyEngine.cs');
-  let statsText = '';
+  let statText = '';
   let engineText = '';
   const warnings = [];
   try {
-    statsText = await fsp.readFile(statsFile, 'utf8');
+    statText = await fsp.readFile(statTableFile, 'utf8');
   } catch (err) {
-    warnings.push('读不到 playerStats.cs：' + err.message);
+    warnings.push('读不到 Assets/Resources/statTable.json：' + err.message);
   }
   try {
     engineText = await fsp.readFile(engineFile, 'utf8');
   } catch (err) {
     warnings.push('读不到 storyEngine.cs：' + err.message);
   }
-  const stats = parsePlayerStats(statsText);
-  if (!stats.stats.length) warnings.push('playerStats.cs 里没找到 GetStatLabel 的中文名');
-  if (!Object.keys(stats.bodyLevels).length) warnings.push('playerStats.cs 里没找到 CHEST_LEVELS / BUTT_LEVELS / BEAUTY_LEVELS');
+  const table = parseStatTable(statText);
+  table.warnings.forEach((text) => warnings.push(text));
   const keywords = parseStoryKeywords(engineText);
   //flag 登记表与语料库：面板补全/校验/卡片摘要用（都可以没有，缺了不报警告）
   const flags = await listFlags(projectRoot);
   const corpora = await listCorpora(projectRoot);
+  //抽牌牌面表：drawCard.cs 的 cardTable（剧情节点 drawCards 指定结果用）
+  const cards = await listCards(projectRoot);
+  const statTypes = table.stats.map((stat) => stat.id);
   return {
-    ok: true,
-    stats: stats.stats,
-    //StatType 枚举的完整顺序（下拉框 / 条件判断 / 校验都用它，不再在 schema 里抄一份）
-    statTypes: stats.enum,
-    attributes: stats.attributes,
-    skills: stats.skills,
-    bodyLevels: stats.bodyLevels,
-    bodyDefaults: stats.bodyDefaults,
-    //各数值的初始值（判定的 against 目标粗估用）
-    defaults: stats.defaults,
-    max: stats.max,
+    ok: statTypes.length > 0,
+    stats: table.stats,
+    statGroups: table.statGroups,
+    bodyKeywords: table.bodyKeywords,
+    //兼容旧字段：数值名清单 / 属性 / 技能都由 statTable 推导
+    statTypes,
+    attributes: table.statGroups.attribute.slice(),
+    skills: table.statGroups.skill.slice(),
+    bodyLevels: table.bodyLevels,
+    bodyDefaults: table.bodyDefaults,
+    //各数值的初始值/上限（判定 against 的粗估、编辑页提示用）
+    defaults: table.defaults,
+    max: table.max,
     keywords,
     //条件出边的比较符：storyEngine.compareValue 的 switch 认哪些写法
     condOps: parseCompareOps(engineText, keywords),
     slots: await listSlots(projectRoot),
+    effects: await listEffects(projectRoot),
     flags,
     corpora,
+    cards,
     warnings
   };
 }
@@ -985,4 +1077,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, listen, start, listJsonFiles, detectJsonKind, listArtIds, listStories, listEquips, listSlots, listNpcs, listFlags, listCorpora, readStoryMeta, parsePlayerStats, parseStoryKeywords, parseCompareOps, syncEquipIndex, safeResolve, PROJECT_ROOT, PANEL_ROOT };
+module.exports = { createServer, listen, start, listJsonFiles, detectJsonKind, listArtIds, listStories, listEquips, listSlots, listEffects, listNpcs, listFlags, listCorpora, listCards, parseCards, readStoryMeta, parseStatTable, STAT_GROUPS, parseStoryKeywords, parseCompareOps, syncEquipIndex, safeResolve, PROJECT_ROOT, PANEL_ROOT };

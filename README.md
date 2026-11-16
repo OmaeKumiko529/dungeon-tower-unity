@@ -79,9 +79,11 @@ dungeon-tower-unity/
 | `money` | int | 金钱增减，正数加、负数扣、0 不处理 |
 | `addItem` | array | 发放物品 / 装备，可带 flag 条件 |
 | `npcAdjust` | array | 修改 NPC 下属数值 |
+| `adjustConditions` | array | 调整条件：全部满足才结算 `adjust` / `money` / `addItem` / `npcAdjust`，见 2.7 |
 | `isMask` | bool | 立绘遮罩 |
 | `drawCard` | bool | 正文播完按回车播抽牌动画，见 2.11 |
 | `quality` | int | 抽牌张数（`<= 0` 或不填按 1 张），配 `drawCard` |
+| `drawCards` | string[] | 指定抽牌结果，见 2.11 |
 | `roll` | object | 本节点投骰 |
 | `check` | object | 判定五档，见 2.7 |
 | `links` | array | 条件出边，见 2.5 |
@@ -110,12 +112,13 @@ home     剧情 home 的第一个节点（nodeID 0）
 进入节点
   → jump 系列（jumpStoryID / jumpNodeID 配了就直接跳走，后面的都不执行）
   → setFlags / clearFlags
+  → 调整条件（adjustConditions 配了且全部满足才继续，否则跳过接下来的四类调整）
   → adjust（先穿装备、再改数值，装备的 mods 会参与上限重算）
   → money
   → addItem（读 flag 条件，条件不满足静默跳过）
   → npcAdjust
   → 选文案：textRules 从上往下取第一条条件全满足的规则，没有就用节点自己的 text
-  → 替换关键字（{roll} / {body.*} / {equip.*} / {gold} / {corpus.*}）
+  → 替换关键字（{roll} / {body.*} / {equip.*} / {gold} / {temptation} / {corpus.*}）
   → 求值内联条件段 {条件}["文本"]
   → 写正文
 等玩家按回车
@@ -203,6 +206,15 @@ ratio <= 0.85  失败
 
 `equipID` 非空就按「穿到该装备的槽位上」处理（同槽位直接替换），此时 `stat` / `value` / `min` 都不看。`min` 是这次修改后的下限。
 
+节点可以配 `adjustConditions`（数组）给整组调整加触发条件：全部满足才结算 `adjust` / `money` / `addItem` / `npcAdjust`，不满足就四类一起跳过；不填或空数组 = 总是结算。条件和 `links[].condition` 是同一种写法（`left` / `op` / `right`，左右两边可填数值名、暗骰结果变量、`flag.xxx` 或数字）：
+
+```json
+"adjustConditions": [
+    { "left": "flag.met_basil", "op": "eq", "right": "1" },
+    { "left": "HP", "op": "gte", "right": "50" }
+]
+```
+
 ### 2.8 选项
 
 ```json
@@ -249,6 +261,7 @@ flag 是全局布尔标记，必须在 `flagLibrary.json` 里登记，引擎开�
 | `{body.chest}` / `{body.butt}` | 当前身体档位的词（`playerStats` 的档位词表） |
 | `{equip.hand.weapon}` | 该槽位当前穿着的装备显示名；槽位空着时原样保留并警告 |
 | `{gold}` | 当前金币数（纯数字） |
+| `{temptation}` | 当前诱惑值（纯数字，0~上限；来源是 `temptationSystem.Current`） |
 | `{corpus.xxx}` | 从这条随机语料里抽一句 |
 | `{card}` / `{card.count}` / `{card.N}` | 抽牌结果：全部牌名 / 张数 / 第 N 张，见 2.11 |
 
@@ -274,11 +287,23 @@ flag 是全局布尔标记，必须在 `flagLibrary.json` 里登记，引擎开�
 | --- | --- | --- |
 | `drawCard` | bool | `true` = 正文播完按回车触发抽牌动画 |
 | `quality` | int | 抽牌张数；`<= 0` 或不填按 1 张处理 |
+| `drawCards` | string[] | 指定抽牌结果：按顺序固定第 1、2… 张，写 `cardName` 或 `displayName` 都行（不区分大小写） |
 
 ```json
 { "nodeID": 30, "characterName": "旁白", "text": "她摊开一副牌，示意你抽一张。", "drawCard": true, "quality": 1, "nextNodeID": "31" }
 { "nodeID": 31, "characterName": "旁白", "text": "牌面朝上：{card}。这张是第 {card.count} 张。" }
 ```
+
+要固定抽牌结果（剧情/调试用）就再加 `drawCards`：
+
+```json
+{ "nodeID": 40, "text": "你抽到了那张早就选好的牌。", "drawCard": true, "quality": 2, "drawCards": ["PurityXI", "JusticeX"] }
+{ "nodeID": 41, "text": "第一张 {card.1}，第二张 {card.2}。" }
+```
+
+- `drawCards[i]` 固定第 i+1 张牌；留空字符串、写错牌名或数组比 `quality` 短的位置照常随机。
+- 指定的牌在这一轮里不会重复出现；`quality` 比数组短时按「`quality` 与数组长度的较大值」抽，保证指定的牌都能出现。
+- 牌名写错时引擎会在 Console 打一条 `drawCard:` 开头的警告，并把那一张改成随机，不会报错卡住。
 
 抽牌结果在**后面的节点**正文里用占位符取：
 

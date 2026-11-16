@@ -42,6 +42,12 @@
         suppressClick: false,
         //是否自动缩放：开着一进来就把整张图缩到刚好放得下
         autoZoom: true,
+        //浏览器量到的卡片真实高度：{ 节点下标: 像素 }。排版估的只按字符折行，
+        //标签换行、行内关键字高亮、字体回退都会让内容比估的高，量一遍再回灌排版，
+        //卡片的框就一定能包住里面的元素（见 measureCards）
+        heights: {},
+        //脏标记：节点内容变了才需要重新量卡片高度（拖动/缩放/选中不用量，省得每帧读 DOM）
+        measureDirty: true,
         //窗口高度（给画布高度自适应用；0 表示还没量到，退回 CSS 默认高度）
         viewportHeight: (typeof window !== 'undefined' && window.innerHeight) || 0,
         //节点搜索框里的字
@@ -64,7 +70,7 @@
         return (this.ruleCtx && this.ruleCtx.flagOptions) || [];
       },
       chart: function () {
-        return L.layout(this.nodes, { positions: this.positions });
+        return L.layout(this.nodes, { positions: this.positions, heights: this.heights });
       },
       selected: function () {
         if (this.selectedIndex < 0) return null;
@@ -108,7 +114,11 @@
     watch: {
       //节点被删掉时，别让抽屉指向不存在的下标
       nodes: {
+        //深监听：抽屉里改正文 / 标签字段时也要重新量卡片高度
+        deep: true,
         handler: function (list) {
+          //内容变了：下一次重绘后重新量卡片高度
+          this.measureDirty = true;
           //换了剧情文件（数组是新对象）就把画布位置归零，免得一打开就是空白
           if (list !== this.lastNodes) {
             this.lastNodes = list;
@@ -124,17 +134,30 @@
       window.addEventListener('keydown', this.onKeyDown, true);
       window.addEventListener('mousedown', this.onWindowMouseDown, true);
       window.addEventListener('resize', this.onViewportResize);
-      //第一次进来：整张图缩放到刚好放得下（intro2 那种长剧情直接看到全貌）
+      //第一次进来：先量一遍卡片真实高度，再整张图缩放到刚好放得下
       var self = this;
-      if (this.$nextTick) this.$nextTick(function () { self.fit(); });
-      else this.fit();
+      if (this.$nextTick) this.$nextTick(function () { self.measureCards(); self.fit(); });
+      else { this.measureCards(); this.fit(); }
+      //等字体加载完再量一次：字体回退时行高/折行会变，卡片高度也会跟着变
+      if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (self.measureCards) self.measureCards();
+        });
+      }
       //视口尺寸变了（切到「节点」页签 / 打开抽屉让位 / 拉窗口）就重新适应并居中
       if (typeof ResizeObserver !== 'undefined' && this.$refs && this.$refs.scroll) {
         this.observer = new ResizeObserver(function () {
+          //从隐藏页签切回来时视口才有尺寸：先补量一次卡片高度，再适应
+          self.measureDirty = true;
+          self.measureCards();
           if (self.autoZoom) self.fit();
         });
         this.observer.observe(this.$refs.scroll);
       }
+    },
+    //节点内容变化后的那次重绘完成时，重新量一遍卡片高度（正文/标签/规则变了，外框要跟着变）
+    updated: function () {
+      if (this.measureDirty) this.measureCards();
     },
     beforeUnmount: function () {
       if (this.observer) { this.observer.disconnect(); this.observer = null; }
@@ -509,6 +532,61 @@
           h: Math.round(maxY - minY)
         };
       },
+      //量每张卡片真实的内容高度（标题行 + 正文 + 标签行 + 内边距/描边），
+      //回灌给 storyLayout.layout 的 opts.heights。排版只按字符数估行数，
+      //标签折成两行、行内关键字高亮、字体回退时都会估小，卡片框就包不住内容。
+      //量完只在高度有变化时才写回，避免渲染循环。
+      measureCards: function () {
+        var scroll = this.$refs && this.$refs.scroll;
+        if (!scroll || !scroll.querySelectorAll) return;
+        var cards = scroll.querySelectorAll('.sg-card');
+        if (!cards.length) return;
+        //页签藏起来 / 父级 display:none 时量到的全是 0，这时候别拿 0 去改排版
+        if (!scroll.clientHeight || !cards[0].offsetHeight) return;
+        var items = (this.chart && this.chart.items) || [];
+        var byIndex = {};
+        var i;
+        for (i = 0; i < items.length; i++) byIndex[String(items[i].index)] = items[i];
+        var next = {};
+        var changed = false;
+        for (i = 0; i < cards.length; i++) {
+          var el = cards[i];
+          var it = byIndex[String(el.getAttribute('data-index'))];
+          if (!it) continue;
+          var cs = window.getComputedStyle(el);
+          var padT = parseFloat(cs.paddingTop) || 0;
+          var padB = parseFloat(cs.paddingBottom) || 0;
+          var bdT = parseFloat(cs.borderTopWidth) || 0;
+          var bdB = parseFloat(cs.borderBottomWidth) || 0;
+          var gap = parseFloat(cs.rowGap) || parseFloat(cs.gap) || 0;
+          var total = padT + padB + bdT + bdB;
+          var kids = 0;
+          for (var c = 0; c < el.children.length; c++) {
+            var child = el.children[c];
+            if (child.offsetParent === null && child.offsetHeight === 0) continue;
+            //scrollHeight 用来兜住「被压缩/溢出」的子元素，取两者大的那个
+            total += Math.max(child.offsetHeight || 0, child.scrollHeight || 0);
+            kids++;
+          }
+          if (kids > 1) total += gap * (kids - 1);
+          //+1 兜底：ceil 之后留 1px，避免亚像素行高把最后一行切边
+          var h = Math.ceil(total) + 1;
+          next[String(it.index)] = h;
+          var old = this.heights ? this.heights[String(it.index)] : undefined;
+          if (typeof old !== 'number' || Math.abs(old - h) >= 1) changed = true;
+        }
+        if (!changed) {
+          this.measureDirty = false;
+          return;
+        }
+        this.measureDirty = false;
+        this.heights = next;
+        var self = this;
+        this.$nextTick(function () {
+          //卡片变高后整张图也变高：自动缩放模式下重新适应一次
+          if (self.autoZoom) self.fit();
+        });
+      },
       //整张图缩放到刚好放进视口：按真实内容边界算（几乎包裹所有元素），
       //图大时能一直缩到 0.05，拖到负坐标的部分也能一起框进来
       fit: function () {
@@ -632,13 +710,15 @@
       tags: function (node) {
         var n = node || {};
         var tags = [];
-        if (n.roll) tags.push({ kind: 'roll', text: '投 ' + (n.roll.q || 1) + 'D' + (n.roll.d || 6) });
+        if (n.roll) tags.push({ kind: 'roll', text: '暗骰 ' + (n.roll.q || 1) + 'D' + (n.roll.d || 6) });
         //选项比判定/结束先弹，标签放在它们前面
         if (Array.isArray(n.options) && n.options.length) tags.push({ kind: 'option', text: '选项 ' + n.options.length });
         if (n.check) tags.push({ kind: 'check', text: '判定 ' + (n.check.against || '?') });
-        if (Array.isArray(n.adjust) && n.adjust.length) tags.push({ kind: 'stat', text: '数值 ' + n.adjust.length });
-        if (n.money) tags.push({ kind: 'money', text: (n.money > 0 ? '金币 +' : '金币 ') + n.money });
-        if (Array.isArray(n.addItem) && n.addItem.length) tags.push({ kind: 'item', text: '物品 ' + n.addItem.length });
+        var adjustCount = (Array.isArray(n.adjust) ? n.adjust.length : 0) +
+          (Array.isArray(n.addItem) ? n.addItem.length : 0) +
+          (Array.isArray(n.npcAdjust) ? n.npcAdjust.length : 0) +
+          (n.money ? 1 : 0);
+        if (adjustCount) tags.push({ kind: 'adjust', text: '调整 ' + adjustCount });
         if (Array.isArray(n.textRules) && n.textRules.length) {
           //文案标签上带第一条规则的条件摘要，一眼看出这个节点按什么条件变语气
           var fmt = window.PanelTextRuleFormat;
@@ -646,11 +726,15 @@
           tags.push({ kind: 'text', text: '文案 ' + n.textRules.length + (summary ? ' · ' + summary : '') });
         }
         if (n.isMask) tags.push({ kind: 'mask', text: '遮罩' });
-        if (n.drawCard) tags.push({ kind: 'draw', text: '抽牌' + (n.quality > 1 ? ' ' + n.quality + ' 张' : '') });
-        if (n.jumpStoryID || n.jumpNodeID) tags.push({ kind: 'jump', text: '立即跳' });
-        if (n.nextStoryID || n.nextNodeID) tags.push({ kind: 'next', text: '回车跳' });
-        if (Array.isArray(n.links) && n.links.length) tags.push({ kind: 'link', text: '条件 ' + n.links.length });
-        if (n.isEnd) tags.push({ kind: 'end', text: '结束' });
+        if (n.drawCard) {
+          var fixedNames = Array.isArray(n.drawCards) ? n.drawCards.filter(function (name) { return name; }) : [];
+          var drawCount = fixedNames.length > (n.quality || 0) ? fixedNames.length : (n.quality || 1);
+          tags.push({ kind: 'draw', text: '占卜 ' + drawCount + ' 张' + (fixedNames.length ? '（指定 ' + fixedNames.length + ' 张）' : '') });
+        }
+        if (n.jumpStoryID || n.jumpNodeID) tags.push({ kind: 'jump', text: '即时跳' });
+        if (n.nextStoryID || n.nextNodeID) tags.push({ kind: 'next', text: '播完跳' });
+        if (Array.isArray(n.links) && n.links.length) tags.push({ kind: 'link', text: '分支 ' + n.links.length });
+        if (n.isEnd) tags.push({ kind: 'end', text: '显式结束' });
         return tags;
       },
       extraKeys: function (obj) {
@@ -670,7 +754,7 @@
           '<span class="muted">点卡片在右边抽屉里编辑，按住卡片能拖动位置，中键拖动画布，滚轮缩放，箭头就是剧情走向（虚线 = 跳去别的剧情文件 / 填错的目标）</span>' +
           '<span class="sg-actions">' +
             '<span class="sg-search">' +
-              '<input v-model="search" placeholder="搜索节点 #ID/说话人/正文" @input="runSearch" @keydown.enter.prevent="nextHit" @keydown.esc.prevent="clearSearch">' +
+              '<input v-model="search" placeholder="搜索节点 #ID/角色/正文" @input="runSearch" @keydown.enter.prevent="nextHit" @keydown.esc.prevent="clearSearch">' +
             '</span>' +
             '<span v-if="hits.length" class="sg-hit">' +
               '命中 <strong>{{ hits.length }}</strong> 个' +
@@ -687,7 +771,7 @@
           '</span>' +
         '</div>' +
         '<div v-if="linkingFrom" class="sg-linking">' +
-          '正在连接：点一下要接到的节点，就建好「回车跳」（源 #{{ linkingFrom.nodeID }}）' +
+          '正在连接：点一下要接到的节点，就建好「播完跳」（源 #{{ linkingFrom.nodeID }}）' +
           '<button type="button" @click="cancelLink">取消（Esc）</button>' +
         '</div>' +
         '<div class="sg-scroll" ref="scroll" :class="{ panning: !!panning }" :style="[scrollStyle, gridStyle]"' +
@@ -712,7 +796,7 @@
                   '</div>' +
                 '</div>' +
               '</template>' +
-              '<div v-for="it in chart.items" :key="it.index" class="sg-card" :title="cardTitle(it.node)" :class="{ sel: selectedIndex === it.index, encounter: !!(it.node && it.node.check), orphan: it.orphan, linkable: !!linkingFrom, linking: !!linkingFrom && linkingFrom === it.node, manual: it.manual, dragging: !!drag && drag.nodeID === it.nodeID && drag.moved, hit: isHit(it) }" :style="cardStyle(it)" @click="onCardClick(it)" @pointerdown="onCardDown(it, $event)" @contextmenu.prevent.stop="onNodeMenu(it, $event)">' +
+              '<div v-for="it in chart.items" :key="it.index" class="sg-card" :title="cardTitle(it.node)" :class="{ sel: selectedIndex === it.index, encounter: !!(it.node && it.node.check), orphan: it.orphan, linkable: !!linkingFrom, linking: !!linkingFrom && linkingFrom === it.node, manual: it.manual, dragging: !!drag && drag.nodeID === it.nodeID && drag.moved, hit: isHit(it) }" :style="cardStyle(it)" :data-index="it.index" @click="onCardClick(it)" @pointerdown="onCardDown(it, $event)" @contextmenu.prevent.stop="onNodeMenu(it, $event)">' +
                 '<div class="sg-card-head">' +
                   '<span class="sg-id">#{{ it.nodeID === null ? \'?\' : it.nodeID }}</span>' +
                   '<span class="sg-name">{{ (it.node && it.node.characterName) || \'旁白\' }}</span>' +
@@ -742,16 +826,16 @@
           '<div class="sg-menu-title">{{ menu.title }}</div>' +
           '<button v-if="menu.kind === \'blank\'" type="button" @click="addNode">新增节点</button>' +
           '<button v-if="menu.kind === \'node\'" type="button" @click="addLinearNode">在后面添加线性节点</button>' +
-          '<button v-if="menu.kind === \'node\' && menu.noOut" type="button" @click="startLink" title="进入连接状态，再点目标节点就建好回车跳">挤出节点</button>' +
+          '<button v-if="menu.kind === \'node\' && menu.noOut" type="button" @click="startLink" title="进入连接状态，再点目标节点就建好播完跳">挤出节点</button>' +
           '<button v-if="menu.kind === \'node\'" type="button" class="danger" @click="removeNode">删除节点</button>' +
-          '<button v-else-if="menu.kind === \'edge\'" type="button" :disabled="!menu.canDisconnect" :title="menu.canDisconnect ? \'删掉这条连接（顺读线会改成「本节点播完就结束」）\' : \'判定五档是 check 的必填项，请到抽屉里改\'" @click="disconnectEdge">断开连接</button>' +
-          '<button v-if="menu.kind === \'edge\' && menu.canCondition" type="button" @click="openCondition">添加条件连接</button>' +
+          '<button v-else-if="menu.kind === \'edge\'" type="button" :disabled="!menu.canDisconnect" :title="menu.canDisconnect ? \'删掉这条连接（顺读线会改成「本节点播完就停下」）\' : \'判定五档是判定的必填项，请到抽屉里改\'" @click="disconnectEdge">断开连接</button>' +
+          '<button v-if="menu.kind === \'edge\' && menu.canCondition" type="button" @click="openCondition">添加条件分支</button>' +
         '</div>' +
         '<div v-if="cond" class="sg-cond" :style="{ left: cond.x + \'px\', top: cond.y + \'px\' }">' +
-          '<div class="sg-menu-title">给这条线挂条件</div>' +
-          '<label>左边值<input v-model="cond.left" list="stat-value-list" spellcheck="false" placeholder="HP / 变量名 / 数字 / flag.xxx"></label>' +
-          '<label>插入 flag<select :value="\'\'" @change="insertFlagCondition($event.target.value, $event)">' +
-            '<option value="">（选一个已登记的 flag，自动填成 flag.xxx 等于 1）</option>' +
+          '<div class="sg-menu-title">给这条分支挂条件</div>' +
+          '<label>左值<input v-model="cond.left" list="stat-value-list" spellcheck="false" placeholder="HP / 暗骰变量 / 数字 / flag.xxx"></label>' +
+          '<label>插入标记<select :value="\'\'" @change="insertFlagCondition($event.target.value, $event)">' +
+            '<option value="">（选一个已登记的标记，自动填成 flag.xxx 等于 1）</option>' +
             '<option v-for="f in condFlagOptions" :key="f.value" :value="f.value">{{ f.label }}</option>' +
           '</select></label>' +
           '<label>比较<select v-model="cond.op">' +
@@ -762,14 +846,14 @@
             '<option value="eq">等于</option>' +
             '<option value="neq">不等于</option>' +
           '</select></label>' +
-          '<label>右边值<input v-model="cond.right" list="stat-value-list" spellcheck="false" placeholder="数字 / HP / 变量名 / 1"></label>' +
+          '<label>右值<input v-model="cond.right" list="stat-value-list" spellcheck="false" placeholder="数字 / HP / 暗骰变量 / 1"></label>' +
           '<div class="sg-cond-actions">' +
             '<button type="button" class="primary" @click="confirmCondition">确定</button>' +
             '<button type="button" @click="cancelCondition">取消</button>' +
             '<button v-if="cond.existing" type="button" class="danger" @click="clearCondition">清除条件</button>' +
           '</div>' +
-          '<div class="muted">条件边按数组顺序判断，都不满足剧情会停在这个节点</div>' +
-          '<div class="muted">flag 写法：左边值 flag.met_basil、比较「等于」、右边值 1（已开启 = 1，未开启 = 0）</div>' +
+          '<div class="muted">分支按数组顺序判断，都不满足剧情会停在这个节点</div>' +
+          '<div class="muted">标记写法：左值 flag.met_basil、比较「等于」、右值 1（已开启 = 1，未开启 = 0）</div>' +
         '</div>' +
       '</div>'
   };

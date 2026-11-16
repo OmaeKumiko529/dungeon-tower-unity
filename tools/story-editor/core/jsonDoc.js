@@ -55,11 +55,13 @@
     });
   }
   // 单条数据归一：补默认值，收集未知字段
+  // virtual 字段只负责面板渲染（比如合并后的「跳转」「调整」），不对应 JSON 键，解析/写回都跳过
   function parseRecord(raw, fields) {
     raw = isObject(raw) ? raw : {};
     fields = fields || [];
     var out = {};
     fields.forEach(function (f) {
+      if (f.virtual) return;
       if (f.type === 'json') {
         //任意结构，原样保存；源里没有这个键就保持缺失，导出时也不补
         out[f.key] = raw[f.key] === undefined ? undefined : clone(raw[f.key]);
@@ -89,6 +91,7 @@
     fields = fields || [];
     var out = {};
     fields.forEach(function (f) {
+      if (f.virtual) return;
       if (f.type === 'json') {
         if (rec[f.key] !== undefined) out[f.key] = clone(rec[f.key]);
       } else if (f.type === 'object') {
@@ -105,8 +108,9 @@
       } else {
         out[f.key] = toStr(rec[f.key]);
       }
-      //可选字段：空字符串 / false / 0 不写回，老 JSON 不会被塞进一堆空字段
-      if (f.omitEmpty && (out[f.key] === '' || out[f.key] === false || out[f.key] === 0)) {
+      //可选字段：空字符串 / false / 0 / 空数组不写回，老 JSON 不会被塞进一堆空字段
+      if (f.omitEmpty && (out[f.key] === '' || out[f.key] === false || out[f.key] === 0 ||
+          (Array.isArray(out[f.key]) && out[f.key].length === 0))) {
         delete out[f.key];
       }
     });

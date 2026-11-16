@@ -11,7 +11,7 @@
   var SLOT_FIELDS = ['slotID', 'slotName'];
   var EFFECT_FIELDS = ['effectID', 'trigger', 'op', 'handler', 'text'];
   var EQUIP_FIELDS = ['equipID', 'equipName', 'slot', 'desc', 'icon', 'prop', 'mods', 'effects'];
-  var MOD_FIELDS = ['stat', 'value'];
+  var MOD_FIELDS = ['stat', 'mode', 'value'];
   var EFFECT_REF_FIELDS = ['effectID', 'value', 'damageType'];
 
   // 旧版字段：不在引擎结构里，早期面板却当一等字段写过。
@@ -19,8 +19,9 @@
   var LEGACY_EFFECT_KEYS = ['name'];
   var LEGACY_EFFECT_REF_KEYS = ['level'];
 
-  // equipLibrary 实际读取的属性，其余属性会被忽略
-  var KNOWN_STATS = ['maxHp', 'maxMp', 'sdMax', 'temptation'];
+  // 装备 mod 的 stat 是 statTable.json 里的数值 id（运行时由 equipLibrary.SumMods 读取）。
+  // 面板从 /api/meta 的 storyMeta.stats 拿到清单后传给 validate；空数组表示“清单未知，不校验”。
+  var KNOWN_STATS = [];
   // 目前用到的装备属性标签
   var KNOWN_PROPS = ['holy', 'physical', 'charm'];
   // 注释里约定的触发时机
@@ -84,6 +85,7 @@
     raw = isObject(raw) ? raw : {};
     return {
       stat: toStr(raw.stat),
+      mode: toStr(raw.mode),
       value: toInt(raw.value),
       __extra: pickExtra(raw, MOD_FIELDS)
     };
@@ -161,7 +163,11 @@
         icon: toInt(q.icon),
         prop: toStr(q.prop),
         mods: (q.mods || []).map(function (m) {
-          return putExtra({ stat: toStr(m.stat), value: toInt(m.value) }, m.__extra);
+          var mode = toStr(m.mode);
+          var mod = mode
+            ? { stat: toStr(m.stat), mode: mode, value: toInt(m.value) }
+            : { stat: toStr(m.stat), value: toInt(m.value) };
+          return putExtra(mod, m.__extra);
         }),
         effects: (q.effects || []).map(function (r) {
           return putExtra({
@@ -184,8 +190,11 @@
   }
 
   // 校验：只列问题，不抛异常
-  function validate(doc) {
+  // opts.knownStats：可选，statTable.json 里的数值 id 清单（传入后校验 mod.stat）
+  function validate(doc, opts) {
     doc = doc || {};
+    opts = opts || {};
+    var knownStats = Array.isArray(opts.knownStats) && opts.knownStats.length ? opts.knownStats : KNOWN_STATS;
     var problems = [];
     function add(level, msg) {
       problems.push({ level: level, msg: msg });
@@ -232,8 +241,13 @@
       (q.mods || []).forEach(function (m, j) {
         var mat = at + ' 数值[' + (j + 1) + ']';
         if (!m.stat) add('error', mat + '：stat 为空');
-        else if (KNOWN_STATS.indexOf(m.stat) === -1) {
-          add('warn', mat + '：stat 不在 maxHp/maxMp/sdMax/temptation 里，运行时会被忽略');
+        else if (knownStats.length && knownStats.indexOf(m.stat) === -1) {
+          add('warn', mat + '：stat 不在数值表（statTable.json）的 id 里，运行时会被忽略');
+        }
+        if (!m.mode) {
+          add('warn', mat + '：mode 为空，应为 max（加/减上限）或 current（加/减当前值）');
+        } else if (m.mode !== 'max' && m.mode !== 'current') {
+          add('warn', mat + '：mode 只能是 max 或 current');
         }
       });
       (q.effects || []).forEach(function (r, j) {
@@ -262,7 +276,7 @@
     };
   }
   function newMod() {
-    return { stat: '', value: 0, __extra: {} };
+    return { stat: '', mode: 'max', value: 0, __extra: {} };
   }
   function newEffectRef() {
     return { effectID: '', value: 0, damageType: '', __extra: {} };

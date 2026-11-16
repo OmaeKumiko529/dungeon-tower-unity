@@ -1,0 +1,18 @@
+{
+  "name": "story-editor-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "临时构建目录：把 CodeMirror 6 打成一个 vendored 单文件给面板用（不需要提交 node_modules）",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@lezer/highlight": "^1.2.5",
+    "esbuild": "^0.28.2"
+  }
+}

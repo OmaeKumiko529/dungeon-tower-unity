@@ -5,10 +5,12 @@
  * 旧版只按“出边层数”分层，后面顺读回主线的那一段会被挤到最后一层，
  * 于是 40 个节点的剧情排成 1420x3752：中间一截全是单列，下面吊着一条长线。
  * 现在分四步排：
- *   1. 分层：层号 = 节点总数 - 1 - 最长后链长度
- *      这样终点永远在最后一层，每一条边都朝下走，长边基本消失
- *   2. 层内排序：先按“上游层的平均位置”排（重心法），
- *      再数一遍交叉，来回几趟，取交叉最少的那一版
+ *   1. 分层：层号 = 从起点往下最长走几步。分叉点的每个分支都紧挨着分叉点往下排，
+ *      短分支不会被推到底层拉出长斜线穿过别的分支；汇合点排在它所有上游之后。
+ *      环里的回边（回大厅之类）不参与分层，连线照常画。
+ *   2. 层内排序：先按“上游/下游邻居的平均位置”排（重心法），再用相邻交换微调；
+ *      交叉数按“两端节点按直线连起来会不会相交”来数，跨多层的长边也参与，
+ *      来回几趟，取交叉最少的那一版
  *   3. 压缩：层挤得太密时把行距收紧（卡片仍不重叠），
  *      整张图再收一遍，太宽的层折成多列（“窄屏回折”）
  *   4. 量化：坐标取整、算画布尺寸、右侧外部卡片、连线的贝塞尔控制点
@@ -101,11 +103,11 @@
 
     //1. 进入节点就立即跳
     if (text(n.jumpStoryID).trim()) {
-      out.push({ kind: 'story', target: text(n.jumpStoryID).trim(), label: '立即跳', field: 'jumpStoryID' });
+      out.push({ kind: 'story', target: text(n.jumpStoryID).trim(), label: '即时跳', field: 'jumpStoryID' });
       return out;
     }
     if (text(n.jumpNodeID).trim()) {
-      out.push({ kind: 'node', target: nodeTarget(n.jumpNodeID), label: '立即跳', field: 'jumpNodeID' });
+      out.push({ kind: 'node', target: nodeTarget(n.jumpNodeID), label: '即时跳', field: 'jumpNodeID' });
       return out;
     }
 
@@ -155,11 +157,11 @@
 
     //6. 正文播完按回车跳
     if (text(n.nextStoryID).trim()) {
-      out.push({ kind: 'story', target: text(n.nextStoryID).trim(), label: '回车跳', field: 'nextStoryID' });
+      out.push({ kind: 'story', target: text(n.nextStoryID).trim(), label: '播完跳', field: 'nextStoryID' });
       return out;
     }
     if (text(n.nextNodeID).trim()) {
-      out.push({ kind: 'node', target: nodeTarget(n.nextNodeID), label: '回车跳', field: 'nextNodeID' });
+      out.push({ kind: 'node', target: nodeTarget(n.nextNodeID), label: '播完跳', field: 'nextNodeID' });
       return out;
     }
 
@@ -323,6 +325,86 @@
   }
 
   /**
+   * 分层（自上而下）：层号 = 从起点往下最长走几步。
+   * 分叉点的每个分支都紧挨着分叉点往下排，短分支不会被推到底层拉出一条长斜线穿过别的分支；
+   * 汇合点排在它所有上游之后（最长前链）。环里的回边不参与分层（连线照样画）。
+   * 返回结构和 assignDepths 一致；depth 仍给「到终点最长还剩几步」（主干识别用）。
+   */
+  function assignDepthsByRank(count, adj) {
+    var state = new Array(count); //0 没访问 / 1 在栈上（祖先）/ 2 已完成
+    var back = {};
+    var i, k;
+    for (i = 0; i < count; i++) state[i] = 0;
+    function key(u, v) { return u + '>' + v; }
+    //DFS 找出回边（目标还在栈上就是环上的边）
+    for (var s = 0; s < count; s++) {
+      if (state[s]) continue;
+      var stack = [{ v: s, i: 0 }];
+      state[s] = 1;
+      while (stack.length) {
+        var top = stack[stack.length - 1];
+        var list = adj[top.v] || [];
+        if (top.i < list.length) {
+          var w = list[top.i++];
+          if (w === top.v) continue;
+          if (state[w] === 0) {
+            state[w] = 1;
+            stack.push({ v: w, i: 0 });
+          } else if (state[w] === 1) {
+            back[key(top.v, w)] = true;
+          }
+        } else {
+          state[top.v] = 2;
+          stack.pop();
+        }
+      }
+    }
+    //前向图（去掉回边）上用 Kahn 拓扑序求最长前链
+    var fadj = [];
+    var indeg = new Array(count);
+    for (i = 0; i < count; i++) { fadj.push([]); indeg[i] = 0; }
+    for (i = 0; i < count; i++) {
+      var lst = adj[i] || [];
+      for (k = 0; k < lst.length; k++) {
+        var v = lst[k];
+        if (v === i || back[key(i, v)]) continue;
+        fadj[i].push(v);
+        indeg[v]++;
+      }
+    }
+    var layerOf = new Array(count);
+    var queue = [];
+    for (i = 0; i < count; i++) {
+      layerOf[i] = 0;
+      if (!indeg[i]) queue.push(i);
+    }
+    var head = 0;
+    while (head < queue.length) {
+      var u = queue[head++];
+      var outs = fadj[u];
+      for (k = 0; k < outs.length; k++) {
+        var v2 = outs[k];
+        if (layerOf[u] + 1 > layerOf[v2]) layerOf[v2] = layerOf[u] + 1;
+        indeg[v2]--;
+        if (!indeg[v2]) queue.push(v2);
+      }
+    }
+    var maxDepth = 0;
+    for (i = 0; i < count; i++) if (layerOf[i] > maxDepth) maxDepth = layerOf[i];
+    var layers = [];
+    for (i = 0; i <= maxDepth; i++) layers.push([]);
+    for (i = 0; i < count; i++) layers[layerOf[i]].push(i);
+    var fallback = assignDepths(count, adj);
+    return {
+      depth: fallback.depth,
+      layerOf: layerOf,
+      maxDepth: maxDepth,
+      layers: layers,
+      hasCycle: Object.keys(back).length > 0
+    };
+  }
+
+  /**
    * 最深的那条后链上每个节点往后还剩几步 —— 这正是“应该排成一条直线”的主干。
    * 4 → 5 → 28 → … → 40 这样的长链会一路直着往下，不铺成横排。
    */
@@ -385,31 +467,46 @@
     return { rank: rank, onMain: onMain, longest: bestRank };
   }
 
-  //两头都落在同一层的一对边，(源顺序) 和 (目标顺序) 反了就算一次交叉
+  //两条线段是否真的相交（共享端点的边不算：它们是在卡片处汇合/分叉）
+  function segmentsCross(a, b) {
+    function side(p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); }
+    var d1 = side(a.p1, a.p2, b.p1);
+    var d2 = side(a.p1, a.p2, b.p2);
+    var d3 = side(b.p1, b.p2, a.p1);
+    var d4 = side(b.p1, b.p2, a.p2);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  }
+
+  //交叉数：把每条边按“起点层→终点层”连成直线，数有几对线真的交叉。
+  //x 用层内序号、y 用层号，几何关系和画出来的卡片列位置一致；
+  //跨多层的长边也参与（原来只比较“两端都在同一层”的边，长边全漏掉）。
   function countCrossings(adj, layerOf, pos) {
-    var pairs = [];
-    for (var i = 0; i < adj.length; i++) {
+    var segs = [];
+    var i, k;
+    for (i = 0; i < adj.length; i++) {
       var list = adj[i] || [];
-      for (var k = 0; k < list.length; k++) {
+      for (k = 0; k < list.length; k++) {
         var j = list[k];
         if (i === j) continue;
-        pairs.push({ from: i, to: j, fi: layerOf[i], ti: layerOf[j], sp: pos[i], tp: pos[j] });
+        segs.push({
+          from: i, to: j,
+          p1: { x: pos[i] * COL_W, y: layerOf[i] * ROW_H },
+          p2: { x: pos[j] * COL_W, y: layerOf[j] * ROW_H }
+        });
       }
     }
     var total = 0;
-    for (var a = 0; a < pairs.length; a++) {
-      var pa = pairs[a];
-      for (var b = a + 1; b < pairs.length; b++) {
-        var pb = pairs[b];
-        //两头都得在同一层，才谈得上“谁在左谁在右”
-        if (pa.fi !== pb.fi || pa.ti !== pb.ti) continue;
-        if (pa.sp === pb.sp || pa.tp === pb.tp) continue;
-        if ((pa.sp - pb.sp) * (pa.tp - pb.tp) < 0) total++;
+    for (var a = 0; a < segs.length; a++) {
+      for (var b = a + 1; b < segs.length; b++) {
+        var pa = segs[a];
+        var pb = segs[b];
+        //共享端点的线在卡片处汇合，不算交叉
+        if (pa.from === pb.from || pa.from === pb.to || pa.to === pb.from || pa.to === pb.to) continue;
+        if (segmentsCross(pa, pb)) total++;
       }
     }
     return total;
   }
-
   //按上游层的平均位置重排一层（重心法），保持稳定：同分时按原顺序
   function reorderLayer(order, weightOf) {
     return order.slice().sort(function (a, b) {
@@ -489,6 +586,10 @@
   function layout(nodes, options) {
     var opts = options || {};
     var positions = opts.positions || null;
+    //浏览器量回来的真实卡片高度：{ "0": 118, "1": 96 }（键是节点下标）。
+    //估算只按字符数折行，遇到多行标签、行内关键字高亮、字体回退时会偏小，
+    //所以 story-graph 渲染完会把每张卡片的内容高度量一遍，通过这里覆盖估算值。
+    var measured = opts.heights || null;
     var list = Array.isArray(nodes) ? nodes : [];
     var count = list.length;
 
@@ -497,8 +598,15 @@
     var i;
     for (i = 0; i < count; i++) {
       var node = list[i] || {};
-      //卡片高度按正文长短算：正文长的卡片自己变高，不再被 96px 裁掉
+      //卡片高度按正文长短算：正文长的卡片自己变高，不再被 96px 裁掉；
+      //如果浏览器已经量到这张卡片的真实内容高度，就用量到的值（量的更准）
       var nodeCardH = cardHeight(node);
+      if (measured) {
+        var measuredH = measured[String(i)];
+        if (typeof measuredH === 'number' && isFinite(measuredH) && measuredH > 0) {
+          nodeCardH = Math.ceil(measuredH);
+        }
+      }
       var item = {
         node: node,
         index: i,
@@ -574,7 +682,7 @@
       if (selfIdx >= 0) adj[i].splice(selfIdx, 1);
     }
 
-    var result = assignDepths(count, adj);
+    var result = assignDepthsByRank(count, adj);
     var maxDepth = result.maxDepth;
     items.forEach(function (it) {
       it.depth = result.layerOf[it.index];
@@ -599,7 +707,8 @@
     for (i = 0; i < count; i++) layers[result.layerOf[i]].push(i);
     for (i = 0; i < layerCount; i++) layers[i].sort(function (a, b) { return a - b; });
 
-    //层内排序：重心法来回几趟，留交叉最少的那一版
+    //层内排序：重心法来回几趟 + 相邻交换微调，留交叉最少的那一版；
+    //交叉按“层间空隙”算（跨层的长边也参与），只接受更少的版本。
     var orderOf = new Array(count);
     var layerOf = new Array(count);
     function syncPos() {
@@ -611,9 +720,13 @@
       }
     }
     syncPos();
+    function scoreNow() { return countCrossings(adj, layerOf, orderOf); }
     var best = layers.map(function (l) { return l.slice(); });
-    var bestScore = countCrossings(adj, layerOf, orderOf);
-    for (var pass = 0; pass < 8 && bestScore > 0; pass++) {
+    var bestScore = scoreNow();
+    var stale = 0;
+    //节点特别多的图少扫几趟，避免排版耗时变成拖累
+    var maxPass = count > 120 ? 6 : 16;
+    for (var pass = 0; pass < maxPass && bestScore > 0; pass++) {
       //往下扫：看上游邻居的平均位置
       for (var d1 = 1; d1 < layerCount; d1++) {
         layers[d1] = reorderLayer(layers[d1], function (idx) {
@@ -636,12 +749,42 @@
         });
         for (var c2 = 0; c2 < layers[d2].length; c2++) orderOf[layers[d2][c2]] = c2;
       }
-      var score = countCrossings(adj, layerOf, orderOf);
+      //相邻交换微调：重心法只管“相对先后”，这里再纠正局部反序
+      if (count <= 120) {
+        for (var sw = 0; sw < 4; sw++) {
+          var moved = false;
+          for (var d3 = 0; d3 < layerCount; d3++) {
+            var row = layers[d3];
+            for (var c3 = 0; c3 + 1 < row.length; c3++) {
+              var before = scoreNow();
+              var tmp = row[c3];
+              row[c3] = row[c3 + 1];
+              row[c3 + 1] = tmp;
+              orderOf[row[c3]] = c3;
+              orderOf[row[c3 + 1]] = c3 + 1;
+              var after = scoreNow();
+              if (after < before) {
+                moved = true;
+              } else {
+                var tmp2 = row[c3];
+                row[c3] = row[c3 + 1];
+                row[c3 + 1] = tmp2;
+                orderOf[row[c3]] = c3;
+                orderOf[row[c3 + 1]] = c3 + 1;
+              }
+            }
+          }
+          if (!moved) break;
+        }
+      }
+      var score = scoreNow();
       if (score < bestScore) {
         bestScore = score;
         best = layers.map(function (l) { return l.slice(); });
+        stale = 0;
       } else {
-        break;
+        stale++;
+        if (stale >= 2) break;
       }
     }
     layers = best;
@@ -718,14 +861,12 @@
       if (visualRows[i] > 1) y += 20;
     }
 
-    //定位：主干占第 0 列，其余节点从主干右边开始排，整张图再按最宽的层居中
+    //定位：所有层共用同一套列网格（左对齐）。以前每层各自按宽度居中，
+    //上下层列位会错开，分支线看着乱、也更容易互相压住；对齐后主干、分支都落在固定列上。
     items.forEach(function (it) {
       var slot = slots[it.index];
-      var base = onMain[it.index] ? 0 : mainPerRow[it.depth];
-      var span = (slot.perRow || 0) + base;
-      var offset = (maxCols - span) * COL_W / 2;
-      it.col = base + slot.col;
-      it.x = PAD_X + offset + it.col * COL_W;
+      it.col = (slot.perRow ? mainPerRow[it.depth] : 0) + slot.col;
+      it.x = PAD_X + it.col * COL_W;
       it.y = rowY[it.depth][slot.row];
     });
 
@@ -850,7 +991,14 @@
         var g = ghosts[edge.ghostIndex];
         toBox = { x: g.x, y: g.y, w: g.w, h: g.h };
       }
-      var port = edgePorts(fromBox, toBox);
+      //往下的边一律从底边出、接顶边：自动排版时上下层之间空隙很窄，
+      //走侧边会横着甩出大弧线、横穿别的卡片；只有往上/同层的边才按相对位置挑侧边
+      var port;
+      if (edge.kind === 'node' && toBox.depth > fromBox.depth && toBox.y > fromBox.y) {
+        port = { sx: fromBox.x + fromBox.w / 2, sy: fromBox.y + fromBox.h, ex: toBox.x + toBox.w / 2, ey: toBox.y, outward: 'down' };
+      } else {
+        port = edgePorts(fromBox, toBox);
+      }
       var curve = edgeCurve(port);
       var slot = labelSlot[edge.fromIndex] || 0;
       labelSlot[edge.fromIndex] = slot + 1;

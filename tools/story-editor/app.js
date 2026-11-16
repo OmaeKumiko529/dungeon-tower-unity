@@ -32,34 +32,17 @@
     heal: '恢复（治疗）', damage: '造成伤害', reduce: '减少 / 减免',
     boost: '增益 / 提升', special: '特殊处理，需要 handler'
   };
-  var STAT_HINTS = { maxHp: '生命上限', maxMp: '法力上限', sdMax: 'SD 上限', temptation: '诱惑值（装备提供的加减）' };
   var PROP_HINTS = { holy: '神圣', physical: '物理', charm: '魅惑' };
   var DAMAGE_TYPE_NAMES = { physical: '物理', magic: '魔法', holy: '神圣', charm: '魅惑' };
   // 剧情 artChanges 的兜底立绘 id：本地服务可用时会换成扫描 Resources/Characters 的完整列表
   var ART_FALLBACK = ['seletrea_normal', 'seletrea_anger', 'seletrea_shy', 'seletrea_shocked', 'hero_ca_q_lucency'];
-  // 条件判断/判定能填的值的兜底清单：没连本地服务、读不到 playerStats.cs 时用
-  // （服务在的时候这份会被 /api/story-meta 的 StatType 枚举覆盖掉）
-  var STAT_VALUE_FALLBACK = [
-    { value: 'HP', label: 'HP（生命值）' },
-    { value: 'MP', label: 'MP（法力值）' },
-    { value: 'SD', label: 'SD（SD 值）' },
-    { value: 'Chest', label: 'Chest（胸部大小 1~6）' },
-    { value: 'Butt', label: 'Butt（臀部大小 1~6）' },
-    { value: 'Holiness', label: 'Holiness（圣洁）' },
-    { value: 'Beauty', label: 'Beauty（容貌）' },
-    { value: 'Strength', label: 'Strength（力量）' },
-    { value: 'Will', label: 'Will（意志）' },
-    { value: 'Lust', label: 'Lust（淫乱）' },
-    { value: 'Exposure', label: 'Exposure（暴露）' },
-    { value: 'Charm', label: 'Charm（魅惑）' },
-    { value: 'Guile', label: 'Guile（诡计）' },
-    { value: 'Debate', label: 'Debate（辩论）' },
-    { value: 'Dexterity', label: 'Dexterity（灵巧）' },
-    { value: 'Athletics', label: 'Athletics（运动）' },
-    { value: 'Lore', label: 'Lore（学识）' },
-    { value: 'Magic', label: 'Magic（魔法）' },
-    { value: 'body.chest', label: 'body.chest（身体档位数字 1~6）' },
-    { value: 'body.butt', label: 'body.butt（身体档位数字 1~6）' }
+  // 数值表的分组：statTable.json 的 group 只能填这几个（和 Assets/Scripts/UI/statLibrary.cs 的 GROUPS 一致）
+  var STAT_GROUPS = [
+    { value: 'resource', label: 'resource（资源：生命/法力/SD）' },
+    { value: 'body', label: 'body（身体，正文写 body.<关键词>）' },
+    { value: 'attribute', label: 'attribute（属性）' },
+    { value: 'skill', label: 'skill（技能）' },
+    { value: 'special', label: 'special（特殊数值，如诱惑值）' }
   ];
 
   /**
@@ -72,6 +55,7 @@
     { id: 'items', label: '物品', kinds: ['items'], defaultDir: 'Assets/Scripts/PackageEngine' },
     { id: 'npc', label: 'NPC', kinds: ['npc'], defaultDir: 'Assets/Scripts/NPC' },
     { id: 'equip', label: '装备', kinds: ['equip'], defaultDir: 'Assets/Scripts/FightEngine' },
+    { id: 'statTable', label: '数值表', kinds: ['statTable'], defaultDir: 'Assets/Resources' },
     { id: 'other', label: '其它', kinds: ['other'], defaultDir: 'Assets/Scripts' }
   ];
   // 新建文件时的骨架 JSON：名字取自文件名（剧情 storyID / 语料 corpusID 直接用文件名）
@@ -141,7 +125,7 @@
   // 资源管理器分类 → 给快速打开列表用的短标签
   var FILE_KIND_LABELS = {
     story: '剧情', storyIndex: '剧情索引', flagLibrary: 'flag 登记表', corpus: '语料',
-    items: '物品库', equip: '装备库', npc: 'NPC 表', other: 'JSON'
+    items: '物品库', equip: '装备库', statTable: '数值表', npc: 'NPC 表', other: 'JSON'
   };
 
   // 快速打开 / 命令面板的模糊匹配：先找连续子串，其次按顺序匹配字符（间隔越小分越高）
@@ -198,6 +182,7 @@
         { keys: '{body.chest}', text: '身体档位' },
         { keys: '{stats.Beauty}', text: '数值档位词' },
         { keys: '{gold}', text: '金币' },
+        { keys: '{temptation}', text: '诱惑值' },
         { keys: '{corpus.语料ID}', text: '随机语料' },
         { keys: '{条件}["文本"]', text: '内联条件' },
         { keys: 'Tab / ↑↓ / Enter', text: '补全候选：切换 / 确认' }
@@ -224,6 +209,13 @@
         //界面偏好：暗色/亮色主题、左侧资源管理器是否折叠（记在 localStorage 里）
         theme: 'dark',
         sidebarCollapsed: false,
+        //左侧侧栏当前视图：explorer 资源管理器 / outline 大纲 / problems 问题 / library 参考库 / settings 设置
+        activeView: 'explorer',
+        //侧栏宽度（可拖拽，记在 localStorage 里）
+        sideWidth: 264,
+        sideResizing: false,
+        //「新建空文档」后即使还没导入任何内容，也算已经打开了文档（不显示欢迎页）
+        blankDoc: false,
         //命令面板 / 快速打开（Ctrl+P 搜文件，Ctrl+Shift+P 搜命令，F1 看快捷键）
         paletteOpen: false,
         paletteMode: 'command', //command / file / help
@@ -237,7 +229,7 @@
         tabs: EQUIP_TABS.slice(),
         triggers: withHints(C.triggers, TRIGGER_HINTS),
         ops: withHints(C.ops, OP_HINTS),
-        knownStats: withHints(C.knownStats, STAT_HINTS),
+        knownStats: [],
         knownProps: withHints(C.knownProps, PROP_HINTS),
         damageTypes: withHints(['physical', 'magic', 'holy', 'charm'], DAMAGE_TYPE_NAMES),
         //本地服务扫到的项目立绘 id（Resources/Characters 文件名）
@@ -298,7 +290,11 @@
         return this.schema ? this.schema.label + '面板' : 'JSON 面板';
       },
       problems: function () {
-        if (this.mode === 'equip') return C.validate(this.equipDoc);
+        if (this.mode === 'equip') {
+          return C.validate(this.equipDoc, {
+            knownStats: (this.knownStats || []).map(function (o) { return o.value; })
+          });
+        }
         if (this.mode === 'raw') {
           var out = [];
           try {
@@ -438,8 +434,21 @@
         if (this.doc && this.schema && this.schema.id === 'story') add(this.doc.top.storyID, '当前剧情');
         return out;
       },
-      //条件判断/判定能填的值：引擎 StatType 的数值名（带中文名/初始值/上限）+ 本文件 roll 变量 + body.chest/body.butt + stats.Beauty
-      //数值名和比较符来自 /api/story-meta（playerStats.cs + storyEngine.cs），读不到才退回面板里的兜底清单
+      //剧情 drawCards 的补全：牌面表来自 /api/story-meta（server.js 读 drawCard.cs 的 cardTable）
+      cardOptions: function () {
+        var meta = this.storyMeta;
+        var cards = meta && Array.isArray(meta.cards) ? meta.cards : [];
+        return cards
+          .filter(function (card) { return card && card.cardName; })
+          .map(function (card) {
+            var label = card.cardName;
+            if (card.displayName && card.displayName !== card.cardName) label += '（' + card.displayName + '）';
+            return { value: card.cardName, label: label };
+          });
+      },
+      //条件判断/判定能填的值：statTable.json 里的数值（带中文名/初始值/上限/档位数）
+      //+ 本文件 roll 变量 + body.<关键词> + stats.<有档位词的数值>
+      //数值名全部来自 /api/meta 的 storyMeta（服务端读 Assets/Resources/statTable.json），面板不再存一份清单
       statValueOptions: function () {
         var meta = this.storyMeta;
         var seen = {};
@@ -449,25 +458,16 @@
           seen[value] = true;
           out.push({ value: value, label: label || value });
         }
-        var cn = {};
-        ((meta && meta.stats) || []).forEach(function (s) { if (s && s.type) cn[s.type] = s.label; });
-        var init = (meta && meta.defaults) || {};
-        var max = (meta && meta.max) || {};
-        var bodyDefaults = (meta && meta.bodyDefaults) || {};
-        var attrTypes = ((meta && meta.attributes) || []).map(function (a) { return a.type; });
-        var skillTypes = ((meta && meta.skills) || []).map(function (s) { return s.type; });
-        var groups = {};
-        ((meta && meta.attributes) || []).forEach(function (a) { groups[a.type] = 'attribute'; });
-        ((meta && meta.skills) || []).forEach(function (s) { groups[s.type] = 'skill'; });
-        var statTypes = (meta && meta.statTypes) || [];
-        statTypes.forEach(function (type) {
-          var group = groups[type] || ((type === 'Chest' || type === 'Butt') ? 'body' : 'other');
-          var value = group === 'body' ? (bodyDefaults[type] !== undefined ? bodyDefaults[type] : init[type]) : init[type];
-          var cap = group === 'attribute' ? max.attribute : (group === 'skill' ? max.skill : (group === 'body' ? max.body : null));
-          var text = type + '（' + (cn[type] || type);
-          if (value !== undefined && value !== null) text += ' 初始 ' + value;
-          if (cap !== undefined && cap !== null) text += '，上限 ' + cap;
-          add(type, text + '）');
+        var stats = (meta && meta.stats) || [];
+        var lower = {};
+        stats.forEach(function (s) { if (s && s.id) lower[String(s.id).toLowerCase()] = true; });
+        stats.forEach(function (s) {
+          if (!s || !s.id) return;
+          var text = s.id + '（' + (s.label || s.id);
+          if (typeof s.initial === 'number') text += ' 初始 ' + s.initial;
+          if (typeof s.max === 'number') text += '，上限 ' + s.max;
+          if (Array.isArray(s.levels) && s.levels.length) text += '，' + s.levels.length + ' 档';
+          add(s.id, text + '）');
         });
         //本文件的 roll 变量（和数值名重名的会被引擎当数值读，这里不重复列）
         var self = this;
@@ -475,24 +475,35 @@
         nodes.forEach(function (node) {
           var ans = node && node.roll && node.roll.ans;
           if (!ans) return;
-          if (statTypes.some(function (t) { return String(t).toLowerCase() === String(ans).toLowerCase(); })) return;
-          add(ans, String(ans) + '（本文件的 roll.ans 变量）');
+          if (lower[String(ans).toLowerCase()]) return;
+          add(ans, String(ans) + '（本文件的暗骰结果变量）');
         });
-        ['body.chest', 'body.butt'].forEach(function (v) { add(v, v + '（身体档位数字 1~6）'); });
-        //数值的成长档位词：正文里写 {stats.Beauty} 换成「可爱 / 清秀…」，条件里也能拿它和数字比
-        ['stats.Beauty'].forEach(function (v) { add(v, v + '（容貌档位词，正文写 {stats.Beauty}）'); });
-        //全局 flag：引擎里写 flag.flagID，取值 1（已开启）/0（未开启），开局统一注册为 false
+        //身体档位：正文写 {body.<关键词>}；条件里写 body.<关键词>，取值是档位数字
+        var bodyKeywords = (meta && meta.bodyKeywords) || {};
+        Object.keys(bodyKeywords).forEach(function (keyword) {
+          var id = bodyKeywords[keyword];
+          var def = null;
+          stats.forEach(function (s) { if (s && String(s.id).toLowerCase() === String(id).toLowerCase()) def = s; });
+          var range = def && typeof def.min === 'number' && typeof def.max === 'number'
+            ? ' ' + def.min + '~' + def.max : '';
+          add('body.' + keyword, 'body.' + keyword + '（' + (def ? def.label : id) + ' 的档位数字' + range + '）');
+        });
+        //有档位词的数值：正文里写 {stats.<id>} 换成档位词；没有档位词的数值直接显示数字
+        stats.forEach(function (s) {
+          if (!s || !s.id || !Array.isArray(s.levels) || !s.levels.length) return;
+          add('stats.' + s.id, 'stats.' + s.id + '（' + (s.label || s.id) + ' 的档位词：' + s.levels.join(' / ') + '）');
+        });
+        //全局标记：引擎里写 flag.flagID，取值 1（已开启）/0（未开启），开局统一注册为 false
         ((meta && meta.flags) || []).forEach(function (f) {
           if (!f || !f.flagID) return;
           add('flag.' + f.flagID, 'flag.' + f.flagID +
-            (f.desc ? '（flag：' + f.desc + '，开局 false）' : '（flag，开局 false）'));
+            (f.desc ? '（标记：' + f.desc + '，开局关）' : '（标记，开局关）'));
         });
-        if (!out.length) {
-          //连 meta 都没有（没连本地服务）：用 story schema 的兜底选项
-          var fallback = this.schema && this.schema.id === 'story' ? STAT_VALUE_FALLBACK : [];
-          fallback.forEach(function (o) { add(o.value, o.label); });
-        }
         return out;
+      },
+      //数值表编辑页的分组下拉
+      statGroupOptions: function () {
+        return STAT_GROUPS;
       },
       //剧情 textRules 的条件左值：数值名（同上）+ 装备库槽位ID（填槽位就是判该部位穿没穿）
       statOrSlotOptions: function () {
@@ -513,6 +524,20 @@
         var lib = this.equipLibraryData;
         addSlots(lib && lib.slots);
         addSlots(this.serverSlots);
+        //装备词条：effect.<槽位ID>.<词条ID>，判「当前装备带不带该词条」（带 = 1、不带 = 0）
+        function addEffects(equips) {
+          (equips || []).forEach(function (equip) {
+            if (!equip || !equip.equipID || !equip.slot || !Array.isArray(equip.effects)) return;
+            equip.effects.forEach(function (ref) {
+              if (!ref || !ref.effectID) return;
+              var value = 'effect.' + equip.slot + '.' + ref.effectID;
+              if (seen[value]) return;
+              seen[value] = true;
+              out.push({ value: value, label: value + '（装备词条：带 = 1、不带 = 0）' });
+            });
+          });
+        }
+        addEffects(lib && lib.equips);
         return out;
       },
       //flag 登记表里的 flagID（节点 setFlags/clearFlags 的补全用）
@@ -748,6 +773,9 @@
           { key: 'format-json', kind: 'action', title: '格式化 JSON', hint: self.mode === 'raw' ? '按 4 空格缩进重排当前原始 JSON' : '仅原始模式可用', shortcut: 'Shift+Alt+F', action: 'formatJson', disabled: self.mode !== 'raw' },
           { key: 'cleanup-legacy', kind: 'action', title: '清理旧版字段（词条 name / 装备 level）', hint: self.legacyFieldCount ? '当前 ' + self.legacyFieldCount + ' 个' : '没有旧版字段', action: 'cleanupLegacyFields', disabled: !self.legacyFieldCount },
           { key: 'clear-refs', kind: 'action', title: '清空参考库', hint: self.refSummary, action: 'clearRefs', disabled: !(self.refItems || self.refEquip) },
+          { key: 'view-explorer', kind: 'action', title: '侧栏：资源管理器', shortcut: 'Ctrl+Shift+E', action: 'viewExplorer' },
+          { key: 'view-outline', kind: 'action', title: '侧栏：当前文件大纲', shortcut: 'Ctrl+Shift+O', action: 'viewOutline' },
+          { key: 'view-problems', kind: 'action', title: '侧栏：校验问题列表', hint: self.problems.length ? '当前 ' + self.problems.length + ' 个问题' : '校验通过', action: 'viewProblems' },
           { key: 'help', kind: 'help', title: '键盘快捷键与正文关键字速查', shortcut: 'F1', action: 'openHelp' }
         ];
         if (self.mode === 'story') {
@@ -812,6 +840,68 @@
       },
       shortcutGroups: function () {
         return SHORTCUT_GROUPS;
+      },
+
+      // ---- IDE 外壳：侧栏视图标题 / 文档状态 / 面包屑 / 大纲 ----
+      viewTitle: function () {
+        var names = { explorer: '资源管理器', outline: '大纲', problems: '问题', library: '参考库', settings: '设置' };
+        return names[this.activeView] || names.explorer;
+      },
+      //有没有打开文件：欢迎页与编辑区的分界
+      hasDocument: function () {
+        if (this.serverPath || this.fileName) return true;
+        if (this.equipLoaded || this.itemsLoaded) return true;
+        if (this.mode === 'raw' && this.rawText) return true;
+        return !!this.blankDoc;
+      },
+      //状态栏里的主机名（由本地服务打开时是 127.0.0.1:端口）
+      hostLabel: function () {
+        try { return String(window.location.host || 'file://'); } catch (err) { return 'file://'; }
+      },
+      //顶栏面包屑：把文件路径拆成分段，太深时中间省略
+      breadcrumb: function () {
+        var status = this.fileStatus;
+        if (!status || status === '未打开') return [];
+        var parts = String(status).split('/');
+        if (parts.length > 4) parts = [parts[0], '…', parts[parts.length - 2], parts[parts.length - 1]];
+        return parts.map(function (label) { return { label: label, title: label }; });
+      },
+      //大纲：当前文件的各分节（点一下切到对应页签）
+      outlineItems: function () {
+        var self = this;
+        return (this.tabs || []).map(function (t) {
+          var count = 0;
+          if (t.key === 'json') count = self.problems.length;
+          else if (t.key === '__top') count = '';
+          else if (self.mode === 'equip') count = (self.equipDoc[t.key] || []).length;
+          else if (self.doc && self.doc.sections) count = (self.doc.sections[t.key] || []).length;
+          return { key: t.key, label: t.name, count: count, icon: self.tabIcon(t.key) };
+        });
+      },
+      //剧情文件里的 nodes 分节（大纲列节点、点节点跳转要用）
+      storyNodesSection: function () {
+        if (!this.schema || this.schema.id !== 'story') return null;
+        var secs = this.genericSections || [];
+        for (var i = 0; i < secs.length; i++) {
+          if (secs[i].key === 'nodes') return secs[i];
+        }
+        return null;
+      },
+      outlineNodes: function () {
+        var sec = this.storyNodesSection;
+        if (!sec || !this.doc || !this.doc.sections) return [];
+        var list = this.doc.sections[sec.key] || [];
+        var self = this;
+        return list.map(function (rec, i) {
+          var id = rec && rec.nodeID !== undefined && rec.nodeID !== null && String(rec.nodeID) !== '' ? String(rec.nodeID) : String(i + 1);
+          // 大纲里显示「谁说了什么」的开头，比内部分节标题更好认
+          var speaker = rec && String(rec.characterName || '').trim();
+          var text = rec && String(rec.text || '').replace(/\s+/g, ' ').trim();
+          if (text.length > 18) text = text.slice(0, 18) + '…';
+          var title = speaker && text ? speaker + '：' + text : (text || speaker);
+          if (!title) title = self.recordTitle(sec, rec, i);
+          return { index: i, id: '#' + id, title: title };
+        });
       }
     },
 
@@ -862,6 +952,8 @@
     mounted: function () {
       this.initTheme();
       this.initSidebar();
+      this.initSideView();
+      this.initSideWidth();
       this.initRecent();
       window.addEventListener('dragover', this.onDragOver);
       window.addEventListener('dragleave', this.onDragLeave);
@@ -922,6 +1014,89 @@
       toggleSidebar: function () {
         this.sidebarCollapsed = !this.sidebarCollapsed;
         try { window.localStorage.setItem('panel.sidebar', this.sidebarCollapsed ? 'collapsed' : 'open'); } catch (err) { /* 忽略 */ }
+      },
+
+      // ---- IDE 外壳：侧栏视图切换 / 拖拽调宽 / 大纲与问题跳转 ----
+      initSideView: function () {
+        var saved = '';
+        try { saved = window.localStorage.getItem('panel.view') || ''; } catch (err) { saved = ''; }
+        this.activeView = ['explorer', 'outline', 'problems', 'library', 'settings'].indexOf(saved) >= 0 ? saved : 'explorer';
+      },
+      initSideWidth: function () {
+        var saved = 0;
+        try { saved = parseInt(window.localStorage.getItem('panel.sideWidth'), 10) || 0; } catch (err) { saved = 0; }
+        if (saved) this.sideWidth = Math.min(420, Math.max(200, saved));
+      },
+      setView: function (view) {
+        this.activeView = view;
+        try { window.localStorage.setItem('panel.view', view); } catch (err) { /* 忽略 */ }
+        if (this.sidebarCollapsed) this.toggleSidebar();
+      },
+      viewExplorer: function () { this.setView('explorer'); },
+      viewOutline: function () { this.setView('outline'); },
+      viewProblems: function () { this.setView('problems'); },
+      setThemeTo: function (name) {
+        this.theme = name === 'light' ? 'light' : 'dark';
+        this.applyTheme();
+      },
+      clearRecentList: function () {
+        this.recentFiles = [];
+        try { window.localStorage.removeItem('panel.recent'); } catch (err) { /* 忽略 */ }
+        this.setMessage('已清空最近打开记录', 'ok');
+      },
+      //页签图标：JSON 用花括号、节点用关系图、其余分节用列表
+      tabIcon: function (key) {
+        if (key === 'json') return '#i-braces';
+        if (key === '__top') return '#i-text';
+        if (this.isStoryNodes({ key: key })) return '#i-node';
+        return '#i-outline';
+      },
+      openSection: function (key) { this.tab = key; },
+      openRecent: function (path) { this.openServerFile(path); },
+      jumpToProblem: function (index) { this.showProblem(index); },
+      //大纲里点剧情节点：先切到节点分节，再让节点图选中居中 / 卡片列表滚到那张卡
+      openOutlineNode: function (index) {
+        var sec = this.storyNodesSection;
+        if (!sec) return;
+        this.tab = sec.key;
+        var self = this;
+        this.$nextTick(function () {
+          if (self.nodeView === 'graph') {
+            var graph = self.$refs.storyGraph;
+            if (Array.isArray(graph)) graph = graph[0];
+            if (graph) {
+              graph.selectedIndex = index;
+              if (typeof graph.focusNode === 'function') graph.focusNode(index);
+            }
+            return;
+          }
+          var cards = document.querySelectorAll('[data-sec="' + sec.key + '"] .card');
+          if (cards && cards[index] && cards[index].scrollIntoView) cards[index].scrollIntoView({ block: 'center' });
+        });
+      },
+      //拖动侧栏右边缘调宽；拖动过程只改状态，松手才写 localStorage
+      beginSideResize: function (e) {
+        var self = this;
+        var startX = e.clientX || 0;
+        var startW = this.sideWidth;
+        this.sideResizing = true;
+        document.body.classList.add('resizing');
+        function onMove(ev) {
+          self.sideWidth = Math.min(420, Math.max(200, startW + ((ev.clientX || 0) - startX)));
+        }
+        function onUp() {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          self.sideResizing = false;
+          document.body.classList.remove('resizing');
+          try { window.localStorage.setItem('panel.sideWidth', String(self.sideWidth)); } catch (err) { /* 忽略 */ }
+        }
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      },
+      resetSideWidth: function () {
+        this.sideWidth = 264;
+        try { window.localStorage.setItem('panel.sideWidth', '264'); } catch (err) { /* 忽略 */ }
       },
 
       // 旧版字段（词条 name / 装备词条 level）显式清理：读入时原样保留，点按钮才删
@@ -1014,6 +1189,17 @@
         this.serverSlots = Array.isArray(data.slots) ? data.slots : [];
         this.npcs = Array.isArray(data.npcs) ? data.npcs : [];
         if (data.storyMeta) this.storyMeta = data.storyMeta;
+        //装备 mod 的 stat 是 statTable 的数值 id，直接用 meta 里的清单替换旧硬编码
+        if (data.storyMeta && Array.isArray(data.storyMeta.stats)) {
+          this.knownStats = data.storyMeta.stats.map(function (s) {
+            return { value: s.id, label: s.label || s.id };
+          });
+        }
+        //先把数值表塞进剧情 schema：通用 enum 校验在 schema.validate 之前跑，得提前填好下拉选项
+        var storyHelpers = window.PanelStoryHelpers;
+        if (storyHelpers && typeof storyHelpers.syncMeta === 'function' && data.storyMeta) {
+          storyHelpers.syncMeta(data.storyMeta);
+        }
       },
       //静默刷新（quiet=true）：用于保存/新建/改名/删除之后同步文件树与参考数据，不覆盖当前提示
       loadMeta: function (quiet) {
@@ -1492,6 +1678,7 @@
           this.buildTabs(schema);
           this.tab = this.tabs[0].key;
         }
+        this.blankDoc = false;
         this.dirty = false;
         this.setMessage('已导入 ' + (name || '') + '：识别为' + schema.label + '（' + this.counts + '）', 'ok');
       },
@@ -1504,6 +1691,11 @@
       },
 
       buildTabs: function (schema) {
+        //数值表只有一页：表格里就能编辑全部字段，不需要「基本信息」和 JSON 页签
+        if (schema && schema.id === 'statTable') {
+          this.tabs = [{ key: 'stats', name: '数值表' }];
+          return;
+        }
         var tabs = [];
         if ((schema.topFields || []).length) tabs.push({ key: '__top', name: '基本信息' });
         (schema.sections || []).forEach(function (sec) {
@@ -1532,6 +1724,7 @@
         this.serverPath = '';
         this.canSaveInPlace = false;
         this.dirty = false;
+        this.blankDoc = true;
         this.setMessage('已新建空' + this.modeLabel, 'ok');
       },
 
@@ -1627,6 +1820,61 @@
       },
       removeRecord: function (section, index) {
         this.doc.sections[section.key].splice(index, 1);
+      },
+      // ── 数值表编辑页（statTable.json 的 stats 数组）──
+      statRows: function () {
+        return (this.doc && this.doc.sections && Array.isArray(this.doc.sections.stats)) ? this.doc.sections.stats : [];
+      },
+      statAddRow: function () {
+        if (!this.doc || !this.doc.sections) return;
+        if (!Array.isArray(this.doc.sections.stats)) this.doc.sections.stats = [];
+        this.doc.sections.stats.push({
+          id: '',
+          label: '',
+          group: 'attribute',
+          min: 1,
+          max: 100,
+          initial: 1,
+          levels: [],
+          maxBonus: false,
+          bodyKeyword: ''
+        });
+        this.setMessage('已新建一条数值，填好 id / 名称 / 分组后记得保存', 'ok');
+      },
+      statRemoveRow: function (index) {
+        if (!this.doc || !Array.isArray(this.doc.sections.stats)) return;
+        this.doc.sections.stats.splice(index, 1);
+      },
+      //上移 / 下移（顺序就是面板和 JSON 里的顺序）
+      statMoveRow: function (index, delta) {
+        var rows = this.doc && this.doc.sections ? this.doc.sections.stats : null;
+        if (!Array.isArray(rows)) return;
+        var to = index + delta;
+        if (to < 0 || to >= rows.length) return;
+        var row = rows.splice(index, 1)[0];
+        rows.splice(to, 0, row);
+      },
+      //复制一行：插在它后面，id 自动加 _copy 避免重名（重名会在校验里报错）
+      statCopyRow: function (index) {
+        var rows = this.doc && this.doc.sections ? this.doc.sections.stats : null;
+        if (!Array.isArray(rows) || !rows[index]) return;
+        var copy = JSON.parse(JSON.stringify(rows[index]));
+        var base = String(copy.id || 'stat');
+        var taken = {};
+        rows.forEach(function (row) { if (row && row.id) taken[String(row.id).toLowerCase()] = true; });
+        var next = base + '_copy';
+        var n = 2;
+        while (taken[next.toLowerCase()]) { next = base + '_copy' + n; n += 1; }
+        copy.id = next;
+        rows.splice(index + 1, 0, copy);
+      },
+      //档位词：多行文本，一行一个档位（也接受逗号/顿号分隔），空行丢掉
+      statSetLevels: function (row, text) {
+        if (!row) return;
+        row.levels = String(text || '')
+          .split(/[\r\n,，、;；]+/)
+          .map(function (word) { return word.trim(); })
+          .filter(function (word) { return !!word; });
       },
       //节点图里拖动节点：把位置记在浏览器本地，按文件分开存
       moveStoryNode: function (payload) {
@@ -1757,20 +2005,20 @@
         node.nextNodeID = newID;
 
         nodes.splice(index + 1, 0, record);
-        //原节点有判定/条件边/立即跳时，它们的优先级都在回车跳前面，新节点不会按预期到达，先提醒
+        //原节点有判定/分支/即时跳时，它们的优先级都在播完跳前面，新节点不会按预期到达，先提醒
         var blocked = [];
-        if (node.check) blocked.push('check 判定');
-        if (Array.isArray(node.options) && node.options.length) blocked.push('options 选项');
-        if (Array.isArray(node.links) && node.links.length) blocked.push('links 条件边');
-        if (P.toStr(node.jumpStoryID).trim()) blocked.push('jumpStoryID');
-        if (P.toStr(node.jumpNodeID).trim()) blocked.push('jumpNodeID');
+        if (node.check) blocked.push('判定');
+        if (Array.isArray(node.options) && node.options.length) blocked.push('选项');
+        if (Array.isArray(node.links) && node.links.length) blocked.push('分支');
+        if (P.toStr(node.jumpStoryID).trim()) blocked.push('即时剧情跳转');
+        if (P.toStr(node.jumpNodeID).trim()) blocked.push('即时节点跳转');
         if (blocked.length) {
-          this.setMessage('已新建节点 #' + record.nodeID + '，但原节点有 ' + blocked.join(' / ') + ' 优先，回车跳不生效', 'warn');
+          this.setMessage('已新建节点 #' + record.nodeID + '，但原节点有 ' + blocked.join(' / ') + ' 优先，播完跳不生效', 'warn');
         } else {
-          this.setMessage('已新建节点 #' + record.nodeID + '，原节点改成回车跳到它', 'ok');
+          this.setMessage('已新建节点 #' + record.nodeID + '，原节点改成播完跳到它', 'ok');
         }
       },
-      //节点图“挤出节点”：从没有后链接的节点连一条回车跳到目标节点
+      //节点图“挤出节点”：从没有后链接的节点连一条播完跳到目标节点
       linkStoryNodes: function (payload) {
         var nodes = this.doc && this.doc.sections ? this.doc.sections.nodes : null;
         if (!Array.isArray(nodes)) return;
@@ -1780,15 +2028,15 @@
         if (nodes.indexOf(from) < 0 || nodes.indexOf(to) < 0) return;
 
         var cleared = [];
-        //回车跳优先走 nextStoryID，先把跨文件的出口清掉，不然新连的线不生效
+        //播完跳优先走剧情跳转，先把跨文件的出口清掉，不然新连的线不生效
         if (P.toStr(from.nextStoryID).trim()) {
           from.nextStoryID = '';
-          cleared.push('清掉了原来的 nextStoryID');
+          cleared.push('清掉了原来的剧情跳转');
         }
-        //isEnd 是“播完就结束”，跟回车跳冲突，一并取消
+        //「显式结束」是播完就停，跟播完跳冲突，一并取消
         if (from.isEnd) {
           from.isEnd = false;
-          cleared.push('取消了结束标记');
+          cleared.push('取消了「显式结束」');
         }
         from.nextNodeID = String(to.nodeID);
 
@@ -1796,7 +2044,7 @@
         if (cleared.length) msg += '；' + cleared.join('，');
         this.setMessage(msg, cleared.length ? 'warn' : 'ok');
       },
-      //节点图右键连线“断开连接”：跳转字段清掉；条件边整条删掉；顺读线改成“播完就结束”
+      //节点图右键连线“断开连接”：跳转字段清掉；分支整条删掉；顺读线改成“播完就停”
       disconnectEdge: function (edge) {
         var nodes = this.doc && this.doc.sections ? this.doc.sections.nodes : null;
         if (!Array.isArray(nodes) || !edge) return;
@@ -1804,18 +2052,18 @@
         if (!source) return;
         var field = P.toStr(edge.field);
 
-        //条件边：把 links 里这一条删掉
+        //分支：把 links 里这一条删掉
         if (field.indexOf('link:') === 0) {
           var linkIndex = parseInt(field.slice(5), 10);
           if (Array.isArray(source.links)) source.links.splice(linkIndex, 1);
-          this.setMessage('已删掉这条条件连接', 'ok');
+          this.setMessage('已删掉这条分支', 'ok');
           return;
         }
 
         //顺读线没有可清的字段，改成“正文播完就停住”
         if (field === 'fallthrough') {
           source.isEnd = true;
-          this.setMessage('已把节点 #' + source.nodeID + ' 改成「正文播完就结束」', 'ok');
+          this.setMessage('已把节点 #' + source.nodeID + ' 改成「正文播完就停下」', 'ok');
           return;
         }
 
@@ -1836,12 +2084,12 @@
         else if (field === 'nextStoryID') source.nextStoryID = '';
         else if (field === 'nextNodeID') source.nextNodeID = '';
         else {
-          this.setMessage('这条连接不能在这里断开：判定档位请到抽屉里改 check', 'warn');
+          this.setMessage('这条连接不能在这里断开：判定档位请到抽屉里改「判定」', 'warn');
           return;
         }
         this.setMessage('已断开连接（' + (edge.label || '') + '）', 'ok');
       },
-      //节点图右键连线“添加条件连接”：把这条线改成带条件的出边
+      //节点图右键连线“添加条件分支”：把这条线改成带条件的出边
       addConditionEdge: function (payload) {
         var nodes = this.doc && this.doc.sections ? this.doc.sections.nodes : null;
         var edge = payload && payload.edge;
@@ -1851,20 +2099,20 @@
         if (!source) return;
         if (!Array.isArray(source.links)) source.links = [];
 
-        //选中的本来就是条件边：直接改那条的条件
+        //选中的本来就是分支：直接改那条的条件
         var field = P.toStr(edge.field);
         if (field.indexOf('link:') === 0) {
           var linkIndex = parseInt(field.slice(5), 10);
           if (source.links[linkIndex]) {
             source.links[linkIndex].condition = condition;
-            this.setMessage('已更新条件连接', 'ok');
+            this.setMessage('已更新这条分支的条件', 'ok');
           }
           return;
         }
 
-        //选项是玩家的选择支，不能挂条件：要条件分支请用 links / check
+        //选项是玩家的选择支，不能挂条件：要条件分支请用「分支」/「判定」
         if (field.indexOf('option:') === 0) {
-          this.setMessage('选项是玩家的选择支，不能挂条件，请到抽屉里改跳转目标（要条件分支请用 links / check）', 'warn');
+          this.setMessage('选项是玩家的选择支，不能挂条件，请到抽屉里改跳转目标（要条件分支请用「分支」/「判定」）', 'warn');
           return;
         }
 
@@ -1873,7 +2121,7 @@
           return;
         }
 
-        //新条件边接住这条线原来的走向
+        //新分支接住这条线原来的走向
         var link = { condition: condition, jumpStoryID: '', jumpNodeID: '' };
         if (edge.kind === 'story') link.jumpStoryID = P.toStr(edge.target);
         else link.jumpNodeID = P.toStr(edge.target);
@@ -1884,16 +2132,16 @@
         else if (field === 'nextNodeID') source.nextNodeID = '';
         else if (field === 'jumpStoryID') { source.jumpStoryID = ''; wasJump = true; }
         else if (field === 'jumpNodeID') { source.jumpNodeID = ''; wasJump = true; }
-        //顺读线没有字段可清：links 会抢在“往下读”之前判断
+        //顺读线没有字段可清：分支会抢在“往下读”之前判断
 
         source.links.push(link);
         var label = window.PanelStoryLayout
           ? window.PanelStoryLayout.conditionLabel(condition)
           : '';
         if (wasJump) {
-          this.setMessage('已改成条件连接（' + label + '），注意：原来是“进入节点立即跳”，现在变成正文播完按回车才跳', 'warn');
+          this.setMessage('已改成分支（' + label + '），注意：原来是“进入节点立即跳”，现在变成正文播完按回车才跳', 'warn');
         } else {
-          this.setMessage('已把这条线改成条件连接（' + label + '）', 'ok');
+          this.setMessage('已把这条线改成分支（' + label + '）', 'ok');
         }
       },
       recordTitle: function (section, record, index) {
@@ -2029,6 +2277,8 @@
           if (lower === 'p') { e.preventDefault(); this.openCommands(); return; }
           if (lower === 's') { e.preventDefault(); this.exportJson(); return; }
           if (lower === 'm') { e.preventDefault(); this.openJsonTab(); return; }
+          if (lower === 'e') { e.preventDefault(); this.setView('explorer'); return; }
+          if (lower === 'o') { e.preventDefault(); this.setView('outline'); return; }
           return;
         }
         //Ctrl+P 快速打开
@@ -2074,7 +2324,13 @@
       },
       triggerName: function (v) { return TRIGGER_HINTS[v] || v || ''; },
       opName: function (v) { return OP_HINTS[v] || v || ''; },
-      statName: function (v) { return STAT_HINTS[v] || v || ''; },
+      statName: function (v) {
+        var list = this.knownStats || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].value === v) return list[i].label || v;
+        }
+        return v || '';
+      },
       propName: function (v) { return PROP_HINTS[v] || v || ''; },
       damageTypeName: function (v) { return DAMAGE_TYPE_NAMES[v] || v || ''; },
       itemDisplayName: function (entry) {
@@ -2193,21 +2449,171 @@
     },
     template:
       '<div class="field-input">' +
-        '<textarea class="json-mini" :class="{ bad: error }" :title="error" v-model="text" @focus="onFocus" @blur="commit" spellcheck="false"></textarea>' +
+        '<cm-text-field :value="text" :json-mode="true" @update:value="text = $event"' +
+          ' @focus="onFocus" @blur="commit"></cm-text-field>' +
         '<p v-if="error" class="error hint">{{ error }}</p>' +
       '</div>'
+  });
+
+  // 多行文本编辑器：用 CodeMirror 6（真正的编辑组件，光标/选区/折行/输入法都由编辑器统一处理，
+  // 不再用「透明 textarea 叠在渲染层上」的老办法，所以不会出现光标和高亮文字错位）
+  // 关键字高亮用 Decoration.mark 染色；输入 { 时弹出关键字补全；正文和语料行都走这里
+  app.component('cm-text-field', {
+    props: ['value', 'field', 'jsonMode', 'rows'],
+    data: function () {
+      return { view: null, CM: null, syncing: false, decorating: false };
+    },
+    mounted: function () {
+      this.createEditor();
+    },
+    beforeUnmount: function () {
+      if (this.view) { this.view.destroy(); this.view = null; }
+    },
+    watch: {
+      value: function (val) {
+        this.syncFromModel(val);
+      }
+    },
+    methods: {
+      currentText: function () {
+        return typeof this.value === 'string' ? this.value : '';
+      },
+      //正文关键字上下文（每次调用都现读，槽位后加载进面板也能马上用上）
+      tokenCtxNow: function () {
+        var ctx = window.PanelTokenCtx || { slots: [] };
+        //语料行：只补全/高亮语料引用（以及 {gold}）——其它关键字引擎在语料行里不会替换
+        if (this.field && this.field.tokenScope === 'corpus') {
+          var selfID = this.field.tokenSelf || '';
+          var corpora = (ctx.corpora || []).filter(function (item) {
+            return item && item.corpusID && item.corpusID !== selfID;
+          });
+          return {
+            rollAns: ctx.rollAns || 'roll',
+            slots: [],
+            corpora: corpora,
+            meta: { keywords: { fromEngine: true, kinds: { corpus: true, gold: true } } }
+          };
+        }
+        return ctx;
+      },
+      createEditor: function () {
+        var CM = window.PanelCodeMirror;
+        if (!CM) return;
+        this.CM = CM;
+        var self = this;
+        var field = this.field || {};
+        var isText = field.type === 'text';
+        var extensions = [
+          CM.history(),
+          CM.drawSelection(),
+          CM.highlightActiveLine(),
+          CM.keymap.of([].concat(CM.defaultKeymap, CM.historyKeymap, [CM.indentWithTab])),
+          CM.EditorView.lineWrapping,
+          CM.EditorView.updateListener.of(function (u) {
+            if (u.docChanged && !self.syncing) self.emitChange(u.state.doc.toString());
+            if (u.docChanged && isText) self.maybeOpenSuggest(u);
+            if (u.focusChanged) self.$emit(u.view.hasFocus ? 'focus' : 'blur');
+          })
+        ];
+        if (isText) {
+          extensions.push(this.decorationPlugin());
+          extensions.push(CM.autocompletion({
+            override: [function (c) { return self.completionSource(c); }],
+            activateOnTyping: false,
+            icons: false,
+            defaultKeymap: false
+          }));
+          extensions.push(CM.keymap.of([{ key: 'Ctrl-Space', run: CM.startCompletion }]));
+        }
+        this.view = new CM.EditorView({
+          state: CM.EditorState.create({ doc: this.currentText(), extensions: extensions }),
+          parent: this.$refs.host
+        });
+        this.$refs.host.setAttribute('data-ready', '1');
+      },
+      //给文本打上关键字高亮（Decoration）。文档变化或可视区域变化时重算，剧情文本都不长，直接全文算
+      decorationPlugin: function () {
+        var self = this;
+        var CM = this.CM || window.PanelCodeMirror;
+        function build(view) {
+          var api = window.PanelStoryTokens;
+          if (!CM || !api || typeof api.list !== 'function') return CM ? CM.Decoration.none : null;
+          var text = view.state.doc.toString();
+          var spans = api.list(text, self.tokenCtxNow()) || [];
+          var marks = [];
+          for (var i = 0; i < spans.length; i++) {
+            var s = spans[i];
+            if (!s || s.end <= s.start || s.start < 0 || s.end > text.length) continue;
+            var attrs = {};
+            if (s.title) attrs.title = s.title;
+            marks.push(CM.Decoration.mark({
+              class: 'tok tok-' + (s.kind || 'bad'),
+              attributes: attrs
+            }).range(s.start, s.end));
+          }
+          return CM.Decoration.set(marks, true);
+        }
+        function DecorationPlugin(view) {
+          this.decorations = build(view);
+        }
+        DecorationPlugin.prototype.update = function (u) {
+          if (u.docChanged || u.viewportChanged) this.decorations = build(u.view);
+        };
+        return CM.ViewPlugin.fromClass(DecorationPlugin, {
+          decorations: function (v) { return v.decorations; }
+        });
+      },
+      //刚敲下 { 就打开补全
+      maybeOpenSuggest: function (u) {
+        try {
+          var head = u.state.selection.main.head;
+          if (head <= 0) return;
+          if (u.state.doc.sliceString(head - 1, head) !== '{') return;
+          var CM = this.CM;
+          if (!CM) return;
+          var view = this.view;
+          window.setTimeout(function () { if (view) CM.startCompletion(view); }, 0);
+        } catch (err) { /* 忽略：补全失败不影响编辑 */ }
+      },
+      completionSource: function (c) {
+        var api = window.PanelStoryTokens;
+        if (!api || typeof api.suggest !== 'function') return null;
+        var doc = c.state.doc.toString();
+        var open = doc.lastIndexOf('{', c.pos - 1);
+        if (open < 0) return null;
+        var typed = doc.slice(open, c.pos);
+        if (typed.length > 48 || typed.indexOf('}') >= 0 || typed.indexOf('\n') >= 0) return null;
+        var list = api.suggest(typed, this.tokenCtxNow()) || [];
+        if (!list.length) return null;
+        return {
+          from: open,
+          options: list.map(function (t) {
+            return { label: t.token, detail: t.label, info: t.desc, apply: t.token };
+          }),
+          validFor: /^\{[^{}\s]*$/
+        };
+      },
+      emitChange: function (text) {
+        this.$emit('update:value', text);
+      },
+      syncFromModel: function (val) {
+        if (!this.view) return;
+        var next = typeof val === 'string' ? val : '';
+        if (next === this.view.state.doc.toString()) return;
+        this.syncing = true;
+        try {
+          this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: next } });
+        } finally {
+          this.syncing = false;
+        }
+      }
+    },
+    template: '<div class="cm-field" :class="{ \'cm-field-json\': jsonMode }" ref="host"></div>'
   });
 
   // 单字段输入：按 type 选控件
   app.component('field-input', {
     props: ['field', 'model', 'valueList'],
-    data: function () {
-      return {
-        tokenOpen: false, //{ 触发的补全列表开着没
-        tokenList: [],
-        tokenIndex: 0
-      };
-    },
     computed: {
       options: function () {
         return (this.field.options || []).map(function (o) {
@@ -2228,140 +2634,14 @@
         });
       }
     },
-    methods: {
-      //正文关键字上下文（每次调用都现读，槽位后加载进面板也能马上用上）
-      tokenCtxNow: function () {
-        var ctx = window.PanelTokenCtx || { slots: [] };
-        //语料行：只补全/高亮语料引用（以及 {gold}）——其它关键字引擎在语料行里不会替换
-        if (this.field && this.field.tokenScope === 'corpus') {
-          var selfID = this.field.tokenSelf || '';
-          var corpora = (ctx.corpora || []).filter(function (item) {
-            return item && item.corpusID && item.corpusID !== selfID;
-          });
-          return {
-            rollAns: ctx.rollAns || 'roll',
-            slots: [],
-            corpora: corpora,
-            meta: { keywords: { fromEngine: true, kinds: { corpus: true, gold: true } } }
-          };
-        }
-        return ctx;
-      },
-      //当前输入框是不是「语料行」编辑器（决定补全提示文案与上下文）
-      tokenCorpusScope: function () {
-        return !!(this.field && this.field.tokenScope === 'corpus');
-      },
-      //正文高亮层：把源文本按关键字染色，直接铺在输入框底下（不再是单独一块预览）
-      //textarea 里的文字是透明的，两层的字体/字号/行高/内边距完全一致，所以光标和选区对得上
-      tokenHighlightHtml: function () {
-        if (this.field.type !== 'text') return '';
-        var text = this.model[this.field.key];
-        if (typeof text !== 'string') text = '';
-        var api = window.PanelStoryTokens;
-        if (!api || !api.highlight) {
-          return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-        var html = api.highlight(text, this.tokenCtxNow());
-        if (!html) return ' '; //空文本也要撑住两行高度
-        if (html.charAt(html.length - 1) === '\n') html += ' '; //结尾换行留出最后一行的位置
-        return html;
-      },
-      tokenHasSlots: function () {
-        var ctx = this.tokenCtxNow();
-        return !!(ctx.slots && ctx.slots.length);
-      },
-      //候选的悬停说明：「【所属部分】关键字 · 释义（来源：…）」
-      tokenTitle: function (t) {
-        if (!t) return '';
-        var head = (t.part ? '【' + t.part + '】' : '') + t.token;
-        var text = head + (t.label ? ' · ' + t.label : '');
-        if (t.desc) text += '\n' + t.desc;
-        if (t.source) text += '\n来源：' + t.source;
-        return text;
-      },
-      //每输入一个字就看看光标前是不是有个没闭合的 {
-      onTextInput: function (ev) {
-        var api = window.PanelStoryTokens;
-        if (!api) return;
-        var el = ev.target;
-        var text = el.value;
-        var caret = el.selectionStart;
-        var open = text.lastIndexOf('{', caret - 1);
-        if (open < 0) {
-          this.tokenOpen = false;
-          return;
-        }
-        var typed = text.slice(open, caret);
-        if (typed.indexOf('}') >= 0 || typed.indexOf(' ') >= 0 || typed.indexOf('\n') >= 0) {
-          this.tokenOpen = false;
-          return;
-        }
-        this.tokenList = api.suggest(typed, this.tokenCtxNow());
-        this.tokenIndex = 0;
-        this.tokenOpen = this.tokenList.length > 0;
-      },
-      onTextKey: function (ev) {
-        if (!this.tokenOpen) return;
-        if (ev.key === 'Tab') {
-          ev.preventDefault();
-          var count = this.tokenList.length;
-          var step = ev.shiftKey ? -1 : 1;
-          this.tokenIndex = (this.tokenIndex + step + count) % count;
-          return;
-        }
-        if (ev.key === 'Enter') {
-          ev.preventDefault();
-          this.applyToken(this.tokenList[this.tokenIndex]);
-          return;
-        }
-        if (ev.key === 'Escape') {
-          ev.preventDefault();
-          this.tokenOpen = false;
-        }
-      },
-      applyToken: function (entry) {
-        var api = window.PanelStoryTokens;
-        var el = this.$refs.text;
-        if (!api || !el || !entry) return;
-        var done = api.complete(el.value, el.selectionStart, entry.token);
-        this.model[this.field.key] = done.text;
-        this.tokenOpen = false;
-        var self = this;
-        this.$nextTick(function () {
-          var box = self.$refs.text;
-          if (!box) return;
-          box.focus();
-          box.setSelectionRange(done.caret, done.caret);
-        });
-      },
-      closeToken: function () {
-        this.tokenOpen = false;
-      }
-    },
     template:
       '<div class="field-input">' +
         '<json-field v-if="field.type === \'json\'" :field="field" :model="model"></json-field>' +
         '<input v-else-if="field.type === \'bool\'" type="checkbox" v-model="model[field.key]">' +
         '<input v-else-if="field.type === \'int\'" type="number" step="1" v-model.number="model[field.key]">' +
-        '<div v-else-if="field.type === \'text\'" class="tok-wrap">' +
-          //源文本和高亮合成一块：底下是高亮层（pre），上面盖一层文字透明的 textarea 负责输入
-          '<div class="tok-editor">' +
-            '<pre class="tok-hl" aria-hidden="true" v-html="tokenHighlightHtml()"></pre>' +
-            '<textarea ref="text" v-model="model[field.key]" spellcheck="false"' +
-              ' @input="onTextInput" @keydown="onTextKey" @blur="closeToken"></textarea>' +
-          '</div>' +
-          '<div v-if="tokenOpen" class="tok-suggest">' +
-            '<div class="tok-suggest-head">插入关键字 · <span class="tok-part-k">{{ tokenList.length }}</span> 个候选</div>' +
-            '<button type="button" v-for="(t, i) in tokenList" :key="t.token" :class="{ on: i === tokenIndex }"' +
-              ':title="tokenTitle(t)" @mousedown.prevent="applyToken(t)">' +
-              '<span v-if="t.part" class="tok-part" :class="\'tok-part-\' + t.kind">{{ t.part }}</span>' +
-              '<code>{{ t.token }}</code><span class="tok-label">{{ t.label }}</span>' +
-            '</button>' +
-            '<p v-if="tokenCorpusScope()" class="tok-tip">输入 { 补全其它语料 · Tab 切换 · Enter 补全 · Esc 关闭</p>' +
-            '<p v-else-if="tokenHasSlots()" class="tok-tip">Tab 切换 · Enter 补全 · Esc 关闭</p>' +
-            '<p v-else class="tok-tip">没读到装备槽位：{equip.槽位ID} 暂时补不出来（重启 start-panel.cmd 后自动读取）</p>' +
-          '</div>' +
-        '</div>' +
+        //多行正文：CodeMirror 编辑器（关键字高亮 + { 补全都在编辑器内部完成）
+        '<cm-text-field v-else-if="field.type === \'text\'" :value="model[field.key]"' +
+          ' @update:value="model[field.key] = $event" :field="field"></cm-text-field>' +
         '<select v-else-if="field.type === \'enum\'" v-model="model[field.key]">' +
           '<option value="">（未填）</option>' +
           '<option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>' +
@@ -2405,6 +2685,258 @@
       '</div>'
   });
 
+  // ---- 简化控件：合并跳转 / 合并调整 / ⓘ 说明 ----
+  //节点引用自动识别（和引擎 storyEngine.jumpToNodeRef 一致）：
+  //纯数字或 #数字 = 本文件节点；剧情:节点 = 跨文件节点；其它 = 剧情ID
+  function nodeRefOf(ref) {
+    var s = String(ref == null ? '' : ref).trim();
+    if (!s) return { kind: 'empty' };
+    var m = /^#?(\d+)$/.exec(s);
+    if (m) return { kind: 'node', nodeID: parseInt(m[1], 10) };
+    m = /^([^:\s]+)\s*:\s*#?(\d+)$/.exec(s);
+    if (m) return { kind: 'cross', storyID: m[1], nodeID: parseInt(m[2], 10) };
+    return { kind: 'story', storyID: s };
+  }
+  function nodeRefValue(text) {
+    var info = nodeRefOf(text);
+    if (info.kind === 'node') return String(info.nodeID);
+    if (info.kind === 'cross') return info.storyID + ':' + info.nodeID;
+    return '';
+  }
+  //四个旧字段合成一个「跳转」：勾即时写 jump*，不勾写 next*，改动时清掉另一组
+  function readJumpTarget(model) {
+    if (model.jumpNodeID) return { text: String(model.jumpNodeID), immediate: true };
+    if (model.jumpStoryID) return { text: String(model.jumpStoryID), immediate: true };
+    if (model.nextNodeID) return { text: String(model.nextNodeID), immediate: false };
+    if (model.nextStoryID) return { text: String(model.nextStoryID), immediate: false };
+    return { text: '', immediate: false };
+  }
+  function writeJumpTarget(model, text, immediate) {
+    text = String(text == null ? '' : text).trim();
+    model.jumpNodeID = '';
+    model.jumpStoryID = '';
+    model.nextNodeID = '';
+    model.nextStoryID = '';
+    if (!text) return;
+    var nodeVal = nodeRefValue(text);
+    if (immediate) {
+      if (nodeVal) model.jumpNodeID = nodeVal;
+      else model.jumpStoryID = text;
+    } else {
+      if (nodeVal) model.nextNodeID = nodeVal;
+      else model.nextStoryID = text;
+    }
+  }
+  //分支/选项里只有一个目标（正文播完才走，没有即时概念）
+  function readJumpRef(model) {
+    if (model.jumpNodeID) return String(model.jumpNodeID);
+    if (model.jumpStoryID) return String(model.jumpStoryID);
+    return '';
+  }
+  function writeJumpRef(model, text) {
+    text = String(text == null ? '' : text).trim();
+    model.jumpNodeID = '';
+    model.jumpStoryID = '';
+    if (!text) return;
+    var nodeVal = nodeRefValue(text);
+    if (nodeVal) model.jumpNodeID = nodeVal;
+    else model.jumpStoryID = text;
+  }
+  //调整合并控件用：一行一个类型，写回 adjust / money / addItem / npcAdjust
+  var ADJUST_KINDS = [
+    { value: 'stat', label: '数值' },
+    { value: 'money', label: '金钱' },
+    { value: 'item', label: '物品' },
+    { value: 'npc', label: 'NPC' }
+  ];
+  function adjustDefault(kind) {
+    if (kind === 'money') return { money: 1 };
+    if (kind === 'item') return { id: '', count: 1, flag: '', flagNot: false };
+    if (kind === 'npc') return { npcID: '', valueID: '', value: 0 };
+    return { stat: '', value: 0, min: 0, equipID: '' };
+  }
+
+  //ⓘ 小图标：悬停看字段说明
+  app.component('info-dot', {
+    props: ['text'],
+    template: '<span v-if="text" class="info-dot" :title="text" aria-label="说明">ⓘ</span>'
+  });
+
+  //节点级跳转：输入框自动识别目标 + 「即时」勾选 + ⓘ
+  app.component('jump-target', {
+    props: ['model'],
+    computed: {
+      refText: function () { return readJumpTarget(this.model).text; },
+      isNow: function () { return readJumpTarget(this.model).immediate; },
+      nowHelp: function () {
+        return '即时（勾上）：进入这个节点就立刻跳走，正文不显示。\n' +
+          '不勾：正文播完、按回车后才跳。\n' +
+          '可以填：节点号（如 12）、#节点号、剧情:节点号（如 home:12，跳到别的剧情文件的节点）、剧情ID（跳到别的剧情开头）。';
+      }
+    },
+    methods: {
+      onText: function (ev) { writeJumpTarget(this.model, ev.target.value, this.isNow); },
+      onNow: function (ev) { writeJumpTarget(this.model, this.refText, ev.target.checked); }
+    },
+    template:
+      '<div class="jump-row">' +
+        '<input class="jump-input" :value="refText" @change="onText" spellcheck="false" ' +
+          'placeholder="节点号 / #节点号 / 剧情:节点号 / 剧情ID">' +
+        '<label class="jump-now"><input type="checkbox" :checked="isNow" @change="onNow"> 即时 ' +
+          '<info-dot :text="nowHelp"></info-dot></label>' +
+      '</div>'
+  });
+
+  //分支/选项里的跳转目标
+  app.component('jump-ref', {
+    props: ['model'],
+    computed: {
+      refText: function () { return readJumpRef(this.model); },
+      helpText: function () {
+        return '可以填：节点号（如 12）、#节点号、剧情:节点号（如 home:12，跳到别的剧情文件的节点）、剧情ID（跳到别的剧情开头）。';
+      }
+    },
+    methods: {
+      onText: function (ev) { writeJumpRef(this.model, ev.target.value); }
+    },
+    template:
+      '<div class="jump-row">' +
+        '<input class="jump-input" :value="refText" @change="onText" spellcheck="false" ' +
+          'placeholder="节点号 / 剧情:节点号 / 剧情ID"> <info-dot :text="helpText"></info-dot>' +
+      '</div>'
+  });
+
+  //调整合并控件：一行一个类型，写回四个旧字段（引擎结算顺序固定 数值→金钱→物品→NPC）
+  app.component('adjust-list', {
+    props: ['model'],
+    data: function () {
+      return {
+        kinds: ADJUST_KINDS,
+        helpText: '同一份调整按引擎固定顺序结算：数值 → 金钱 → 物品 → NPC。\n' +
+          '金钱只能有一条：勾选「金币」改成一条金钱变化。\n' +
+          '上面配了「触发条件」时，条件全部满足才会结算这里的调整。'
+      };
+    },
+    computed: {
+      rows: function () {
+        var m = this.model, rows = [];
+        (Array.isArray(m.adjust) ? m.adjust : []).forEach(function (a, i) {
+          rows.push({ key: 'stat-' + i, kind: 'stat', index: i });
+        });
+        if (m.money) rows.push({ key: 'money', kind: 'money', index: 0 });
+        (Array.isArray(m.addItem) ? m.addItem : []).forEach(function (it, i) {
+          rows.push({ key: 'item-' + i, kind: 'item', index: i });
+        });
+        (Array.isArray(m.npcAdjust) ? m.npcAdjust : []).forEach(function (n, i) {
+          rows.push({ key: 'npc-' + i, kind: 'npc', index: i });
+        });
+        return rows;
+      },
+      isEmpty: function () { return !this.rows.length; },
+      //调整条件：全部满足才结算上面的调整；空数组=无条件
+      conditions: function () {
+        if (!Array.isArray(this.model.adjustConditions)) this.model.adjustConditions = [];
+        return this.model.adjustConditions;
+      },
+      opOptions: function () {
+        return window.PanelStoryHelpers && window.PanelStoryHelpers.opOptions
+          ? window.PanelStoryHelpers.opOptions() : [];
+      }
+    },
+    methods: {
+      arr: function (key) {
+        if (!Array.isArray(this.model[key])) this.model[key] = [];
+        return this.model[key];
+      },
+      rowObj: function (row) {
+        if (row.kind === 'stat') return this.arr('adjust')[row.index];
+        if (row.kind === 'item') return this.arr('addItem')[row.index];
+        if (row.kind === 'npc') return this.arr('npcAdjust')[row.index];
+        return null;
+      },
+      append: function (kind) {
+        if (kind === 'money') { this.model.money = 1; return; }
+        var d = adjustDefault(kind);
+        if (kind === 'item') this.arr('addItem').push(d);
+        else if (kind === 'npc') this.arr('npcAdjust').push(d);
+        else this.arr('adjust').push(d);
+      },
+      remove: function (row) {
+        if (row.kind === 'money') { this.model.money = 0; return; }
+        var key = row.kind === 'item' ? 'addItem' : (row.kind === 'npc' ? 'npcAdjust' : 'adjust');
+        this.arr(key).splice(row.index, 1);
+      },
+      changeKind: function (row, ev) {
+        var kind = ev.target.value;
+        if (!kind || kind === row.kind) return;
+        this.remove(row);
+        this.append(kind);
+      },
+      setVal: function (obj, key, ev, isNum) {
+        var v = ev.target.value;
+        if (isNum) {
+          v = parseFloat(v);
+          if (!isFinite(v)) v = 0;
+        }
+        obj[key] = v;
+      },
+      addCondition: function () {
+        this.conditions.push({ left: '', op: 'gte', right: '' });
+      },
+      removeCondition: function (i) {
+        this.conditions.splice(i, 1);
+        if (!this.conditions.length) this.model.adjustConditions = [];
+      }
+    },
+    template:
+      '<div class="adjust-list">' +
+        '<div class="sub-head"><button type="button" @click="append(\'stat\')">＋ 调整</button>' +
+          '<info-dot :text="helpText"></info-dot></div>' +
+        //触发条件：放在调整行上方，条件全部满足才结算下面的调整
+        '<div class="adj-cond">' +
+          '<div class="adj-cond-head"><span class="muted">触发条件</span>' +
+            '<info-dot text="全部满足才结算下面的调整；不填=总是结算。左右值可以填数值名、暗骰结果变量、标记（flag.xxx）或数字。"></info-dot>' +
+            '<button type="button" class="sm" @click="addCondition">＋ 条件</button></div>' +
+          '<div class="adj-cond-row" v-for="(c, i) in conditions" :key="\'cond-\' + i">' +
+            '<input class="adj-cond-val" :value="c.left" list="stat-value-list" placeholder="左值" @change="setVal(c, \'left\', $event)">' +
+            '<select class="adj-cond-op" :value="c.op" @change="setVal(c, \'op\', $event)">' +
+              '<option v-for="o in opOptions" :key="o.value" :value="o.value">{{ o.label }}</option>' +
+            '</select>' +
+            '<input class="adj-cond-val" :value="c.right" list="stat-value-list" placeholder="右值" @change="setVal(c, \'right\', $event)">' +
+            '<button type="button" class="danger adjust-del" @click="removeCondition(i)">×</button>' +
+          '</div>' +
+          '<p v-if="!conditions.length" class="muted adj-cond-empty">不填条件：总是结算</p>' +
+        '</div>' +
+        '<p v-if="isEmpty" class="muted">暂无</p>' +
+        '<div class="adjust-row" v-for="row in rows" :key="row.key">' +
+          '<select class="adjust-kind" :value="row.kind" @change="changeKind(row, $event)">' +
+            '<option v-for="k in kinds" :key="k.value" :value="k.value">{{ k.label }}</option>' +
+          '</select>' +
+          '<template v-if="row.kind === \'stat\'">' +
+            '<input class="adjust-name" :value="rowObj(row).stat" list="stat-list" placeholder="数值" @change="setVal(rowObj(row), \'stat\', $event)">' +
+            '<input class="adjust-num" type="number" step="1" :value="rowObj(row).value" placeholder="增减" @change="setVal(rowObj(row), \'value\', $event, true)">' +
+            '<input class="adjust-num" type="number" step="1" :value="rowObj(row).min" placeholder="下限" @change="setVal(rowObj(row), \'min\', $event, true)">' +
+            '<input class="adjust-name" :value="rowObj(row).equipID" list="equip-id-list" placeholder="装备（可空）" @change="setVal(rowObj(row), \'equipID\', $event)">' +
+          '</template>' +
+          '<template v-else-if="row.kind === \'money\'">' +
+            '<input class="adjust-num" type="number" step="1" :value="model.money" placeholder="金币" @change="setVal(model, \'money\', $event, true)">' +
+          '</template>' +
+          '<template v-else-if="row.kind === \'item\'">' +
+            '<input class="adjust-name" :value="rowObj(row).id" list="item-id-list" placeholder="物品" @change="setVal(rowObj(row), \'id\', $event)">' +
+            '<input class="adjust-num" type="number" step="1" :value="rowObj(row).count" placeholder="数量" @change="setVal(rowObj(row), \'count\', $event, true)">' +
+            '<input class="adjust-name" :value="rowObj(row).flag" list="flag-id-list" placeholder="条件标记（可空）" @change="setVal(rowObj(row), \'flag\', $event)">' +
+            '<label class="adjust-flag-not"><input type="checkbox" :checked="rowObj(row).flagNot" @change="rowObj(row).flagNot = $event.target.checked"> 取反</label>' +
+          '</template>' +
+          '<template v-else-if="row.kind === \'npc\'">' +
+            '<input class="adjust-name" :value="rowObj(row).npcID" list="npc-id-list" placeholder="NPC" @change="setVal(rowObj(row), \'npcID\', $event)">' +
+            '<input class="adjust-name" :value="rowObj(row).valueID" list="npc-value-id-list" placeholder="NPC 数值" @change="setVal(rowObj(row), \'valueID\', $event)">' +
+            '<input class="adjust-num" type="number" step="1" :value="rowObj(row).value" placeholder="增减" @change="setVal(rowObj(row), \'value\', $event, true)">' +
+          '</template>' +
+          '<button type="button" class="danger adjust-del" @click="remove(row)">删除</button>' +
+        '</div>' +
+      '</div>'
+  });
+
   // 数组字段：逐条展开成子表单；itemType === 'string' 时是纯字符串数组（语料/flag 列表）
   // tokenScope 为 'corpus' 的字符串数组（语料行）走关键字编辑器，输入 { 自动补全其它语料
   app.component('array-editor', {
@@ -2442,8 +2974,8 @@
             ':field="{ key: i, type: \'text\', tokenScope: field.tokenScope, tokenSelf: stringTokenSelf }" ' +
             ':model="items"></field-input>' +
           '<input v-else-if="isStringList && field.datalist" v-model="items[i]" :list="field.datalist">' +
-          '<textarea v-else-if="isStringList" class="json-mini" rows="2" spellcheck="false"' +
-            ' v-model="items[i]"></textarea>' +
+          '<cm-text-field v-else-if="isStringList" :value="items[i]"' +
+            ' @update:value="items[i] = $event" :rows="2"></cm-text-field>' +
           '<record-fields v-else :fields="field.itemFields" :model="item" :value-list="valueList"></record-fields>' +
         '</div>' +
         '<p v-if="!items.length" class="muted">暂无</p>' +
@@ -2459,31 +2991,91 @@
         return !!(field && field.datalist === 'stat-value-list' && this.valueList && this.valueList.length);
       }
     },
-    //textRules 走自定义渲染（f.custom）：换成 text-rules.js 的行内规则清单
+    //textRules / 合并后的跳转、调整都走自定义渲染（f.custom）；hidden 字段只用来存档、不在面板显示
+    //f.help 有说明的字段在标签后挂一个 ⓘ，悬停查看
     template:
       '<div class="grid">' +
         '<template v-for="f in fields" :key="f.key">' +
-          '<div v-if="f.custom === \'text-rules\'" class="field-cell span2">' +
-            '<div class="array-label">{{ f.label }}</div>' +
-            '<text-rule-list :field="f" :model="model"></text-rule-list>' +
-          '</div>' +
-          '<div v-else-if="f.type === \'array\'" class="field-cell span2">' +
-            '<div class="array-label">{{ f.label }}</div>' +
-            '<array-editor :field="f" :model="model" :value-list="valueList"></array-editor>' +
-          '</div>' +
-          '<div v-else-if="f.type === \'json\'" class="field-cell span2">' +
-            '<span>{{ f.label }}</span>' +
-            '<json-field :field="f" :model="model"></json-field>' +
-          '</div>' +
-          '<div v-else-if="f.type === \'object\'" class="field-cell span2">' +
-            '<div class="array-label">{{ f.label }}</div>' +
-            '<object-editor :field="f" :model="model" :value-list="valueList"></object-editor>' +
-          '</div>' +
-          '<label v-else class="field-cell" :class="{ span2: f.wide }">' +
-            '<span>{{ f.label }}</span>' +
-            '<field-input :field="f" :model="model" :value-list="hasValueList(f) ? valueList : []"></field-input>' +
-          '</label>' +
+          '<template v-if="!f.hidden">' +
+            '<div v-if="f.custom" class="field-cell span2">' +
+              '<div class="array-label"><span>{{ f.label }}</span><info-dot :text="f.help"></info-dot></div>' +
+              '<text-rule-list v-if="f.custom === \'text-rules\'" :field="f" :model="model"></text-rule-list>' +
+              '<jump-target v-else-if="f.custom === \'jump-target\'" :model="model"></jump-target>' +
+              '<jump-ref v-else-if="f.custom === \'jump-ref\'" :model="model"></jump-ref>' +
+              '<adjust-list v-else-if="f.custom === \'adjust-list\'" :model="model"></adjust-list>' +
+            '</div>' +
+            '<div v-else-if="f.type === \'array\'" class="field-cell span2">' +
+              '<div class="array-label"><span>{{ f.label }}</span><info-dot :text="f.help"></info-dot></div>' +
+              '<array-editor :field="f" :model="model" :value-list="valueList"></array-editor>' +
+            '</div>' +
+            '<div v-else-if="f.type === \'json\'" class="field-cell span2">' +
+              '<span>{{ f.label }}<info-dot :text="f.help"></info-dot></span>' +
+              '<json-field :field="f" :model="model"></json-field>' +
+            '</div>' +
+            '<div v-else-if="f.type === \'object\'" class="field-cell span2">' +
+              '<div class="array-label"><span>{{ f.label }}</span><info-dot :text="f.help"></info-dot></div>' +
+              '<object-editor :field="f" :model="model" :value-list="valueList"></object-editor>' +
+            '</div>' +
+            '<label v-else class="field-cell" :class="{ span2: f.wide, small: f.small }">' +
+              '<span>{{ f.label }}<info-dot :text="f.help"></info-dot></span>' +
+              '<field-input :field="f" :model="model" :value-list="hasValueList(f) ? valueList : []"></field-input>' +
+            '</label>' +
+          '</template>' +
         '</template>' +
+      '</div>'
+  });
+
+  // 数值表编辑页（statTable.json）：一行一条数值；档位词用多行文本，maxBonus 用开关
+  // rows 由根实例传进来（doc.sections.stats），增删改排都 emit 回根实例处理，避免子组件改 prop 数组
+  app.component('stat-table-editor', {
+    props: ['rows', 'groups'],
+    methods: {
+      levelsText: function (row) {
+        return (row && Array.isArray(row.levels) ? row.levels : []).join('\n');
+      }
+    },
+    template:
+      '<div class="stat-table">' +
+        '<div class="sub-head">' +
+          '<button type="button" class="primary sm" @click="$emit(\'add\')">＋ 添加数值</button>' +
+          '<span class="muted">共 {{ rows.length }} 条 · 档位词一行一个（例如「平坦的 / 微隆的 …」），没有档位词就留空</span>' +
+        '</div>' +
+        '<div class="table-wrap" v-if="rows.length">' +
+          '<table>' +
+            '<thead><tr>' +
+              '<th style="width:120px">id</th>' +
+              '<th style="width:110px">名称</th>' +
+              '<th style="width:150px">分组</th>' +
+              '<th style="width:64px">min</th>' +
+              '<th style="width:64px">max</th>' +
+              '<th style="width:72px">初始</th>' +
+              '<th>档位词（每行一档）</th>' +
+              '<th style="width:56px">上限加成</th>' +
+              '<th style="width:110px">正文关键词</th>' +
+              '<th style="width:150px"></th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              '<tr v-for="(row, i) in rows" :key="i">' +
+                '<td><input v-model.trim="row.id" placeholder="Beauty"></td>' +
+                '<td><input v-model.trim="row.label" placeholder="容貌"></td>' +
+                '<td><select v-model="row.group"><option v-for="g in groups" :key="g.value" :value="g.value">{{ g.label }}</option></select></td>' +
+                '<td><input type="number" v-model.number="row.min"></td>' +
+                '<td><input type="number" v-model.number="row.max"></td>' +
+                '<td><input type="number" v-model.number="row.initial"></td>' +
+                '<td><textarea rows="3" style="width:100%;min-height:54px;resize:vertical;font-weight:400" :value="levelsText(row)" @change="$emit(\'levels\', row, $event.target.value)" placeholder="平坦的&#10;微隆的&#10;小巧的"></textarea></td>' +
+                '<td style="text-align:center"><input type="checkbox" v-model="row.maxBonus" title="升级时上限是否跟着加"></td>' +
+                '<td><input v-model.trim="row.bodyKeyword" placeholder="chest / butt"></td>' +
+                '<td style="white-space:nowrap">' +
+                  '<button type="button" class="sm ghost" @click="$emit(\'move\', i, -1)" :disabled="i === 0" title="上移">↑</button>' +
+                  '<button type="button" class="sm ghost" @click="$emit(\'move\', i, 1)" :disabled="i === rows.length - 1" title="下移">↓</button>' +
+                  '<button type="button" class="sm ghost" @click="$emit(\'copy\', i)" title="复制这一行">复制</button>' +
+                  '<button type="button" class="danger sm" @click="$emit(\'remove\', i)">删除</button>' +
+                '</td>' +
+              '</tr>' +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div v-else class="empty-state"><strong>还没有数值</strong><span>点「＋ 添加数值」新建一条，或打开 Assets/Resources/statTable.json。</span></div>' +
       '</div>'
   });
 

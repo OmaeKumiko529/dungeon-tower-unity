@@ -47,8 +47,7 @@ public class equipData
 //一条数值修正
 public class statModData
 {
-    public string stat; //数值ID，对应statTable.json，如HP/MP/SD/Temptation
-    public string mode; //修正方式：max=加上限，current=加当前值
+    public string stat; //maxHp/maxMp/sdMax 先支持三个
     public int value; //加减值
 }
 

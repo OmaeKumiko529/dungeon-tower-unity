@@ -23,18 +23,6 @@
         {
             "flagID": "met_sigrika",
             "desc": "见过占卜师西格莉卡"
-        },
-        {
-            "flagID": "is_first_mirror_today",
-            "desc": "一天内第一次照镜子"
-        },
-        {
-            "flagID": "do_sth_at_desk",
-            "desc": "是否有需要在书桌做的事情"
-        },
-        {
-            "flagID": "is_first_inter_bar",
-            "desc": "第一次进酒馆"
         }
     ]
 }

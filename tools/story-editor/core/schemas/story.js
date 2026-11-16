@@ -5,101 +5,79 @@
 (function (root) {
   'use strict';
 
-  var STATS = [
-    { value: 'HP', label: 'HP（生命值）' },
-    { value: 'MP', label: 'MP（法力值）' },
-    { value: 'SD', label: 'SD（SD 值）' },
-    { value: 'Chest', label: 'Chest（胸部大小 1~6，默认3）' },
-    { value: 'Butt', label: 'Butt（臀部大小 1~6，默认2）' },
-    //属性：1~100（下限 1），初始 圣洁100 / 力量10 / 意志10，其余 1
-    { value: 'Holiness', label: 'Holiness（圣洁 1~100）' },
-    { value: 'Beauty', label: 'Beauty（容貌 1~100）' },
-    { value: 'Strength', label: 'Strength（力量 1~100）' },
-    { value: 'Will', label: 'Will（意志 1~100）' },
-    { value: 'Lust', label: 'Lust（淫乱 1~100）' },
-    { value: 'Exposure', label: 'Exposure（暴露 1~100）' },
-    //技能：1~100，初始 学识20 / 魔法20，其余 1
-    { value: 'Charm', label: 'Charm（魅惑 1~100）' },
-    { value: 'Guile', label: 'Guile（诡计 1~100）' },
-    { value: 'Debate', label: 'Debate（辩论 1~100）' },
-    { value: 'Dexterity', label: 'Dexterity（灵巧 1~100）' },
-    { value: 'Athletics', label: 'Athletics（运动 1~100）' },
-    { value: 'Lore', label: 'Lore（学识 1~100）' },
-    { value: 'Magic', label: 'Magic（魔法 1~100）' }
-  ];
-  //GetStatLabel 的中文名（兜底用；读到 playerStats.cs 后会被真值替换）
-  var STAT_CN = {
-    HP: '生命', MP: '法力', SD: 'SD', Chest: '胸部', Butt: '臀部',
-    Holiness: '圣洁', Beauty: '容貌', Strength: '力量', Will: '意志', Lust: '淫乱', Exposure: '暴露',
-    Charm: '魅惑', Guile: '诡计', Debate: '辩论', Dexterity: '灵巧', Athletics: '运动', Lore: '学识', Magic: '魔法'
-  };
-  //读不到 C# 时的兜底初始值（圣洁100 / 力量10 / 意志10 / 学识20 / 魔法20，身体档位 3/2；其余用下限 1）
-  var STAT_INIT = {
-    HP: 1, MP: 1, SD: 1, Chest: 3, Butt: 2,
-    Holiness: 100, Beauty: 1, Strength: 10, Will: 10, Lust: 1, Exposure: 1,
-    Charm: 1, Guile: 1, Debate: 1, Dexterity: 1, Athletics: 1, Lore: 20, Magic: 20
-  };
-  //兜底上限：属性/技能 100，身体档位 6（下限统一 1；身体档位数字 1~6，0 只占位）
-  var STAT_MAX = { attribute: 100, skill: 100, body: 6 }; //读不到 playerStats.cs 时的兜底：和 StatType 的枚举一致
-  var STAT_VALUES = STATS.map(function (s) { return s.value; });
-  //兜底清单里的分组（读不到 playerStats.cs 时也能把下拉框分好）
-  var ATTRIBUTE_TYPES = ['Holiness', 'Beauty', 'Strength', 'Will', 'Lust', 'Exposure'];
-  var SKILL_TYPES = ['Charm', 'Guile', 'Debate', 'Dexterity', 'Athletics', 'Lore', 'Magic'];
-  //写 JSON 时小写更好读（引擎 Enum.TryParse 不区分大小写），所以校验也按小写比
-  var STAT_VALUES_LOWER = STAT_VALUES.map(function (v) { return v.toLowerCase(); });
-  //条件里也能写身体关键字，比裸写 Chest/Butt 更好读
-  var BODY_VALUES = ['body.chest', 'body.butt'];
-
-  // ── 引擎真值（由 /api/story-meta 注入，读不到时用上面的兜底） ──────────
-  //StatType 的中文名、枚举清单、初始值、属性/技能分组都来自 playerStats.cs，
+  // 数值全部来自 Assets/Resources/statTable.json（服务端读成 meta.stats，见 syncStoryMeta）；
+  // 面板不再抄一份枚举/初始值/档位词：读不到数值表时，与数值名有关的校验直接跳过。
+  // ── 引擎真值（由 /api/meta 的 storyMeta 注入，数值来自 Assets/Resources/statTable.json） ──
+  //stats[].{id,label,group,min,max,initial,levels,maxBonus,bodyKeyword} 是唯一数据源；
   //比较符来自 storyEngine.compareValue —— 面板不再自己维护一份。
   var META = null;
-  var META_STAT_MAP = null;   //小写名 -> { type, label, group, value }
-  var META_STAT_LOWER = [];   //引擎认的数值名（小写）
+  var META_CARDS = [];        //抽牌牌面表（drawCard.cs 的 cardTable），meta 读不到就是空
+  var META_STAT_MAP = null;   //小写 id -> { id, label, group, min, max, value(initial), levels }
+  var META_STAT_LOWER = [];   //数值表里认的数值名（小写，引擎大小写不敏感）
+  var META_BODY = [];         //[{ keyword, id, value }]，正文里写 body.<keyword>
   var META_OPS = null;        //引擎认的比较符
   var META_OP_SYMBOLS = null; //符号写法 -> 比较符
   var META_ROLL_VARS = [];    //变量名（= roll.ans），内容同 META_STAT_LOWER，用来提示"被数值名挡住的变量"
 
+  function metaStatOf(name) {
+    if (!META_STAT_MAP) return null;
+    return META_STAT_MAP[String(name || '').trim().toLowerCase()] || null;
+  }
+  //body.chest -> { keyword: 'chest', id: 'Chest', value: 3 }
+  function metaBodyOf(name) {
+    var raw = String(name || '').trim();
+    if (raw.toLowerCase().indexOf('body.') !== 0) return null;
+    var keyword = raw.slice(5).toLowerCase();
+    for (var i = 0; i < META_BODY.length; i++) {
+      if (String(META_BODY[i].keyword).toLowerCase() === keyword) return META_BODY[i];
+    }
+    return null;
+  }
+  function bodyTokens() {
+    return META_BODY.map(function (body) { return 'body.' + body.keyword; });
+  }
+  //带档位词的数值在正文里写 {stats.<id>}：有档位返回词，没档位返回数字
+  function statWordTokens() {
+    return (META ? META.stats : []).filter(function (def) {
+      return def && Array.isArray(def.levels) && def.levels.length;
+    }).map(function (def) { return 'stats.' + def.id; });
+  }
+
   //给条件右值补上 roll.ans 变量名可选项：rollVarCount 是 {变量名: 出现次数}，必须按次数还原
   function syncStoryMeta(meta, rollVarCount) {
-    META = meta && meta.ok !== false && Array.isArray(meta.statTypes) && meta.statTypes.length ? meta : null;
+    META_CARDS = meta && Array.isArray(meta.cards) ? meta.cards : [];
+    META = meta && meta.ok !== false && Array.isArray(meta.stats) && meta.stats.length ? meta : null;
     META_STAT_MAP = null;
+    META_BODY = [];
     if (META) {
-      var cb = META.bodyDefaults || {};
-      var attrMax = (META.max || {}).attribute;
-      var skillMax = (META.max || {}).skill;
-      var bodyMax = (META.max || {}).body;
-      var defaults = META.defaults || {};
       META_STAT_MAP = {};
-      function put(type, label, group, value, max) {
-        META_STAT_MAP[String(type).toLowerCase()] = {
-          type: type, label: label || type, group: group,
-          value: value === undefined || value === null ? null : value,
-          max: max === undefined || max === null ? null : max
+      META.stats.forEach(function (def) {
+        if (!def || !def.id) return;
+        var info = {
+          id: String(def.id),
+          label: def.label || String(def.id),
+          group: def.group || 'special',
+          min: typeof def.min === 'number' ? def.min : null,
+          max: typeof def.max === 'number' ? def.max : null,
+          value: typeof def.initial === 'number' ? def.initial : null,
+          levels: Array.isArray(def.levels) ? def.levels.slice() : []
         };
-      }
-      var parts = { Chest: '胸部', Butt: '臀部' };
-      (META.stats || []).forEach(function (s) { parts[s.type] = s.label; });
-      //身体档位：只有 Chest/Butt（playerStats.cs 里 EnsureBodyStat 认的那两个），
-      //HP/MP/SD 之类既不是属性也不是技能的也归「其它」，别把上限算成身体档位的 1~6
-      META.statTypes.forEach(function (type) {
-        if (ATTRIBUTE_TYPES.indexOf(type) !== -1 || SKILL_TYPES.indexOf(type) !== -1) return;
-        if (type !== 'Chest' && type !== 'Butt') return;
-        put(type, parts[type], 'body', cb[type] !== undefined ? cb[type] : defaults[type], bodyMax);
+        META_STAT_MAP[info.id.toLowerCase()] = info;
+        if (def.bodyKeyword) {
+          META_BODY.push({ keyword: String(def.bodyKeyword), id: info.id, value: info.value });
+        }
       });
-      (META.attributes || []).forEach(function (a) {
-        put(a.type, a.label, 'attribute', a.value, attrMax);
+      //服务端还给了 bodyKeywords（keyword -> id）时以它为准，防止 stats 里没带 bodyKeyword
+      if (meta.bodyKeywords) Object.keys(meta.bodyKeywords).forEach(function (keyword) {
+        var lower = keyword.toLowerCase();
+        var exists = META_BODY.some(function (body) { return String(body.keyword).toLowerCase() === lower; });
+        if (exists) return;
+        var info = metaStatOf(meta.bodyKeywords[keyword]);
+        if (info) META_BODY.push({ keyword: keyword, id: info.id, value: info.value });
       });
-      (META.skills || []).forEach(function (s) {
-        put(s.type, s.label, 'skill', s.value, skillMax);
-      });
-      //枚举里没被分组认领的（引擎以后新增的类型）也要能选，落成「其它」
-      META.statTypes.forEach(function (type) {
-        if (!META_STAT_MAP[String(type).toLowerCase()]) put(type, parts[type], 'other', defaults[type], null);
-      });
-      META_STAT_LOWER = META.statTypes.map(function (t) { return String(t).toLowerCase(); });
+      META_STAT_LOWER = META.stats.map(function (def) { return String(def.id || '').toLowerCase(); });
     } else {
-      META_STAT_LOWER = STAT_VALUES_LOWER;
+      META_STAT_LOWER = [];
     }
     var ops = META && META.condOps && META.condOps.fromEngine && META.condOps.ops && META.condOps.ops.length
       ? META.condOps.ops : null;
@@ -109,83 +87,67 @@
     if (rollVarCount) Object.keys(rollVarCount).forEach(function (name) {
       if (META_STAT_LOWER.indexOf(String(name).toLowerCase()) === -1) META_ROLL_VARS.push(name);
     });
-    //下拉框是静态的，这里把引擎清单改写成新的选项数组（同名 key 直接替换）
+    //下拉框是静态的，这里把数值表的清单改写成新的选项数组（同名 key 直接替换）
     applyMetaToSchema();
     return META;
   }
 
+  //下拉选项：按 statTable 的 group 取；group 传 'all' 就是整张表（顺序同 JSON）
   function statOptionsOfMeta(group) {
-    //没读到引擎真值：按兜底清单分组，标签从 STAT_CN / STAT_INIT / STAT_MAX 现算
-    function fallback() {
-      var out2 = [];
-      STATS.forEach(function (o) {
-        var isBody = BODY_VALUES.indexOf(String(o.value).toLowerCase()) !== -1;
-        var isBodyStat = o.value === 'Chest' || o.value === 'Butt';
-        var isAttr = ATTRIBUTE_TYPES.indexOf(o.value) !== -1;
-        var isSkill = SKILL_TYPES.indexOf(o.value) !== -1;
-        var pick;
-        if (group === 'body') pick = isBody || isBodyStat;
-        else if (group === 'attribute') pick = !isBody && !isBodyStat && isAttr;
-        else if (group === 'skill') pick = isSkill;
-        else pick = !isBody && !isBodyStat && !isAttr && !isSkill;
-        if (!pick) return;
-        var info = {
-          type: o.value,
-          label: STAT_CN[o.value] || o.value,
-          group: isBody || isBodyStat ? 'body' : (isAttr ? 'attribute' : (isSkill ? 'skill' : 'other')),
-          value: STAT_INIT[o.value],
-          max: isAttr ? STAT_MAX.attribute : (isSkill ? STAT_MAX.skill : (isBody || isBodyStat ? STAT_MAX.body : null))
-        };
-        out2.push({ value: o.value, label: statLabelOf(info) });
-      });
-      return out2;
-    }
-    if (!META) return fallback();
+    if (!META) return [];
     var out = [];
-    META.statTypes.forEach(function (type) {
-      var info = META_STAT_MAP[String(type).toLowerCase()];
-      if (!info || info.group !== group) return;
-      out.push({ value: type, label: statLabelOf(info) });
+    META.stats.forEach(function (def) {
+      if (!def || !def.id) return;
+      if (group && group !== 'all' && (def.group || 'special') !== group) return;
+      out.push({ value: String(def.id), label: statLabelOf(metaStatOf(def.id)) });
     });
-    return out.length ? out : fallback();
+    return out;
   }
   function statLabelOf(info) {
-    //没读到引擎中文名时 info.label 就是枚举名，这时用 STAT_CN 补上中文（别出现「HP（HP）」）
-    var cn = info.label && String(info.label) !== String(info.type) ? info.label : (STAT_CN[info.type] || info.label);
-    var text = info.type + '（' + (cn || info.type);
+    if (!info) return '';
+    var text = info.id + '（' + (info.label || info.id);
     if (info.value !== null && info.value !== undefined) text += ' 初始 ' + info.value;
     if (info.max !== null && info.max !== undefined) text += '，上限 ' + info.max;
     return text + '）';
   }
-  //条件右值 / against 的候选清单：引擎全部数值名 + 本文件的 roll 变量 + body.chest/body.butt
+  //条件右值 / against 的候选清单：数值名 + 本文件的 roll 变量 + body.<关键词> + stats.<有档位的数值>
   function valueOptions() {
     var out = [];
-    META_STAT_LOWER.forEach(function (lower, i) {
-      var type = META ? META.statTypes[i] : STATS[i].value;
-      var info = META ? META_STAT_MAP[lower] : null;
-      out.push({ value: type, label: info ? statLabelOf(info) : (STATS[i].label || type) });
+    (META ? META.stats : []).forEach(function (def) {
+      if (!def || !def.id) return;
+      out.push({ value: String(def.id), label: statLabelOf(metaStatOf(def.id)) });
     });
     //全局 flag：正文/条件里写 flag.flagID，引擎里取值 1/0
     flagOptions().forEach(function (option) {
       out.push(option);
     });
     META_ROLL_VARS.forEach(function (name) {
-      out.push({ value: name, label: name + '（本文件的 roll.ans 变量）' });
+      out.push({ value: name, label: name + '（本文件的暗骰结果变量）' });
     });
-    BODY_VALUES.forEach(function (v) {
-      out.push({ value: v, label: v + '（身体档位数字 1~6）' });
+    META_BODY.forEach(function (body) {
+      out.push({ value: 'body.' + body.keyword, label: 'body.' + body.keyword + '（' + body.id + ' 的档位词）' });
+    });
+    statWordTokens().forEach(function (token) {
+      out.push({ value: token, label: token + '（有档位词返回词，没有返回数字）' });
     });
     return out;
   }
 
-  //条件取值：数值名 / 身体关键字 / 投骰变量 / 数字，判断都交给同一个函数
-  //数值名清单优先用引擎的 StatType（/api/story-meta），读不到才用兜底表
+  //条件取值：数值名 / body.<关键词> / stats.<id> / 投骰变量 / 数字，判断都交给同一个函数
   function isValueName(value, rollVarCount) {
+    //没读到数值表（没连本地服务）时不做数值名校验，别把作者写对的名字报成错的
+    if (!META) return true;
     var v = String(value || '');
     if (!v) return false;
     if (META_STAT_LOWER.indexOf(v.toLowerCase()) !== -1) return true;
-    if (BODY_VALUES.indexOf(v.toLowerCase()) !== -1) return true;
+    if (metaBodyOf(v)) return true;
+    var wordTokens = statWordTokens();
+    for (var i = 0; i < wordTokens.length; i++) {
+      if (wordTokens[i].toLowerCase() === v.toLowerCase()) return true;
+    }
     if (isFlagName(v)) return true;
+    //装备词条：effect.<槽位ID>.<词条ID>
+    if (isEffectName(v)) return true;
     //布尔字面量：flag 条件写 eq true / false，引擎按 1 / 0 处理
     if (v.toLowerCase() === 'true' || v.toLowerCase() === 'false') return true;
     if (rollVarCount && rollVarCount[v]) return true;
@@ -205,13 +167,13 @@
     lt: '小于 <', eq: '等于 =', neq: '不等于 ≠'
   };
   //判定五档，比例由引擎的 TIER_* 常量固定，JSON 里只写每档跳哪个目标
-  //目标可以填 storyID（别的剧情文件），也可以填 #节点ID（当前剧情文件里的节点）
+  //目标写法与跳转一致：节点号 / 剧情ID / 剧情:节点号
   var CHECK_TIERS = [
-    { key: 'critSuccess', label: 'critSuccess（大成功：成功并给一个有利局面）' },
-    { key: 'success', label: 'success（成功：普通成功）' },
-    { key: 'hard', label: 'hard（艰难：成功但给一个劣势局面）' },
-    { key: 'fail', label: 'fail（失败：普通失败）' },
-    { key: 'critFail', label: 'critFail（大失败：失败并给一个劣势局面）' }
+    { key: 'critSuccess', label: '大成功' },
+    { key: 'success', label: '成功' },
+    { key: 'hard', label: '艰难成功' },
+    { key: 'fail', label: '失败' },
+    { key: 'critFail', label: '大失败' }
   ];
 
   //物品库 index 里登记过的 id；没加载物品库返回 null
@@ -283,48 +245,68 @@
     return flagList().map(function (f) {
       return {
         value: FLAG_PREFIX + f.flagID,
-        label: FLAG_PREFIX + f.flagID + (f.desc ? '（flag：' + f.desc + '，开局 false）' : '（flag，开局 false）')
+        label: FLAG_PREFIX + f.flagID + (f.desc ? '（标记：' + f.desc + '，开局关）' : '（标记，开局关）')
       };
     });
   }
   function flagNameList() {
     var ids = flagList().map(function (f) { return FLAG_PREFIX + f.flagID; });
-    if (!ids.length) return '（flag 清单要打开面板、由本地服务读到 flagLibrary.json 才能校验）';
-    return '，或者是 flag：' + ids.join('/');
+    if (!ids.length) return '（标记清单要打开面板、由本地服务读到 flagLibrary.json 才能校验）';
+    return '，或者是标记：' + ids.join('/');
+  }
+
+  //----------- 抽牌牌面表（引擎真值：drawCard.cs 的 cardTable）-----------
+  //节点 drawCards 写 cardName 或 displayName 都认（引擎按两者不区分大小写匹配）
+  function cardList() {
+    return META_CARDS.filter(function (card) { return card && card.cardName; });
+  }
+  //cardName / displayName 找牌；没读到牌面表（没连本地服务）返回 null，表示只能提示不能校验
+  function cardExists(name) {
+    if (!cardList().length) return null;
+    var wanted = String(name || '').trim().toLowerCase();
+    if (!wanted) return false;
+    return cardList().some(function (card) {
+      return String(card.cardName).trim().toLowerCase() === wanted ||
+        String(card.displayName || '').trim().toLowerCase() === wanted;
+    });
+  }
+  function cardNameList() {
+    var names = cardList().map(function (card) {
+      return card.cardName + (card.displayName && card.displayName !== card.cardName ? '（' + card.displayName + '）' : '');
+    });
+    if (!names.length) return '（要连上本地服务读到牌面表才能校验牌名）';
+    return '：' + names.join('/');
   }
 
   //判定的被比较值取玩家「当前」数值（受伤/兴奋会直接影响判定），所以只能按「初始值」粗估：
-  //初始值优先用 /api/story-meta 从 playerStats.cs 读来的真值；读不到才用这份兜底
-  var STAT_VALUE_HINT = {
-    HP: 20, MP: 20, SD: 5, Chest: 3, Butt: 2,
-    Holiness: 100, Beauty: 1, Strength: 10, Will: 10, Lust: 1, Exposure: 1,
-    Charm: 1, Guile: 1, Debate: 1, Dexterity: 1, Athletics: 1, Lore: 20, Magic: 20
-  };
-  //取某个数值名的初始值：引擎给了就用引擎的，否则回落兜底表（大小写不敏感）
+  //初始值就是 statTable.json 里每个数值的 initial
   function statValueHint(name) {
-    var text = String(name || '');
-    if (!text) return undefined;
-    if (META_STAT_MAP) {
-      var info = META_STAT_MAP[text.toLowerCase()];
-      if (info) return info.value === null ? undefined : info.value;
-      return undefined; //读到了引擎清单还是不认识，就不是数值名
+    var info = metaStatOf(name);
+    if (!info) {
+      var body = metaBodyOf(name);
+      if (!body) return undefined;
+      info = metaStatOf(body.id);
+      if (!info) return undefined;
     }
-    if (STAT_VALUE_HINT[text] !== undefined) return STAT_VALUE_HINT[text];
-    var lower = text.toLowerCase();
-    var hit = STAT_VALUES.filter(function (v) { return v.toLowerCase() === lower; })[0];
-    return hit === undefined ? undefined : STAT_VALUE_HINT[hit];
+    return info.value === null ? undefined : info.value;
   }
-  function statLabelCn(lower) {
-    if (META_STAT_MAP) {
-      var got = META_STAT_MAP[String(lower).toLowerCase()];
-      if (got && got.label) return got.label;
+  function statLabelCn(name) {
+    var info = metaStatOf(name);
+    if (info) return info.label;
+    var body = metaBodyOf(name);
+    if (body) {
+      var bodyInfo = metaStatOf(body.id);
+      if (bodyInfo) return bodyInfo.label;
     }
-    return STAT_CN[String(lower)] || String(lower);
+    return String(name || '');
   }
   //可读的值名清单（用在警告里，让作者知道能填什么）
   function valueNameList() {
-    var names = META ? META.statTypes.slice() : STAT_VALUES.slice();
-    return names.join('/') + '、body.chest/body.butt、本文件的 roll.ans、数字、true/false（按 1/0），或 flag.flagID（全局标记）';
+    if (!META) return '（数值表要连上本地服务读到 Assets/Resources/statTable.json 才能校验）';
+    var names = META.stats.map(function (def) { return def.id; });
+    var list = names.join('/');
+    if (META_BODY.length) list += '、' + bodyTokens().join('/');
+    return list + '、本文件暗骰结果变量、数字、true/false（按 1/0），或 flag.flagID（标记）';
   }
   //这个 roll 变量名是不是和引擎的数值名撞了（撞了就永远取不到变量，resolveValue 先当数值解析）
   function shadowedVar(name, rollVarCount) {
@@ -361,6 +343,24 @@
     if (!ids.length) return '（装槽位ID要打开面板、由本地服务读到 equipLibrary.json 才能校验）';
     return (prefix || '，或者是槽位ID ') + ids.join('/');
   }
+  //装备词条清单（从 /api/story-meta 的 effects 读取）
+  function effectList() {
+    return META && Array.isArray(META.effects) ? META.effects.filter(function (e) { return e && e.effectID; }) : [];
+  }
+  //这个值写的是不是装备词条 effect.<槽位ID>.<词条ID>（读到槽位/词条清单才算数）
+  function isEffectName(name) {
+    var key = String(name || '').trim();
+    if (!/^effect\./i.test(key)) return false;
+    var rest = key.slice(7).trim();
+    var split = rest.lastIndexOf('.');
+    if (split <= 0 || split >= rest.length - 1) return false;
+    var slotID = rest.slice(0, split).trim();
+    var effectID = rest.slice(split + 1).trim();
+    var effects = effectList();
+    var slotOk = slotList().length === 0 || isSlotName(slotID);
+    var effectOk = effects.length === 0 || effects.some(function (e) { return String(e.effectID) === effectID; });
+    return slotOk && effectOk;
+  }
   var TIER_CRIT_SUCCESS = 0.30;
   var TIER_FAIL = 0.85;
 
@@ -371,11 +371,17 @@
     if (!api || typeof api.validate !== 'function') return;
     if (typeof text !== 'string' || text.indexOf('{') < 0) return;
 
-    var statNames = META && Array.isArray(META.statTypes) ? META.statTypes.slice() : STAT_VALUES.slice();
+    //数值表里的每个 id 都算合法（含没有档位词的，如 Dexterity）；stats.<id> 是正文 {stats.X} 的写法
+    var statNames = META
+      ? META.stats.map(function (def) { return def.id; })
+        .concat(META.stats.map(function (def) { return 'stats.' + def.id; }))
+        .concat(bodyTokens(), statWordTokens())
+      : null;
     var problems = api.validate(text, {
       //没读到清单时传 null：校验器不会硬说作者写错了
       flags: META && Array.isArray(META.flags) ? flagList() : null,
       slots: META && Array.isArray(META.slots) ? slotList() : null,
+      effects: META && Array.isArray(META.effects) ? META.effects : null,
       stats: statNames,
       rollVars: META_ROLL_VARS.slice()
     });
@@ -399,19 +405,31 @@
 
     //引擎所有数值下限是 1：目标还是 0 只可能是旧数据/Inspector 配置漏改，判定时除 0 会报错并停住剧情
     if (target <= 0) {
-      add('warn', at + '：against 用的是初始为 0 的 ' + against +
+      add('warn', at + '：判定的对照值用的是初始为 0 的 ' + against +
         '，判定目标是 0，引擎算比例会除 0 报「判定的被比较值不合法」并停在这里；' +
-        '引擎现在所有数值下限是 1，检查 playerStats 里这个数值的初始值（Inspector / getDefaultStatValue）');
+        '引擎所有数值下限是 1，检查 statTable.json 里这个数值的 initial');
       return;
     }
 
     if (maxRoll <= TIER_CRIT_SUCCESS * target) {
-      add('warn', at + '：roll 最大只有 ' + maxRoll + '，比 ' + against + '（初始约 ' + target +
+      add('warn', at + '：暗骰最大只有 ' + maxRoll + '，比 ' + against + '（初始约 ' + target +
         '）的 30% 还小，五档可能永远落在大成功，失败/大失败那两条线看不到');
     } else if (minRoll > TIER_FAIL * target) {
-      add('warn', at + '：roll 最小也有 ' + minRoll + '，已经超过 ' + against + '（初始约 ' + target +
+      add('warn', at + '：暗骰最小也有 ' + minRoll + '，已经超过 ' + against + '（初始约 ' + target +
         '）的 85%，五档可能永远落在大失败');
     }
+  }
+
+  //节点跳转引用：纯数字 / #数字 = 本文件节点；「剧情ID:节点号」= 跨文件节点；其它 = 剧情ID
+  //引擎 storyEngine.jumpToNodeRef 认 "12"、"#12"、"home:12" 三种写法
+  function nodeRefInfo(ref) {
+    var s = String(ref == null ? '' : ref).trim();
+    if (!s) return { kind: 'empty' };
+    var m = /^#?(\d+)$/.exec(s);
+    if (m) return { kind: 'node', nodeID: m[1] };
+    m = /^([^:\s]+)\s*:\s*#?(\d+)$/.exec(s);
+    if (m) return { kind: 'cross', storyID: m[1], nodeID: m[2] };
+    return { kind: 'story', storyID: s };
   }
 
   function storyValidate(doc, add, ctx) {
@@ -436,7 +454,7 @@
     var hasNpcAdjust = false;
     var hasFlagWrite = false;
     var hasDrawCard = false;
-    if (!top.storyID) add('warn', '基本信息：storyID 为空，存档与索引可能对不上');
+    if (!top.storyID) add('warn', '基本信息：剧情ID 为空，存档与索引可能对不上');
 
     //先收集本文件里的 nodeID 和 roll 变量名，判定和正文都可能引用
     var nodeIDs = {};
@@ -453,149 +471,145 @@
 
     nodes.forEach(function (node, i) {
       var at = '节点[' + (i + 1) + ']' + (node.characterName ? ' ' + node.characterName : '');
-      if (!node.text) add('warn', at + '：text 为空，会显示空对话框');
+      if (!node.text) add('warn', at + '：文本为空，会显示空对话框');
       else validateInlineConditions(node.text, at, add);
-      if (!node.characterName) add('warn', at + '：characterName 为空');
+      if (!node.characterName) add('warn', at + '：角色为空（会按旁白显示）');
 
-      //跳转节点：进入后立即切到目标 storyID 的第一个节点
-      if (node.jumpStoryID) {
-        hasJump = true;
-        if (node.jumpStoryID === top.storyID) {
-          add('warn', at + '：jumpStoryID 指向自己，会循环跳转');
-        } else if (storyIDs && !storyIDs[node.jumpStoryID]) {
-          add('error', at + '：jumpStoryID ' + node.jumpStoryID + ' 找不到对应剧情文件');
+      //跳转：即时 = 进入节点立刻切走（正文都不显示）；播完 = 正文播完、按回车才跳
+      //同一个目标不论指向本文件节点还是别的剧情文件，都由写法自动判断
+      function checkJumpTarget(ref, label) {
+        var info = nodeRefInfo(ref);
+        if (info.kind === 'node') {
+          if (!nodeIDs[info.nodeID]) {
+            add('error', at + '：' + label + '「' + ref + '」在本文件里找不到这个节点');
+          } else if (info.nodeID === String(node.nodeID)) {
+            add('warn', at + '：' + label + '「' + ref + '」指向自己，会循环跳转');
+          }
+        } else if (info.kind === 'cross') {
+          if (storyIDs && !storyIDs[info.storyID]) {
+            add('error', at + '：' + label + '「' + ref + '」里的剧情文件 ' + info.storyID + ' 找不到');
+          } else if (String(info.storyID) === String(top.storyID || '') && !nodeIDs[info.nodeID]) {
+            add('error', at + '：' + label + '「' + ref + '」里的节点在本文件里找不到');
+          }
+        } else if (info.kind === 'story') {
+          if (info.storyID === top.storyID) {
+            add('warn', at + '：' + label + '「' + ref + '」就是本剧情文件，会从第一个节点重新开始，等于循环');
+          } else if (storyIDs && !storyIDs[info.storyID]) {
+            add('error', at + '：' + label + '的剧情 ' + info.storyID + ' 找不到');
+          }
         }
       }
-
-      //跳转节点：进入后立即跳到当前剧情文件里的另一个节点
-      if (node.jumpNodeID) {
-        hasJumpNode = true;
-        if (!/^\d+$/.test(String(node.jumpNodeID))) {
-          add('warn', at + '：jumpNodeID 是节点数字 id，只能填数字');
-        } else if (!nodeIDs[String(parseInt(node.jumpNodeID, 10))]) {
-          add('error', at + '：jumpNodeID ' + node.jumpNodeID + ' 在本剧情里找不到这个 nodeID');
-        } else if (String(parseInt(node.jumpNodeID, 10)) === String(node.nodeID)) {
-          add('warn', at + '：jumpNodeID 指向自己，会循环跳转');
-        }
+      var hasImmediate = !!(node.jumpNodeID || node.jumpStoryID);
+      var hasAfter = !!(node.nextNodeID || node.nextStoryID);
+      if (node.jumpNodeID) hasJumpNode = true;
+      if (node.jumpStoryID) hasJump = true;
+      if (node.nextNodeID) hasNextNode = true;
+      if (node.nextStoryID) hasNext = true;
+      if (node.jumpNodeID && node.jumpStoryID) {
+        add('warn', at + '：即时的节点和剧情都填了，运行时只按节点跳（面板里只会显示一个目标）');
       }
-      if (node.jumpStoryID && node.jumpNodeID) {
-        add('warn', at + '：jumpStoryID 和 jumpNodeID 都填了，运行时只会按 jumpStoryID 跳');
+      if (node.nextNodeID && node.nextStoryID) {
+        add('warn', at + '：播完的节点和剧情都填了，运行时只按节点跳（面板里只会显示一个目标）');
       }
-
-      //播完后的跳转：正文读完、玩家按回车才跳，和上面“进入即跳”是两回事
-      if (node.nextStoryID) {
-        hasNext = true;
-        if (node.nextStoryID === top.storyID) {
-          add('warn', at + '：nextStoryID 指向自己，会循环跳转');
-        } else if (storyIDs && !storyIDs[node.nextStoryID]) {
-          add('error', at + '：nextStoryID ' + node.nextStoryID + ' 找不到对应剧情文件');
-        }
-      }
-      if (node.nextNodeID) {
-        hasNextNode = true;
-        if (!/^\d+$/.test(String(node.nextNodeID))) {
-          add('warn', at + '：nextNodeID 是节点数字 id，只能填数字');
-        } else if (!nodeIDs[String(parseInt(node.nextNodeID, 10))]) {
-          add('error', at + '：nextNodeID ' + node.nextNodeID + ' 在本剧情里找不到这个 nodeID');
-        } else if (String(parseInt(node.nextNodeID, 10)) === String(node.nodeID)) {
-          add('warn', at + '：nextNodeID 指向自己，会循环跳转');
-        }
-      }
-      if (node.nextStoryID && node.nextNodeID) {
-        add('warn', at + '：nextStoryID 和 nextNodeID 都填了，运行时只会按 nextStoryID 跳');
+      if (hasImmediate) checkJumpTarget(node.jumpNodeID || node.jumpStoryID, '即时跳转');
+      if (hasAfter) checkJumpTarget(node.nextNodeID || node.nextStoryID, '播完跳转');
+      if (hasImmediate && hasAfter) {
+        add('warn', at + '：同时配了即时跳转和播完跳转，进入节点就会跳走，播完跳转永远轮不到');
       }
 
-      //isEnd：正文播完就停住，相当于“这里是结局”
+      //显式结束：正文播完就停住，相当于给一条线收尾
       if (node.isEnd) {
         hasEnd = true;
-        if (node.nextStoryID || node.nextNodeID) {
-          add('warn', at + '：isEnd 为 true，next 系列跳转不会生效（正文播完就停住）');
+        if (hasAfter) {
+          add('warn', at + '：勾了「显式结束」，播完跳转不会生效（正文播完就停住）');
         }
         if (node.links && node.links.length) {
-          add('warn', at + '：isEnd 为 true，条件出边也不会走，等于剧情停在这里');
+          add('warn', at + '：勾了「显式结束」，分支也不会走，等于剧情停在这里');
         }
       }
 
-      //drawCard：正文播完按回车先播全屏抽牌动画，动画结束后再按 isEnd / next* / 顺读继续
-      //quality 是抽牌张数，引擎对 <=0 或不填按 1 张处理，所以这几种情况都只提示
+      //占卜：正文播完按回车先播全屏抽牌动画，动画结束后再按显式结束 / 播完跳转 / 顺读继续
+      //牌数对 <=0 或不填按 1 张处理，所以这几种情况都只提示
       if (node.drawCard) {
         hasDrawCard = true;
         if ((node.quality || 0) <= 0) {
-          add('info', at + '：drawCard 为 true 但 quality 没填或 <=0，抽牌时按 1 张处理');
+          add('info', at + '：勾了占卜但牌数没填或 <=0，抽牌时按 1 张处理');
         }
         if (node.isEnd) {
-          add('warn', at + '：drawCard 配了 isEnd，抽牌动画结束后会停住，不会继续 next 节点');
+          add('warn', at + '：占卜配了「显式结束」，抽牌动画结束后会停住，不会继续播完跳转');
         }
       } else if ((node.quality || 0) > 0) {
-        add('info', at + '：填了 quality 但 drawCard 不是 true，quality 不会生效（要配合 drawCard 用）');
+        add('info', at + '：填了牌数但没勾占卜，牌数不会生效（要配合占卜用）');
       }
 
-      //条件出边：正文停住，玩家按回车后按顺序取第一条满足条件的走
+      //指定牌面：按牌面表依次固定结果（留空或写错的位随机），张数取牌数与数组长度的较大值
+      var fixedCards = Array.isArray(node.drawCards) ? node.drawCards : [];
+      if (fixedCards.length) {
+        if (!node.drawCard) {
+          add('info', at + '：填了指定牌面但没勾占卜，指定结果不会生效（要配合占卜用）');
+        }
+        fixedCards.forEach(function (name, j) {
+          if (!String(name || '').trim()) return;
+          if (cardExists(name) === false) {
+            add('warn', at + '：指定牌面第 ' + (j + 1) + ' 位「' + String(name).trim() +
+              '」在牌面表里找不到，抽牌时这一位会随机' + cardNameList());
+          }
+        });
+        if ((node.quality || 0) > 0 && (node.quality || 0) < fixedCards.length) {
+          add('info', at + '：牌数比指定牌面少，引擎按两者里较大的数抽牌，指定的牌不会漏');
+        }
+      }
+
+      //分支：正文停住，玩家按回车后按顺序取第一条满足条件的分支走
       if (node.links && node.links.length) {
         hasLinks = true;
         var hasFallback = false;
         node.links.forEach(function (link, j) {
-          var lat = at + '：links[' + (j + 1) + ']';
+          var lat = at + '：分支[' + (j + 1) + ']';
           var cond = link && link.condition;
-          //不填条件（或左右都空）就是无条件兜底边
+          //不填条件（或左右都空）就是无条件兜底分支
           if (!cond || (!cond.left && !cond.right)) hasFallback = true;
           if (cond) {
             if (cond.left && !isValueName(cond.left, rollVarCount)) {
-              add('warn', lat + ' 条件左边 ' + cond.left + ' 取不到值（只能是 ' + valueNameList() + '）');
+              add('warn', lat + ' 判断条件的左值 ' + cond.left + ' 取不到值（只能是 ' + valueNameList() + '）');
             } else if (cond.left && shadowedVar(cond.left, rollVarCount)) {
-              add('warn', lat + ' 条件左边 ' + cond.left + ' 和 StatType 里的数值重名，引擎会先当数值读，这个 roll 变量取不到');
+              add('warn', lat + ' 判断条件的左值 ' + cond.left + ' 和数值名重名，引擎会先当数值读，这个暗骰变量取不到');
             }
             if (cond.right && !isValueName(cond.right, rollVarCount)) {
-              add('warn', lat + ' 条件右边 ' + cond.right + ' 取不到值（只能是 ' + valueNameList() + '）');
+              add('warn', lat + ' 判断条件的右值 ' + cond.right + ' 取不到值（只能是 ' + valueNameList() + '）');
             }
-            //flag 条件：左值是 1（已开启）/0（未开启），flagID 要在登记表里
-            [['left', cond.left], ['right', cond.right]].forEach(function (pair) {
+            //标记条件：左值是 1（开）/0（关），标记要在标记库登记
+            [['left', cond.left, '左值'], ['right', cond.right, '右值']].forEach(function (pair) {
               if (!pair[1] || !isFlagName(pair[1])) return;
               if (flagIDs && !flagIDs[flagIDOf(pair[1])]) {
-                add('warn', lat + ' 条件' + (pair[0] === 'left' ? '左边 ' : '右边 ') +
-                  pair[1] + ' 的 flag 没有在 flagLibrary.json 里登记');
+                add('warn', lat + ' 判断条件的' + pair[2] + ' ' + pair[1] + ' 是「标记」写法，但标记库 flagLibrary.json 里没有登记');
               }
             });
             if (!cond.op) {
-              add('warn', lat + ' 条件没填 op，这条永远不成立');
+              add('warn', lat + ' 判断条件没填比较，这条永远不成立');
             } else if (!isCondOp(cond.op)) {
-              add('warn', lat + ' 条件 op 只能是 ' + condOpList());
+              add('warn', lat + ' 判断条件的比较只能是 ' + condOpList());
             }
           }
 
-          var storyTarget = link && link.jumpStoryID;
-          var nodeTarget = link && link.jumpNodeID;
-          if (!storyTarget && !nodeTarget) {
-            add('error', lat + ' 没有跳转目标（jumpStoryID 或 jumpNodeID 至少填一个）');
+          var target = (link && (link.jumpNodeID || link.jumpStoryID)) || '';
+          if (!target) {
+            add('error', lat + ' 没有跳转目标');
             return;
           }
-          if (storyTarget && nodeTarget) {
-            add('warn', lat + ' jumpStoryID 和 jumpNodeID 都填了，运行时只会按 jumpStoryID 跳');
+          if (link.jumpNodeID && link.jumpStoryID) {
+            add('warn', lat + ' 跳转填了两处，运行时只按节点跳（面板里只会显示一个目标）');
           }
-          if (storyTarget) {
-            if (storyTarget === top.storyID) {
-              add('warn', lat + ' jumpStoryID 指向自己，会循环跳转');
-            } else if (storyIDs && !storyIDs[storyTarget]) {
-              add('error', lat + ' jumpStoryID ' + storyTarget + ' 找不到对应剧情文件');
-            }
-            return;
-          }
-          if (!/^\d+$/.test(String(nodeTarget))) {
-            add('warn', lat + ' jumpNodeID 是节点数字 id，只能填数字');
-          } else if (!nodeIDs[String(parseInt(nodeTarget, 10))]) {
-            add('error', lat + ' jumpNodeID ' + nodeTarget + ' 在本剧情里找不到这个 nodeID');
-          } else if (String(parseInt(nodeTarget, 10)) === String(node.nodeID)) {
-            add('warn', lat + ' jumpNodeID 指向自己，会循环跳转');
-          }
+          checkJumpTarget(target, lat + ' 的跳转');
         });
         if (!hasFallback) {
-          add('warn', at + '：links 里没有无条件兜底边，条件都不满足时剧情会停住');
+          add('warn', at + '：分支里没有无条件兜底分支，条件都不满足时剧情会停住');
         }
         if (node.check) {
-          add('warn', at + '：同时配了 check 和 links，判定会先结算并跳走，links 不生效');
+          add('warn', at + '：同时配了判定和分支，判定会先结算并跳走，分支不生效');
         }
-        if (node.nextStoryID || node.nextNodeID) {
-          add('warn', at + '：同时配了 links 和 next 系列，条件出边会先走，next 等于不生效');
+        if (hasAfter) {
+          add('warn', at + '：同时配了分支和播完跳转，分支会先走，播完跳转等于不生效');
         }
       }
 
@@ -603,182 +617,176 @@
       if (node.options && node.options.length) {
         hasOptions = true;
         if (node.options.length > 3) {
-          add('warn', at + '：options 有 ' + node.options.length + ' 个，引擎最多只显示前 3 个');
+          add('warn', at + '：选项有 ' + node.options.length + ' 个，引擎最多只显示前 3 个');
         }
         node.options.forEach(function (option, j) {
-          var oat = at + '：options[' + (j + 1) + ']';
+          var oat = at + '：选项[' + (j + 1) + ']';
           var optionText = option && option.optionText;
-          if (!optionText) add('error', oat + ' optionText 为空，选项会显示成空白');
+          if (!optionText) add('error', oat + ' 选项文字为空，选项会显示成空白');
           else validateInlineConditions(optionText, oat, add);
 
-          var storyTarget = option && option.jumpStoryID;
-          var nodeTarget = option && option.jumpNodeID;
-          if (!storyTarget && !nodeTarget) {
-            add('error', oat + ' 没有跳转目标（jumpStoryID 或 jumpNodeID 至少填一个），选了这个选项引擎会报错停住');
+          var target = (option && (option.jumpNodeID || option.jumpStoryID)) || '';
+          if (!target) {
+            add('error', oat + ' 没有跳转目标，选了这个选项引擎会报错停住');
             return;
           }
-          if (storyTarget && nodeTarget) {
-            add('warn', oat + ' jumpStoryID 和 jumpNodeID 都填了，运行时只会按 jumpStoryID 跳');
+          if (option.jumpNodeID && option.jumpStoryID) {
+            add('warn', oat + ' 跳转填了两处，运行时只按节点跳（面板里只会显示一个目标）');
           }
-          if (storyTarget) {
-            if (storyTarget === top.storyID) {
-              add('warn', oat + ' jumpStoryID 指向自己，会循环跳转');
-            } else if (!storyIDs) {
-              add('info', oat + ' jumpStoryID 需要面板连上本地服务读到其它剧情文件才能校验');
-            } else if (!storyIDs[storyTarget]) {
-              add('error', oat + ' jumpStoryID ' + storyTarget + ' 找不到对应剧情文件');
-            }
-            return;
-          }
-          //选项的跳转字段和 links 一样：jumpNodeID 可写 #9
-          var rawNodeID = String(nodeTarget).charAt(0) === '#' ? String(nodeTarget).slice(1) : String(nodeTarget);
-          if (!/^\d+$/.test(rawNodeID)) {
-            add('warn', oat + ' jumpNodeID 是节点数字 id，可写 9 或 #9');
-          } else if (!nodeIDs[String(parseInt(rawNodeID, 10))]) {
-            add('error', oat + ' jumpNodeID ' + rawNodeID + ' 在本剧情里找不到这个 nodeID');
-          } else if (String(parseInt(rawNodeID, 10)) === String(node.nodeID)) {
-            add('warn', oat + ' jumpNodeID 指向自己，会循环跳转');
-          }
+          checkJumpTarget(target, oat + ' 的跳转');
         });
-        //节点内的优先级：options 先弹，check / isEnd / links / next 都被它挡在后面
+        //节点内的优先级：选项先弹，判定 / 显式结束 / 分支 / 播完跳转都被它挡在后面
         if (node.check) {
-          add('warn', at + '：同时配了 options 和 check，选项在判定之前弹出，check 不会生效');
+          add('warn', at + '：同时配了选项和判定，选项在判定之前弹出，判定不会生效');
         }
         if (node.isEnd) {
-          add('warn', at + '：同时配了 options 和 isEnd，选完选项会跳走，isEnd 等于不生效');
+          add('warn', at + '：同时配了选项和「显式结束」，选完选项会跳走，显式结束等于不生效');
         }
         if (node.links && node.links.length) {
-          add('warn', at + '：同时配了 options 和 links，选项先弹出，links 不会走');
+          add('warn', at + '：同时配了选项和分支，选项先弹出，分支不会走');
         }
-        if (node.nextStoryID || node.nextNodeID) {
-          add('warn', at + '：同时配了 options 和 next 系列，选中选项后不会回到 next 顺读');
+        if (hasAfter) {
+          add('warn', at + '：同时配了选项和播完跳转，选中选项后不会回到播完跳转');
         }
-        if (node.jumpStoryID || node.jumpNodeID) {
-          add('warn', at + '：同时配了 options 和 jump 系列，进入节点就跳走了，选项不会出现');
+        if (hasImmediate) {
+          add('warn', at + '：同时配了选项和即时跳转，进入节点就跳走了，选项不会出现');
         }
       }
 
-      //投骰：q 颗 d 面骰，结果存进 ans
+      //暗骰：q 颗 d 面骰，结果存进结果变量
       if (node.roll) {
-        if (!(node.roll.q > 0)) add('error', at + '：roll.q 必须 ≥ 1');
-        if (!(node.roll.d > 0)) add('error', at + '：roll.d 必须 ≥ 1');
+        if (!(node.roll.q > 0)) add('error', at + '：暗骰的骰子数量必须 ≥ 1');
+        if (!(node.roll.d > 0)) add('error', at + '：暗骰的骰子面数必须 ≥ 1');
         if (!node.roll.ans) {
-          add('warn', at + '：roll.ans 为空，骰值没地方存，正文里的 {变量} 和判定都用不了');
+          add('warn', at + '：暗骰没填结果变量名，骰值没地方存，正文里的 {变量} 和判定都用不了');
         } else if (rollVarCount[node.roll.ans] > 1) {
-          add('warn', at + '：roll.ans ' + node.roll.ans + ' 重名，后投的会覆盖先投的');
+          add('warn', at + '：结果变量 ' + node.roll.ans + ' 重名，后投的会覆盖先投的');
         }
       }
 
-      //判定：按固定比例分五档，每档跳一个剧情
+      //判定：按固定比例分五档，每档跳一个节点或剧情
       if (node.check) {
         hasCheck = true;
-        if (!node.roll) add('error', at + '：有 check 但没有 roll，判定拿不到骰值，剧情会卡在这里');
+        if (!node.roll) add('error', at + '：有判定但没有暗骰，判定拿不到骰值，剧情会卡在这里');
         if (!node.check.against) {
-          add('error', at + '：check.against 为空，没有可比的值');
+          add('error', at + '：判定的对照值为空，没有可比的值');
         } else if (!isValueName(node.check.against, rollVarCount)) {
-          add('warn', at + '：check.against ' + node.check.against + ' 取不到值（只能是 ' + valueNameList() + '）');
+          add('warn', at + '：判定的对照值 ' + node.check.against + ' 取不到值（只能是 ' + valueNameList() + '）');
         } else if (shadowedVar(node.check.against, rollVarCount)) {
-          add('warn', at + '：check.against ' + node.check.against + ' 和 StatType 里的数值重名，引擎会先当数值读，这个 roll 变量取不到');
-        } else if (BODY_VALUES.indexOf(String(node.check.against).toLowerCase()) !== -1) {
-          add('warn', at + '：check.against 用的是身体档位，判定会拿当前档位(1~6)当目标，一般不这么写');
+          add('warn', at + '：判定的对照值 ' + node.check.against + ' 和数值名重名，引擎会先当数值读，这个暗骰变量取不到');
+        } else if (metaBodyOf(node.check.against)) {
+          add('warn', at + '：判定的对照值用的是身体档位，判定会拿当前档位(1~6)当目标，一般不这么写');
         } else {
           checkRollRange(node, at, add);
         }
         CHECK_TIERS.forEach(function (tier) {
           var id = node.check[tier.key];
           if (!id) {
-            add('error', at + '：check.' + tier.key + ' 为空，这一档命中会卡住');
+            add('error', at + '：判定的「' + tier.label + '」为空，这一档命中会卡住');
             return;
           }
-          //"#3"表示跳到本文件的 nodeID 3，不带 # 就当作 storyID
-          if (String(id).charAt(0) === '#') {
-            var localID = String(id).slice(1);
-            if (!/^\d+$/.test(localID)) {
-              add('error', at + '：check.' + tier.key + ' 的 # 后面只能填节点数字 id');
-            } else if (!nodeIDs[String(parseInt(localID, 10))]) {
-              add('error', at + '：check.' + tier.key + ' #' + localID + ' 在本剧情里找不到这个 nodeID');
-            } else if (String(parseInt(localID, 10)) === String(node.nodeID)) {
-              add('warn', at + '：check.' + tier.key + ' 指向自己，会循环跳转');
-            }
-            return;
-          }
-          if (id === top.storyID) {
-            add('warn', at + '：check.' + tier.key + ' 指向自己，会循环跳转');
-          } else if (storyIDs && !storyIDs[id]) {
-            add('error', at + '：check.' + tier.key + ' ' + id + ' 找不到对应剧情文件');
-          }
+          checkJumpTarget(id, '判定「' + tier.label + '」');
         });
       } else if (node.roll) {
-        add('info', at + '：投了骰但没有 check，骰值只会显示在正文里，不影响跳转');
+        add('info', at + '：投了暗骰但没有判定，骰值只会显示在正文里，不影响跳转');
       }
 
       (node.adjust || []).forEach(function (adj, j) {
-        var aat = at + '：adjust[' + (j + 1) + ']';
-        //填了 equipID 表示穿上/替换装备，不再处理数值
+        var aat = at + '：调整-数值[' + (j + 1) + ']';
+        //填了装备表示穿上/替换装备，不再处理数值
         if (adj.equipID) {
           hasEquipAdjust = true;
           if (equipIDs && !equipIDs[adj.equipID]) {
             add('error', aat + ' ' + adj.equipID + ' 没有在装备库里');
           }
           if (adj.stat) {
-            add('warn', aat + ' 同时填了 equipID 和 stat，运行时会只穿装备、不调整数值');
+            add('warn', aat + ' 同时填了数值和装备，运行时会只穿装备、不调整数值');
           }
           return;
         }
-        if (!adj.stat) add('error', aat + ' stat 为空，也没有 equipID');
-        else if (META_STAT_LOWER.indexOf(String(adj.stat).toLowerCase()) === -1) {
-          add('warn', aat + ' stat 只能是 ' + (META ? META.statTypes.join('/') : 'HP/MP/SD/Chest/Butt 或 6 个属性/7 个技能') + '，Enum.TryParse 失败会跳过');
+        if (!adj.stat) add('error', aat + ' 数值为空，也没有填装备');
+        else if (META && META_STAT_LOWER.indexOf(String(adj.stat).toLowerCase()) === -1) {
+          add('warn', aat + ' 数值只能是数值表 statTable.json 里的 id（' + META.statTypes.join('/') + '），填错会被跳过');
         }
       });
 
       (node.addItem || []).forEach(function (item, j) {
         hasAddItem = true;
-        var ait = at + '：addItem[' + (j + 1) + '] ';
-        if (!item.id) add('warn', ait + 'id 为空');
+        var ait = at + '：调整-物品[' + (j + 1) + '] ';
+        if (!item.id) add('warn', ait + '物品为空');
         else if (itemIDs && !itemIDs[item.id]) {
           add('error', ait + item.id + ' 没有在物品库 index 里登记');
         }
 
-        //可选 flag 条件：填了 flagID 就只在条件通过时发放
+        //可选标记条件：填了标记就只在条件通过时发放
         var addFlag = typeof item.flag === 'string' ? item.flag.trim() : '';
         if (addFlag) {
           hasAddItemFlag = true;
           var addFlagID = isFlagName(addFlag) ? flagIDOf(addFlag) : addFlag;
           if (flagIDs && !flagIDs[addFlagID]) {
-            add('error', ait + 'flag「' + addFlagID + '」没有在 flagLibrary.json 里登记（引擎会跳过这条发放）');
+            add('error', ait + '条件标记「' + addFlagID + '」没有在标记库 flagLibrary.json 里登记（引擎会跳过这条发放）');
           }
         } else if (item.flagNot) {
-          add('warn', ait + 'flagNot 勾上了但 flag 为空：flag 为空时无条件发放，flagNot 不起作用');
+          add('warn', ait + '勾了标记取反但条件标记为空：标记为空时无条件发放，取反不起作用');
         }
       });
 
       (node.npcAdjust || []).forEach(function (item, j) {
         hasNpcAdjust = true;
-        var nat = at + '：npcAdjust[' + (j + 1) + ']';
+        var nat = at + '：调整-NPC[' + (j + 1) + ']';
         var npc = item.npcID && npcIDs ? npcIDs[item.npcID] : null;
-        if (!item.npcID) add('warn', nat + ' npcID 为空');
+        if (!item.npcID) add('warn', nat + ' NPC 为空');
         else if (npcIDs && !npcIDs[item.npcID]) {
           add('error', nat + ' ' + item.npcID + ' 没有在 NPC 表里');
         } else if (npcIDs && !item.valueID) {
-          add('warn', nat + ' valueID 为空');
+          add('warn', nat + ' NPC数值为空');
         } else if (npcIDs && npc && !npc[item.valueID]) {
           add('error', nat + ' ' + item.npcID + ' 没有 ' + item.valueID + ' 这个数值');
         } else if (!npcIDs && !item.valueID) {
-          add('warn', nat + ' valueID 为空');
+          add('warn', nat + ' NPC数值为空');
         }
         if (item.value === 0) {
-          add('warn', nat + ' value 为 0，数值不会变化，也不会弹出获得提示');
+          add('warn', nat + ' 变化量为 0，数值不会变化，也不会弹出获得提示');
         }
       });
 
-      //flag 读写：进入节点时先结算（jump 之后、正文之前）；flagID 必须先在 flagLibrary.json 里登记
-      [['setFlags', '置为 true'], ['clearFlags', '置为 false']].forEach(function (pair) {
+      //调整条件：全部满足才结算数值/金钱/物品/NPC变化；不填就是无条件结算
+      (node.adjustConditions || []).forEach(function (cond, j) {
+        var cat = at + '：调整条件[' + (j + 1) + ']';
+        if (!cond || (!cond.left && !cond.right)) {
+          add('info', cat + ' 左右都空，这条条件永远成立（等于没填）');
+          return;
+        }
+        if (cond.left && !isValueName(cond.left, rollVarCount)) {
+          add('warn', cat + ' 左值 ' + cond.left + ' 取不到值（只能是 ' + valueNameList() + '）');
+        } else if (cond.left && shadowedVar(cond.left, rollVarCount)) {
+          add('warn', cat + ' 左值 ' + cond.left + ' 和数值名重名，引擎会先当数值读，这个暗骰变量取不到');
+        }
+        if (cond.right && !isValueName(cond.right, rollVarCount)) {
+          add('warn', cat + ' 右值 ' + cond.right + ' 取不到值（只能是 ' + valueNameList() + '）');
+        }
+        //标记条件：左值是 1（开）/0（关），标记要在标记库登记
+        [['left', cond.left, '左值'], ['right', cond.right, '右值']].forEach(function (pair) {
+          if (!pair[1] || !isFlagName(pair[1])) return;
+          if (flagIDs && !flagIDs[flagIDOf(pair[1])]) {
+            add('warn', cat + ' 的' + pair[2] + ' ' + pair[1] + ' 是「标记」写法，但标记库 flagLibrary.json 里没有登记');
+          }
+        });
+        if (!cond.op) {
+          add('warn', cat + ' 没填比较，这条永远不成立');
+        } else if (!isCondOp(cond.op)) {
+          add('warn', cat + ' 的比较只能是 ' + condOpList());
+        }
+      });
+
+      //标记读写：进入节点时先结算（跳转之后、正文之前）；标记必须先在标记库 flagLibrary.json 里登记
+      [['setFlags', '开启'], ['clearFlags', '关闭']].forEach(function (pair) {
         var flagField = node[pair[0]];
         if (!Array.isArray(flagField)) return;
         if (flagField.length) hasFlagWrite = true;
         var seenFlag = {};
         flagField.forEach(function (raw, k) {
-          var fat = at + '：' + pair[0] + '[' + (k + 1) + ']';
+          var fat = at + '：' + pair[1] + '标记[' + (k + 1) + ']';
           var flagID = String(raw || '').trim();
           if (!flagID) {
             add('warn', fat + ' 为空，引擎会跳过');
@@ -787,139 +795,137 @@
           if (seenFlag[flagID]) add('warn', fat + ' ' + flagID + ' 重复，重复' + pair[1] + '没有额外效果');
           seenFlag[flagID] = true;
           if (!flagIDs) {
-            add('info', fat + ' 需要面板连上本地服务读到 flagLibrary.json 才能校验 flagID');
+            add('info', fat + ' 需要面板连上本地服务读到标记库 flagLibrary.json 才能校验标记名');
             return;
           }
           if (!flagIDs[flagID]) {
-            add('error', fat + ' ' + flagID + ' 没有在 flagLibrary.json 里登记（引擎开局只注册登记过的 flag，读到没登记的会一直是 null）');
+            add('error', fat + ' ' + flagID + ' 没有在标记库 flagLibrary.json 里登记（引擎开局只注册登记过的标记，读到没登记的会一直是空）');
           }
         });
       });
 
       (node.textRules || []).forEach(function (rule, j) {
-        var rat = at + '：textRules[' + (j + 1) + ']';
-        if (!rule.text) add('warn', rat + ' text 为空');
+        var rat = at + '：文案[' + (j + 1) + ']';
+        if (!rule.text) add('warn', rat + ' 文本为空');
         else validateInlineConditions(rule.text, rat, add);
         if (!rule.conditions || !rule.conditions.length) {
-          add('warn', rat + ' conditions 为空，任何数值都会命中');
+          add('warn', rat + ' 没有条件，任何数值都会命中');
         }
         (rule.conditions || []).forEach(function (cond, k) {
           var cat = rat + ' 条件[' + (k + 1) + ']';
           var equipID = String(cond.equipID || '').trim();
           var statText = String(cond.stat || '').trim();
           var hasSlots = slotList().length > 0;
-          //空条件没有左值，引擎 Enum.TryParse 失败后会 return false，整条规则永远命中不了
+          //空条件没有左值，引擎解析失败后会 return false，整条规则永远命中不了
           if (!statText && !equipID) {
-            add('warn', cat + ' stat 为空：空条件永远不满足，整条规则都不会命中（不需要这个条件就删掉它）');
+            add('warn', cat + ' 数值为空：空条件永远不满足，整条文案都不会命中（不需要这个条件就删掉它）');
             return;
           }
-          //stat 能填数值名，也能填装备库里的槽位ID（装备条件），或 flag.flagID（全局标记条件）
+          //数值能填数值名，也能填装备库里的槽位ID（装备条件）、装备词条 effect.<槽位>.<词条>，或「标记.名字」（标记条件）
           var statIsNum = statText && META_STAT_LOWER.indexOf(statText.toLowerCase()) !== -1;
           var statIsSlot = statText && isSlotName(statText);
+          var statIsEffect = statText && isEffectName(statText);
           var statIsFlag = statText && isFlagName(statText);
-          if (statText && !statIsNum && !statIsSlot && !statIsFlag && hasSlots) {
-            add('warn', cat + ' stat 只能是 ' +
-              (META ? META.statTypes.join('/') : 'HP/MP/SD/Chest/Butt 或属性/技能') +
-              slotNameList() + flagNameList());
+          if (statText && !statIsNum && !statIsSlot && !statIsEffect && !statIsFlag && hasSlots) {
+            add('warn', cat + ' 数值只能是 ' +
+              (META ? META.statTypes.join('/') : '数值表（要连本地服务读取 statTable.json）') +
+              slotNameList() + '，或者是装备词条 effect.<槽位ID>.<词条ID>' + flagNameList());
           }
           if (cond.op && !isCondOp(cond.op)) {
-            add('warn', cat + ' op 只能是 ' + condOpList());
+            add('warn', cat + ' 比较只能是 ' + condOpList());
           }
           if (equipID) {
             if (statIsFlag) {
-              add('error', cat + ' flag 条件不能填 equipID（引擎会先按装备条件走），请把 equipID 留空');
+              add('error', cat + ' 标记条件不能填装备（引擎会先按装备条件走），请把装备留空');
             }
             if (!statText) {
-              add('error', cat + ' 填了 equipID，但 stat 没填槽位ID，引擎会报错并跳过');
+              add('error', cat + ' 填了装备，但数值没填槽位ID，引擎会报错并跳过');
             } else if (!hasSlots) {
-              add('info', cat + ' 装备条件需要面板连上本地服务读到 equipLibrary.json 的槽位才能校验');
+              add('info', cat + ' 装备条件需要面板连上本地服务读到装备库的槽位才能校验');
             } else if (!statIsSlot) {
-              add('warn', cat + ' 填了 equipID，stat 应该填槽位ID' +
+              add('warn', cat + ' 填了装备，数值应该填槽位ID' +
                 slotNameList('，现在填的是 ' + statText));
             }
             if (equipIDs && !equipIDs[equipID]) {
-              add('error', cat + ' equipID ' + equipID + ' 没有在装备库 equips 表里');
+              add('error', cat + ' 装备 ' + equipID + ' 没有在装备库 equips 表里');
             }
-            //左值只有 1/0，value 写成别的数永远不成立（除非用 >=/<=）
+            //左值只有 1/0，比较值写成别的数永远不成立（除非用大于/小于的比较）
             if (cond.op === 'eq' && cond.value !== 1) {
               add('warn', cat + ' 装备条件的左值只可能是 1（穿着）或 0（没穿），' +
-                'op=eq 时 value 写 0 表示「没穿这件」，写 1 表示「穿着这件」');
+                '比较选「等于」时写 0 表示「没穿这件」、写 1 表示「穿着这件」');
             }
-            //percent/useMax 在装备条件里没有意义
+            //按百分比/按上限在装备条件里没有意义
             if (cond.percent || cond.useMax) {
-              add('warn', cat + ' percent/useMax 只对数值条件有效，装备条件里不起作用');
+              add('warn', cat + ' 「按百分比」「按上限」只对数值条件有效，装备条件里不起作用');
             }
           } else if (statIsFlag) {
-            //flag 条件：左值是 1（已开启）/0（未开启），面板上显示成「已开启/未开启」布尔下拉，
-            //JSON 里写非 0/1 的数（或非 eq/neq 的比较）等于永远不成立或语义不对
+            //标记条件：左值是 1（开）/0（关），面板上显示成「开/关」下拉
             if (flagIDs && !flagIDs[flagIDOf(statText)]) {
-              add('warn', cat + ' ' + statText + ' 的 flag 没有在 flagLibrary.json 里登记');
+              add('warn', cat + ' ' + statText + ' 的标记没有在标记库 flagLibrary.json 里登记');
             }
             if (cond.percent || cond.useMax) {
-              add('warn', cat + ' percent/useMax 只对数值条件有效，flag 条件里不起作用');
+              add('warn', cat + ' 「按百分比」「按上限」只对数值条件有效，标记条件里不起作用');
             }
             if (cond.op !== 'eq' && cond.op !== 'neq') {
-              add('warn', cat + ' flag 条件是布尔判断：面板里用「已开启/未开启」下拉，JSON 里 op 写 eq（或 neq）、value 写 1（已开启）/0（未开启）');
+              add('warn', cat + ' 标记条件是开关判断：面板里用「开/关」下拉，JSON 里比较写 eq（或 neq）、值写 1（开）/0（关）');
             } else if (cond.value !== 0 && cond.value !== 1) {
-              add('warn', cat + ' flag 条件的 value 只能写 1（已开启）或 0（未开启），面板里选真/假即可');
+              add('warn', cat + ' 标记条件的比较值只能写 1（开）或 0（关），面板里选开/关即可');
             }
           } else if (statIsSlot && !statIsNum) {
-            add('info', cat + ' ' + statText + ' 是槽位ID：没填 equipID 时判断「这个部位有没有穿东西」，左值有=1 没=0');
+            add('info', cat + ' ' + statText + ' 是槽位ID：没填装备时判断「这个部位有没有穿东西」，左值有=1 没=0');
           }
         });
       });
     });
 
     if (hasAddItem && !itemIDs) {
-      add('info', '节点里有 addItem：导入物品库后可以校验 id 是否存在');
+      add('info', '节点里有物品发放：导入物品库后可以校验物品是否存在');
     }
     if (hasAddItemFlag && !flagIDs) {
-      add('info', '节点里的 addItem 配了 flag 条件：导入 flagLibrary.json 后可以校验 flagID 是否登记（现在引擎会跳过未登记 flag 的发放）');
+      add('info', '物品发放配了条件标记：导入标记库 flagLibrary.json 后可以校验标记是否登记（现在引擎会跳过未登记标记的发放）');
     }
     if (hasJump && !storyIDs) {
-      add('info', '节点里有 jumpStoryID：通过本地服务打开后可以校验目标剧情是否存在');
+      add('info', '节点里有剧情跳转：通过本地服务打开后可以校验目标剧情是否存在');
     }
     if (hasJumpNode) {
-      add('info', '节点里有 jumpNodeID：只能跳当前剧情文件里的节点，目标 nodeID 会自动校验');
+      add('info', '节点里有节点跳转：目标节点会自动校验');
     }
     if (hasNext) {
-      add('info', '节点里有 nextStoryID：正文播完、按回车后才跳，和进入即跳的 jumpStoryID 不同');
+      add('info', '节点里有播完跳转：正文播完、按回车后才跳，和进入即跳的即时跳转不同');
     }
     if (hasNextNode) {
-      add('info', '节点里有 nextNodeID：正文播完、按回车后跳本文件节点，用来从分支汇合回主线');
+      add('info', '节点里有播完节点跳转：正文播完、按回车后跳本文件节点，用来从分支汇合回主线');
     }
     if (hasCheck && !storyIDs) {
-      add('info', '节点里有 check：档位填 storyID 或 #节点ID，通过本地服务打开后可以校验目标是否存在');
+      add('info', '节点里有判定：每档填节点号或剧情，通过本地服务打开后可以校验目标是否存在');
     }
     if (hasLinks) {
-      add('info', '节点里有 links（条件出边）：正文播完按回车才按条件选路，数组顺序就是判断顺序，记得最后配一条无条件边兜底');
+      add('info', '节点里有分支：正文播完按回车才按条件选路，数组顺序就是判断顺序，记得最后配一条无条件分支兜底');
     }
     if (hasOptions) {
-      add('info', '节点里有 options（选项）：正文播完按回车弹出，最多 3 个；选中后按该选项的跳转目标走，节点内优先级 options > check > isEnd > links');
+      add('info', '节点里有选项：正文播完按回车弹出，最多 3 个；节点内优先级 选项 > 判定 > 显式结束 > 分支');
     }
     if (hasEnd) {
-      add('info', '节点里有 isEnd：正文播完就停住，用来给一条线收尾');
+      add('info', '节点勾了「显式结束」：正文播完就停住，用来给一条线收尾');
     }
     if (hasDrawCard) {
-      add('info', '节点里有 drawCard：正文播完按回车播全屏抽牌动画，动画结束再按该节点的 isEnd / next* / 顺读继续');
+      add('info', '节点里勾了占卜：正文播完按回车播全屏抽牌动画，动画结束再按显式结束 / 播完跳转 / 顺读继续');
     }
     if (hasEquipAdjust && !equipIDs) {
-      add('info', 'adjust 里有 equipID：导入装备库后可以校验装备是否存在');
+      add('info', '调整里有装备：导入装备库后可以校验装备是否存在');
     }
     if (hasNpcAdjust && !npcIDs) {
-      add('info', '节点里有 npcAdjust：通过本地服务打开后可以校验 NPC 与下属数值是否存在');
+      add('info', '节点里有 NPC 变化：通过本地服务打开后可以校验 NPC 与下属数值是否存在');
     }
     if (hasFlagWrite && !flagIDs) {
-      add('info', '节点里有 setFlags/clearFlags：导入 flagLibrary.json 后可以校验 flagID 是否存在');
+      add('info', '节点里有开启/关闭标记：导入标记库 flagLibrary.json 后可以校验标记是否存在');
     }
   }
 
   //正文/条件里能填的值（下拉框选项）
   //引擎真值到了就换成引擎清单 + 本文件的 roll 变量，没到就用兜底
   function valueFieldOptions() {
-    return META ? valueOptions() : STATS.concat(BODY_VALUES.map(function (v) {
-      return { value: v, label: v + '（身体档位数字 1~6）' };
-    }));
+    return valueOptions();
   }
   function opOptions() {
     return (META_OPS || COND_OP_VALUES).map(function (op) {
@@ -927,10 +933,7 @@
     });
   }
   function statFieldOptions() {
-    return statOptionsOfMeta('body')
-      .concat(statOptionsOfMeta('attribute'))
-      .concat(statOptionsOfMeta('skill'))
-      .concat(statOptionsOfMeta('other'));
+    return statOptionsOfMeta('all');
   }
   //装备库里的槽位（/api/story-meta 的 slots，读不到就是空）
   function slotOptions() {
@@ -962,7 +965,7 @@
       return root.PanelDoc.isObject(raw) && raw.storyID !== undefined && Array.isArray(raw.nodes);
     },
     topFields: [
-      { key: 'storyID', label: 'storyID', type: 'string', wide: true }
+      { key: 'storyID', label: '剧情ID', type: 'string', wide: true, help: '剧情文件的唯一标识；跨文件跳转时填的就是它。' }
     ],
     sections: [
       {
@@ -970,116 +973,129 @@
         label: '节点',
         itemLabelKey: 'nodeID',
         itemFields: [
-          { key: 'nodeID', label: 'nodeID', type: 'int' },
-          { key: 'characterName', label: 'characterName（说话人，能选剧情里用过的名字）', type: 'string', datalist: 'character-name-list' },
-          { key: 'text', label: 'text', type: 'text', wide: true },
-          { key: 'artChanges', label: 'artChanges', type: 'string', wide: true, datalist: 'art-list' },
+          { key: 'nodeID', label: '节点ID', type: 'int' },
+          { key: 'characterName', label: '角色', type: 'string', datalist: 'character-name-list', help: '说话人；可以选剧情里用过的名字，留空就是旁白。' },
+          { key: 'text', label: '文本', type: 'text', wide: true },
+          { key: 'artChanges', label: '立绘变化', type: 'string', wide: true, datalist: 'art-list', help: '填立绘名；多个可以按引擎支持的写法组合。' },
           {
-            key: 'roll', label: 'roll（投骰）', type: 'object',
+            key: 'roll', label: '暗骰', type: 'object',
             fields: [
-              { key: 'q', label: 'q（骰子颗数）', type: 'int' },
-              { key: 'd', label: 'd（骰子面数）', type: 'int' },
-              { key: 'ans', label: 'ans（结果存成哪个变量，正文用 {变量名} 取）', type: 'string' }
+              { key: 'q', label: '骰子数量', type: 'int' },
+              { key: 'd', label: '骰子面数', type: 'int' },
+              { key: 'ans', label: '结果变量名', type: 'string', help: '把投出的点数存进这个变量，正文里用 {变量名} 取。' }
             ]
           },
           {
-            key: 'check', label: 'check（判定五档跳转）', type: 'object',
+            key: 'check', label: '判定', type: 'object',
             fields: [
-              { key: 'against', label: 'against（被比较的值，从引擎的 StatType 里选，也可以填 roll 变量名或数字）', type: 'string', wide: true, datalist: 'stat-value-list', options: [] },
-              { key: 'critSuccess', label: 'critSuccess（大成功：成功并给一个有利局面；storyID 或 #节点ID）', type: 'string', datalist: 'story-id-list' },
-              { key: 'success', label: 'success（成功：普通成功；storyID 或 #节点ID）', type: 'string', datalist: 'story-id-list' },
-              { key: 'hard', label: 'hard（艰难：成功但给一个劣势局面；storyID 或 #节点ID）', type: 'string', datalist: 'story-id-list' },
-              { key: 'fail', label: 'fail（失败：普通失败；storyID 或 #节点ID）', type: 'string', datalist: 'story-id-list' },
-              { key: 'critFail', label: 'critFail（大失败：失败并给一个劣势局面；storyID 或 #节点ID）', type: 'string', datalist: 'story-id-list' }
+              { key: 'against', label: '对照值', type: 'string', wide: true, datalist: 'stat-value-list', options: [], help: '拿什么去比：引擎里的数值名、暗骰结果变量或数字。' },
+              { key: 'critSuccess', label: '大成功', type: 'string', datalist: 'story-id-list', help: '跳到哪个节点或剧情。' },
+              { key: 'success', label: '成功', type: 'string', datalist: 'story-id-list' },
+              { key: 'hard', label: '艰难成功', type: 'string', datalist: 'story-id-list' },
+              { key: 'fail', label: '失败', type: 'string', datalist: 'story-id-list' },
+              { key: 'critFail', label: '大失败', type: 'string', datalist: 'story-id-list' }
             ]
           },
-          { key: 'jumpStoryID', label: 'jumpStoryID（进入节点立即跳到其它剧情文件）', type: 'string', datalist: 'story-id-list' },
-          { key: 'jumpNodeID', label: 'jumpNodeID（进入节点立即跳到本文件的节点 id）', type: 'string' },
-          { key: 'nextStoryID', label: 'nextStoryID（本节点播完后跳到其它剧情文件）', type: 'string', datalist: 'story-id-list' },
-          { key: 'nextNodeID', label: 'nextNodeID（本节点播完后跳回本文件的节点 id，用来汇合）', type: 'string' },
-          { key: 'isEnd', label: 'isEnd（true：正文播完就停住，不再往下读）', type: 'bool' },
           {
-            key: 'links', label: 'links（条件出边：按顺序取第一条满足条件的走，都不满足就停住）', type: 'array',
+            key: 'jumpUI', label: '跳转', type: 'custom', custom: 'jump-target', virtual: true, wide: true,
+            help: '填节点号=本文件节点；填「剧情:节点号」=别的剧情文件里的节点；其它=跳去别的剧情文件。勾选「即时」=进入节点立刻跳走（正文不显示）；不勾=正文播完、按回车才跳。'
+          },
+          { key: 'jumpStoryID', label: '即时的剧情ID', type: 'string', datalist: 'story-id-list', hidden: true, omitEmpty: true },
+          { key: 'jumpNodeID', label: '即时的节点号', type: 'string', hidden: true, omitEmpty: true },
+          { key: 'nextStoryID', label: '播完的剧情ID', type: 'string', datalist: 'story-id-list', hidden: true, omitEmpty: true },
+          { key: 'nextNodeID', label: '播完的节点号', type: 'string', hidden: true, omitEmpty: true },
+          { key: 'isEnd', label: '显式结束', type: 'bool', small: true, help: '正文播完就停住。通常不用勾：没配其它跳转时，正文播完本来就会停；只有要让这条线明确收尾时才勾。' },
+          {
+            key: 'links', label: '分支', type: 'array',
+            help: '按顺序取第一条满足条件的分支，都不满足就停住。',
             itemFields: [
               {
-                key: 'condition', label: 'condition（条件：左值 op 右值，留空就是无条件边）', type: 'object',
+                key: 'condition', label: '判断条件', type: 'object',
+                help: '留空就是无条件分支。',
                 fields: [
-                  { key: 'left', label: 'left（左值：StatType 里的数值、roll 变量名或数字）', type: 'string', wide: true, datalist: 'stat-value-list', options: [] },
-                  { key: 'op', label: 'op（比较符）', type: 'enum', options: COND_OPS },
-                  { key: 'right', label: 'right（右值：StatType 里的数值、roll 变量名或数字）', type: 'string', wide: true, datalist: 'stat-value-list', options: [] }
+                  { key: 'left', label: '左值', type: 'string', wide: true, datalist: 'stat-value-list', options: [] },
+                  { key: 'op', label: '比较', type: 'enum', options: COND_OPS },
+                  { key: 'right', label: '右值', type: 'string', wide: true, datalist: 'stat-value-list', options: [] }
                 ]
               },
-              { key: 'jumpStoryID', label: 'jumpStoryID（跳到其它剧情文件）', type: 'string', datalist: 'story-id-list' },
-              { key: 'jumpNodeID', label: 'jumpNodeID（跳到本文件的节点 id）', type: 'string' }
+              { key: 'jumpUI', label: '跳转', type: 'custom', custom: 'jump-ref', virtual: true, wide: true },
+              { key: 'jumpStoryID', label: '剧情ID', type: 'string', datalist: 'story-id-list', hidden: true, omitEmpty: true },
+              { key: 'jumpNodeID', label: '节点号', type: 'string', hidden: true, omitEmpty: true }
             ]
           },
           {
-            key: 'options', label: 'options（选项：正文播完按回车弹出，最多 3 个；选中后按该选项的跳转目标走）', type: 'array',
+            key: 'options', label: '选项', type: 'array',
+            help: '正文播完按回车弹出，最多 3 个；选中后按该选项的跳转走。',
             itemFields: [
-              { key: 'optionText', label: 'optionText（选项文字，可以写正文关键字和内联条件）', type: 'text', wide: true },
-              { key: 'jumpStoryID', label: 'jumpStoryID（跳到其它剧情文件，填了优先于 jumpNodeID）', type: 'string', datalist: 'story-id-list' },
-              { key: 'jumpNodeID', label: 'jumpNodeID（跳到本文件的节点 id，可写 9 或 #9）', type: 'string' }
+              { key: 'optionText', label: '选项文字', type: 'text', wide: true },
+              { key: 'jumpUI', label: '跳转', type: 'custom', custom: 'jump-ref', virtual: true, wide: true },
+              { key: 'jumpStoryID', label: '剧情ID', type: 'string', datalist: 'story-id-list', hidden: true, omitEmpty: true },
+              { key: 'jumpNodeID', label: '节点号', type: 'string', hidden: true, omitEmpty: true }
             ]
           },
           {
-            key: 'adjust', label: 'adjust', type: 'array',
-            itemFields: [
-              { key: 'stat', label: 'stat', type: 'enum', options: STATS },
-              { key: 'value', label: 'value（增减量）', type: 'int' },
-              { key: 'min', label: 'min（下限，默认 1：所有数值最低就是 1）', type: 'int' },
-              { key: 'equipID', label: 'equipID（穿上/替换装备）', type: 'string', datalist: 'equip-id-list' }
-            ]
+            key: 'adjustUI', label: '调整', type: 'custom', custom: 'adjust-list', virtual: true, wide: true,
+            help: '结算顺序固定：数值 → 金钱 → 物品 → NPC，和原剧情完全兼容。'
           },
-          { key: 'money', label: 'money（金钱增减：正数加钱，负数扣钱，0 不处理）', type: 'int' },
+          { key: 'adjust', label: '数值变化', type: 'array', hidden: true, itemFields: [
+            { key: 'stat', label: '数值', type: 'string', datalist: 'stat-list' },
+            { key: 'value', label: '增减量', type: 'int' },
+            { key: 'min', label: '下限', type: 'int', help: '默认 1：数值最低就是 1。' },
+            { key: 'equipID', label: '装备', type: 'string', datalist: 'equip-id-list', help: '填了就是穿上/替换这件装备。' }
+          ] },
+          { key: 'money', label: '金钱', type: 'int', hidden: true },
+          { key: 'addItem', label: '物品', type: 'array', hidden: true, itemFields: [
+            { key: 'id', label: '物品', type: 'string', datalist: 'item-id-list', help: '道具填道具ID，装备填装备ID。' },
+            { key: 'count', label: '数量', type: 'int' },
+            { key: 'flag', label: '条件标记', type: 'string', datalist: 'flag-id-list', omitEmpty: true, help: '留空=无条件发放；填了只有该标记判定通过才发。' },
+            { key: 'flagNot', label: '标记取反', type: 'bool', omitEmpty: true, help: '勾上则「标记为关时」才发放。' }
+          ] },
+          { key: 'npcAdjust', label: 'NPC变化', type: 'array', hidden: true, itemFields: [
+            { key: 'npcID', label: 'NPC', type: 'string', datalist: 'npc-id-list' },
+            { key: 'valueID', label: 'NPC数值', type: 'string', datalist: 'npc-value-id-list' },
+            { key: 'value', label: '变化量', type: 'int', help: '结果夹在 0~100。' }
+          ] },
+          //调整条件：隐藏字段，由 adjust-list 组件在「调整」块里渲染成条件行
+          { key: 'adjustConditions', label: '调整条件', type: 'array', hidden: true, omitEmpty: true, itemFields: [
+            { key: 'left', label: '左值', type: 'string', wide: true, datalist: 'stat-value-list', options: [] },
+            { key: 'op', label: '比较', type: 'enum', options: COND_OPS },
+            { key: 'right', label: '右值', type: 'string', wide: true, datalist: 'stat-value-list', options: [] }
+          ] },
+          { key: 'isMask', label: '遮罩', type: 'bool' },
+          { key: 'drawCard', label: '占卜', type: 'bool', omitEmpty: true, help: '正文播完按回车，播放全屏抽牌动画；动画结束再按结尾或播完跳转继续。' },
+          { key: 'quality', label: '牌数', type: 'int', omitEmpty: true, help: '占卜抽几张牌；不填按 1 张。' },
+          { key: 'drawCards', label: '指定牌面', type: 'array', itemType: 'string', datalist: 'card-name-list', omitEmpty: true, help: '按牌面表依次固定结果，留空的位随机；张数取牌数与数组长度的较大值。' },
           {
-            key: 'addItem', label: 'addItem（发放物品：道具/装备都走这里；flag 可选，用来做条件发放）', type: 'array',
-            itemFields: [
-              { key: 'id', label: 'id（道具填 itemID，装备填 equipID）', type: 'string', datalist: 'item-id-list' },
-              { key: 'count', label: 'count（数量，<=0 或不写按 1 处理）', type: 'int' },
-              { key: 'flag', label: 'flag（可选：flagID，留空=无条件发放；填了只有该 flag 判定通过才发，要在 flagLibrary.json 里登记）', type: 'string', datalist: 'flag-id-list', omitEmpty: true },
-              { key: 'flagNot', label: 'flagNot（勾上则「flag 为 false 时」才发放；flag 留空时不起作用）', type: 'bool', omitEmpty: true }
-            ]
-          },
-          {
-            key: 'npcAdjust', label: 'npcAdjust（NPC数值变化：和金钱/物品合并进同一个获得提示窗）', type: 'array',
-            itemFields: [
-              { key: 'npcID', label: 'npcID（NPC的ID，如 basil）', type: 'string', datalist: 'npc-id-list' },
-              { key: 'valueID', label: 'valueID（该NPC的下属数值，如 favor）', type: 'string', datalist: 'npc-value-id-list' },
-              { key: 'value', label: 'value（增减量，结果夹在 0~100）', type: 'int' }
-            ]
-          },
-          { key: 'isMask', label: 'isMask', type: 'bool' },
-          { key: 'drawCard', label: 'drawCard（true=正文播完按回车触发抽牌动画，抽完按 isEnd/next* 继续）', type: 'bool', omitEmpty: true },
-          { key: 'quality', label: 'quality（抽牌张数，配合 drawCard；<=0 或不填按 1 张）', type: 'int', omitEmpty: true },
-          {
-            key: 'textRules', label: 'textRules', type: 'array',
+            key: 'textRules', label: '文案', type: 'array',
             //面板不用通用表单渲染它，换成 text-rules.js 的行内规则清单（能看见 AND / 顺序）
             custom: 'text-rules',
+            help: '同一节点按条件切换正文或角色。',
             itemFields: [
               {
                 key: 'conditions',
-                label: 'conditions（全部满足才命中；装备条件：stat 选槽位、equipID 选装备；flag 条件：stat 选 flag.flagID）',
+                label: '条件',
                 type: 'array',
+                help: '全部满足才命中；装备条件：数值选槽位、装备选具体装备；标记条件：数值选「标记.名字」。',
                 itemFields: [
-                  { key: 'stat', label: 'stat（数值名、装备条件的槽位ID，或 flag.flagID）', type: 'string', datalist: 'stat-or-slot-list', options: STATS },
-                  { key: 'op', label: 'op', type: 'enum', options: COND_OPS },
-                  { key: 'value', label: 'value（比较值：数值条件填数字；flag 条件填 1=已开启 / 0=未开启，面板里是真/假下拉）', type: 'int' },
-                  { key: 'percent', label: 'percent（仅数值条件有效）', type: 'bool' },
-                  { key: 'useMax', label: 'useMax（仅数值条件有效）', type: 'bool' },
-                  { key: 'equipID', label: 'equipID（填了就是装备条件：stat 的槽位上穿的是不是这件；留空则判断该槽位有没有穿东西）', type: 'string', datalist: 'equip-id-list' }
+                  { key: 'stat', label: '数值', type: 'string', datalist: 'stat-or-slot-list', options: [] },
+                  { key: 'op', label: '比较', type: 'enum', options: COND_OPS },
+                  { key: 'value', label: '比较值', type: 'int' },
+                  { key: 'percent', label: '按百分比', type: 'bool', help: '仅数值条件有效。' },
+                  { key: 'useMax', label: '按上限', type: 'bool', help: '仅数值条件有效。' },
+                  { key: 'equipID', label: '装备', type: 'string', datalist: 'equip-id-list' }
                 ]
               },
-              { key: 'characterName', label: 'characterName（说话人，能选剧情里用过的名字）', type: 'string', datalist: 'character-name-list' },
-              { key: 'text', label: 'text', type: 'text', wide: true }
+              { key: 'characterName', label: '角色', type: 'string', datalist: 'character-name-list' },
+              { key: 'text', label: '文本', type: 'text', wide: true }
             ]
           },
           {
-            key: 'setFlags', label: 'setFlags（进入节点时把这些 flag 置为 true）', type: 'array',
-            itemType: 'string', datalist: 'flag-id-list'
+            key: 'setFlags', label: '开启标记', type: 'array',
+            itemType: 'string', datalist: 'flag-id-list', help: '进入节点时把这些标记设为开。'
           },
           {
-            key: 'clearFlags', label: 'clearFlags（进入节点时把这些 flag 置为 false）', type: 'array',
-            itemType: 'string', datalist: 'flag-id-list'
+            key: 'clearFlags', label: '关闭标记', type: 'array',
+            itemType: 'string', datalist: 'flag-id-list', help: '进入节点时把这些标记设为关。'
           }
         ]
       }
@@ -1128,13 +1144,17 @@
   //这些函数都读 META，引擎真值到了之后返回值会自动跟着变
   root.PanelStoryHelpers = {
     opOptions: opOptions,
+    //面板拿到 /api/meta 之后先同步一次：jsonDoc 的通用 enum 检查在 schema.validate 之前跑，
+    //提前把下拉选项填上，避免首轮误报「数值 不在 里」（storyValidate 里还会带 roll 变量再同步）
+    syncMeta: function (meta) { return syncStoryMeta(meta, null); },
     slotList: slotList,
     isSlotName: isSlotName,
     textRuleStatOptions: textRuleStatOptions,
     flagList: flagList,
     flagOptions: flagOptions,
     isFlagName: isFlagName,
-    registeredFlagIDs: registeredFlagIDs
+    registeredFlagIDs: registeredFlagIDs,
+    nodeRefInfo: nodeRefInfo
   };
   root.PanelRegistry.register(STORY_SCHEMA);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

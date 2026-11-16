@@ -52,82 +52,75 @@
     "effects": [
         {
             "effectID": "reduce-damage",
+            "name": "防护",
             "trigger": "takeDamage",
             "op": "reduce",
             "handler": "",
-            "text": "受到{damageType}伤害时，减免{value}点",
-            "name": "防护"
+            "text": "受到{damageType}伤害时，减免{value}点"
         },
         {
             "effectID": "tease",
+            "name": "挑逗",
             "trigger": "equip",
-            "op": "special",
+            "op": "tease",
             "handler": "",
-            "text": "穿著时SD会随时间增加，需要进行控制。",
-            "name": "挑逗"
+            "text": "穿著时SD会随时间增加，需要进行控制。"
         },
         {
             "effectID": "erotica",
+            "name": "情色",
             "trigger": "equip",
-            "op": "characteristics",
+            "op": "erotica",
             "handler": "",
-            "text": "理论上来说也算色情制品。",
-            "name": "情色"
+            "text": "理论上来说也算色情制品。"
         },
         {
             "effectID": "holiness",
+            "name": "圣洁",
             "trigger": "equip",
             "op": "holiness",
             "handler": "",
-            "text": "装备提供的加成会依据贞洁情况而变化。使用者越贞洁，装备就越强大。",
-            "name": "圣洁"
+            "text": "装备提供的加成会依据贞洁情况而变化。使用者越贞洁，装备就越强大。"
         },
         {
             "effectID": "exposure",
+            "name": "暴露",
             "trigger": "equip",
             "op": "special",
             "handler": "",
-            "text": "衣料遮不住该遮的地方。SD涨得更快。",
-            "name": "暴露"
+            "text": "衣料遮不住该遮的地方。SD涨得更快。"
         },
         {
             "effectID": "bind",
+            "name": "束缚",
             "trigger": "equip",
             "op": "special",
             "handler": "",
-            "text": "使得衣物更加暴露的同时，也会限制住部分部位的活动。",
-            "name": "束缚"
+            "text": "使得衣物更加暴露的同时，也会限制住部分部位的活动。"
         },
         {
             "effectID": "blessing",
+            "name": "祝福",
             "trigger": "turnStart",
             "op": "heal",
             "handler": "",
-            "text": "每回合开始时回复{value}点HP。",
-            "name": "祝福"
+            "text": "每回合开始时回复{value}点HP。"
         },
         {
             "effectID": "sacrosanct",
+            "name": "神圣",
             "trigger": "equip",
-            "op": "characteristics",
+            "op": "sacrosanct",
             "handler": "",
-            "text": "在信仰中是神圣的。",
-            "name": "神圣"
+            "text": "在信仰中是神圣的。"
         },
         {
             "effectID": "evil",
+            "name": "邪恶",
             "trigger": "equip",
-            "op": "characteristics",
+            "op": "evil",
             "handler": "",
-            "text": "在信仰中是离经叛道的。",
-            "name": "邪恶"
-        },
-        {
-            "effectID": "high-heel",
-            "trigger": "equip",
-            "op": "characteristics",
-            "handler": "",
-            "text": "需要技巧才能顺畅行走的高跟。"
+            "text": "在信仰中是离经叛道的。"
         }
     ],
     "equips": [
@@ -140,13 +133,11 @@
             "prop": "charm",
             "mods": [
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 3
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 0
                 }
             ],
@@ -168,13 +159,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 20
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 10
                 }
             ],
@@ -202,13 +191,11 @@
             "prop": "physical",
             "mods": [
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 10
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 0
                 }
             ],
@@ -236,18 +223,15 @@
             "prop": "charm",
             "mods": [
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 20
                 },
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 30
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 20
                 }
             ],
@@ -275,13 +259,11 @@
             "prop": "",
             "mods": [
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 2
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 8
                 }
             ],
@@ -303,13 +285,11 @@
             "prop": "charm",
             "mods": [
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 2
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 10
                 }
             ],
@@ -337,13 +317,11 @@
             "prop": "charm",
             "mods": [
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 6
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 15
                 }
             ],
@@ -371,13 +349,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 10
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 8
                 }
             ],
@@ -411,13 +387,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 5
                 },
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 2
                 }
             ],
@@ -451,13 +425,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 10
                 },
                 {
-                    "stat": "SD",
-                    "mode": "max",
+                    "stat": "sdMax",
                     "value": 5
                 }
             ],
@@ -479,11 +451,6 @@
                     "value": 0,
                     "damageType": "",
                     "level": 0
-                },
-                {
-                    "effectID": "high-heel",
-                    "value": 0,
-                    "damageType": ""
                 }
             ]
         },
@@ -496,13 +463,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 5
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 10
                 }
             ],
@@ -536,13 +501,11 @@
             "prop": "physical",
             "mods": [
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 8
                 },
                 {
-                    "stat": "HP",
-                    "mode": "max",
+                    "stat": "maxHp",
                     "value": 4
                 }
             ],
@@ -570,13 +533,11 @@
             "prop": "holy",
             "mods": [
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 20
                 },
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 20
                 }
             ],
@@ -616,13 +577,11 @@
             "prop": "",
             "mods": [
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 2
                 },
                 {
-                    "stat": "MP",
-                    "mode": "max",
+                    "stat": "maxMp",
                     "value": 2
                 }
             ],
@@ -644,8 +603,7 @@
             "prop": "",
             "mods": [
                 {
-                    "stat": "Temptation",
-                    "mode": "current",
+                    "stat": "temptation",
                     "value": 2
                 }
             ],

@@ -7,7 +7,7 @@ public class statBarView : MonoBehaviour
 {
     //引用
     [SerializeField] private Image fillImage; //主填充层，必须连
-    [SerializeField] private string statID = "HP"; //数值ID，对应 statTable.json
+    [SerializeField] private StatType statType = StatType.HP; //数值类型
     [SerializeField] private bool arcane = false; //魔法条风格
     [SerializeField] private TMP_FontAsset numberFont; //弹字字体
 
@@ -729,14 +729,14 @@ public class statBarView : MonoBehaviour
         if (fillImage == null)
         {
             buildFailed = true;
-            Debug.LogError($"statBarView.fillImage还没有在Inspector里指定:{statID}");
+            Debug.LogError($"statBarView.fillImage还没有在Inspector里指定:{statType}");
             return;
         }
 
         if (ghostImage == null || fxRect == null || flakeImages.Length == 0 || numberTexts.Length == 0)
         {
             buildFailed = true;
-            Debug.LogError($"statBarView的残影、特效根、纸屑或弹字还没有在Inspector里指定:{statID}");
+            Debug.LogError($"statBarView的残影、特效根、纸屑或弹字还没有在Inspector里指定:{statType}");
             return;
         }
 
@@ -752,7 +752,7 @@ public class statBarView : MonoBehaviour
             fallback = true;
             fillImage.type = Image.Type.Filled;
             fillImage.fillMethod = Image.FillMethod.Horizontal;
-            Debug.LogWarning($"statBarView没有找到{shaderPath}，退回基础表现:{statID}");
+            Debug.LogWarning($"statBarView没有找到{shaderPath}，退回基础表现:{statType}");
         }
         else
         {
@@ -865,7 +865,7 @@ public class statBarView : MonoBehaviour
 
         if (cachedFont == null)
         {
-            Debug.LogWarning($"statBarView没有找到弹字字体:{statID}");
+            Debug.LogWarning($"statBarView没有找到弹字字体:{statType}");
         }
 
         return cachedFont;
