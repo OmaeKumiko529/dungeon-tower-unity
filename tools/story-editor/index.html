@@ -7,102 +7,312 @@
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
-<div id="app" v-cloak class="ide" :class="{ 'side-collapsed': sidebarCollapsed }">
+<div id="app" v-cloak>
+<div class="ide" :class="{ 'side-collapsed': sidebarCollapsed }" :style="{ '--side-w': sideWidth + 'px' }">
 
-  <!-- ========== 左侧：资源管理器 ========== -->
-  <aside class="ide-side" aria-label="资源管理器">
+  <!-- ========== 图标 sprite（内联 SVG，颜色跟随文字） ========== -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- 品牌标记：沿用自绘线稿，在活动栏 / 欢迎页用 .ico.line 显示 -->
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/><path d="M12 8.2 15.8 12 12 15.8 8.2 12Z"/></symbol>
+    <!-- 以下图标来自 Bootstrap Icons v1.10.0（MIT License，Copyright (c) 2019-2024 The Bootstrap Authors，
+         完整许可见 https://github.com/twbs/icons/blob/main/LICENSE；图标站 https://icons.bootcss.com/），路径原样内联，颜色跟随 currentColor -->
+    <symbol id="i-files" viewBox="0 0 16 16"><path d="M13 0H6a2 2 0 0 0-2 2 2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2 2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm0 13V4a2 2 0 0 0-2-2H5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1zM3 4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4z"/></symbol>
+    <symbol id="i-outline" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.5 11.5A.5.5 0 0 1 5 11h10a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 1 3h10a.5.5 0 0 1 0 1H1a.5.5 0 0 1-.5-.5z"/></symbol>
+    <symbol id="i-problems" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3h9.05zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8h2.05zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1h9.05z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278zM4.858 1.311A7.269 7.269 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.316 7.316 0 0 0 5.205-2.162c-.337.042-.68.063-1.029.063-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286z"/><path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M14 4.5V11h-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5L14 4.5ZM4.151 15.29a1.176 1.176 0 0 1-.111-.449h.764a.578.578 0 0 0 .255.384c.07.049.154.087.25.114.095.028.201.041.319.041.164 0 .301-.023.413-.07a.559.559 0 0 0 .255-.193.507.507 0 0 0 .084-.29.387.387 0 0 0-.152-.326c-.101-.08-.256-.144-.463-.193l-.618-.143a1.72 1.72 0 0 1-.539-.214 1.001 1.001 0 0 1-.352-.367 1.068 1.068 0 0 1-.123-.524c0-.244.064-.457.19-.639.128-.181.304-.322.528-.422.225-.1.484-.149.777-.149.304 0 .564.05.779.152.217.102.384.239.5.41.12.17.186.359.2.566h-.75a.56.56 0 0 0-.12-.258.624.624 0 0 0-.246-.181.923.923 0 0 0-.37-.068c-.216 0-.387.05-.512.152a.472.472 0 0 0-.185.384c0 .121.048.22.144.3a.97.97 0 0 0 .404.175l.621.143c.217.05.406.12.566.211a1 1 0 0 1 .375.358c.09.148.135.335.135.56 0 .247-.063.466-.188.656a1.216 1.216 0 0 1-.539.439c-.234.105-.52.158-.858.158-.254 0-.476-.03-.665-.09a1.404 1.404 0 0 1-.478-.252 1.13 1.13 0 0 1-.29-.375Zm-3.104-.033a1.32 1.32 0 0 1-.082-.466h.764a.576.576 0 0 0 .074.27.499.499 0 0 0 .454.246c.19 0 .33-.055.422-.164.091-.11.137-.265.137-.466v-2.745h.791v2.725c0 .44-.119.774-.357 1.005-.237.23-.565.345-.985.345a1.59 1.59 0 0 1-.568-.094 1.145 1.145 0 0 1-.407-.266 1.14 1.14 0 0 1-.243-.39Zm9.091-1.585v.522c0 .256-.039.47-.117.641a.862.862 0 0 1-.322.387.877.877 0 0 1-.47.126.883.883 0 0 1-.47-.126.87.87 0 0 1-.32-.387 1.55 1.55 0 0 1-.117-.641v-.522c0-.258.039-.471.117-.641a.87.87 0 0 1 .32-.387.868.868 0 0 1 .47-.129c.177 0 .333.043.47.129a.862.862 0 0 1 .322.387c.078.17.117.383.117.641Zm.803.519v-.513c0-.377-.069-.701-.205-.973a1.46 1.46 0 0 0-.59-.63c-.253-.146-.559-.22-.916-.22-.356 0-.662.074-.92.22a1.441 1.441 0 0 0-.589.628c-.137.271-.205.596-.205.975v.513c0 .375.068.699.205.973.137.271.333.48.589.626.258.145.564.217.92.217.357 0 .663-.072.917-.217.256-.146.452-.355.589-.626.136-.274.205-.598.205-.973Zm1.29-.935v2.675h-.746v-3.999h.662l1.752 2.66h.032v-2.66h.75v4h-.656l-1.761-2.676h-.032Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9zM2.5 3a.5.5 0 0 0-.5.5V6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5zM14 7H2v5.5a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V7z"/></symbol>
+    <symbol id="i-open-folder" viewBox="0 0 16 16"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"/></symbol>
+    <symbol id="i-new-file" viewBox="0 0 16 16"><path d="M8 6.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V9.5H6a.5.5 0 0 1 0-1h1.5V7a.5.5 0 0 1 .5-.5z"/><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/></symbol>
+    <symbol id="i-text" viewBox="0 0 16 16"><path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/><path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a1.964 1.964 0 0 0-.453-.618A5.984 5.984 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/></symbol>
+    <symbol id="i-node" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5v-1zM8.5 5a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1zM0 11.5A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5v-1zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zm4.5.5A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5v-1zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zm4.5.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 16 16"><path d="M2.114 8.063V7.9c1.005-.102 1.497-.615 1.497-1.6V4.503c0-1.094.39-1.538 1.354-1.538h.273V2h-.376C3.25 2 2.49 2.759 2.49 4.352v1.524c0 1.094-.376 1.456-1.49 1.456v1.299c1.114 0 1.49.362 1.49 1.456v1.524c0 1.593.759 2.352 2.372 2.352h.376v-.964h-.273c-.964 0-1.354-.444-1.354-1.538V9.663c0-.984-.492-1.497-1.497-1.6zM13.886 7.9v.163c-1.005.103-1.497.616-1.497 1.6v1.798c0 1.094-.39 1.538-1.354 1.538h-.273v.964h.376c1.613 0 2.372-.759 2.372-2.352v-1.524c0-1.094.376-1.456 1.49-1.456V7.332c-1.114 0-1.49-.362-1.49-1.456V4.352C13.51 2.759 12.75 2 11.138 2h-.376v.964h.273c.964 0 1.354.444 1.354 1.538V6.3c0 .984.492 1.497 1.497 1.6z"/></symbol>
+    <symbol id="i-command" viewBox="0 0 16 16"><path d="M3.5 2A1.5 1.5 0 0 1 5 3.5V5H3.5a1.5 1.5 0 1 1 0-3zM6 5V3.5A2.5 2.5 0 1 0 3.5 6H5v4H3.5A2.5 2.5 0 1 0 6 12.5V11h4v1.5a2.5 2.5 0 1 0 2.5-2.5H11V6h1.5A2.5 2.5 0 1 0 10 3.5V5H6zm4 1v4H6V6h4zm1-1V3.5A1.5 1.5 0 1 1 12.5 5H11zm0 6h1.5a1.5 1.5 0 1 1-1.5 1.5V11zm-6 0v1.5A1.5 1.5 0 1 1 3.5 11H5z"/></symbol>
+    <symbol id="i-error" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 16 16"><path d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H5zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2V2z"/></symbol>
+  </svg>
+
+  <!-- ========== 活动栏：切换侧栏视图 ========== -->
+  <nav class="ide-activity" aria-label="面板导航">
+    <div class="act-logo" title="剧情工坊 · JSON Studio"><svg class="ico line"><use href="#i-logo"></use></svg></div>
+    <div class="act-group">
+      <button type="button" class="act-btn" :class="{ on: activeView === 'explorer' }" @click="setView('explorer')"
+        title="资源管理器（Ctrl+Shift+E）"><svg class="ico"><use href="#i-files"></use></svg></button>
+      <button type="button" class="act-btn" :class="{ on: activeView === 'outline' }" @click="setView('outline')"
+        title="当前文件大纲（Ctrl+Shift+O）"><svg class="ico"><use href="#i-outline"></use></svg></button>
+        <button type="button" class="act-btn" :class="{ on: activeView === 'problems' }" @click="setView('problems')"
+        title="校验问题（F8 逐个跳转）">
+        <svg class="ico"><use href="#i-problems"></use></svg>
+        <span v-if="errorCount || warnCount" class="act-badge" :class="{ warn: !errorCount }">{{ errorCount || warnCount }}</span>
+      </button>
+      <button type="button" class="act-btn" :class="{ on: activeView === 'library' }" @click="setView('library')"
+        title="参考库：物品库 / 装备库 / 引擎关键字"><svg class="ico"><use href="#i-library"></use></svg></button>
+    </div>
+    <div class="act-spacer"></div>
+    <div class="act-group">
+      <button type="button" class="act-btn" :class="{ on: activeView === 'settings' }" @click="setView('settings')"
+        title="设置：主题 / 快捷键 / 关于"><svg class="ico"><use href="#i-settings"></use></svg></button>
+      <button type="button" class="act-btn" @click="toggleTheme" :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'">
+        <svg class="ico"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"></use></svg>
+      </button>
+      <button type="button" class="act-btn" @click="openHelp" title="键盘快捷键与正文关键字速查（F1）">
+        <svg class="ico"><use href="#i-help"></use></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== 左侧：可切换视图的侧栏 ========== -->
+  <aside class="ide-side" :aria-label="viewTitle">
     <div class="side-head">
-      <div class="brand">
-        <span class="ide-logo">◈</span>
-        <span class="brand-text">
-          <strong>剧情工坊</strong>
-          <small>JSON Studio</small>
-        </span>
-      </div>
-      <button type="button" class="icon-btn" @click="loadMeta" title="重新扫描项目：文件树 / 剧情 / NPC / 装备 / 引擎关键字（一次请求）">⟳</button>
-    </div>
-
-    <div class="side-search">
-      <input v-model="fileFilter" placeholder="筛选文件…" spellcheck="false">
-    </div>
-
-    <div class="side-tree" @contextmenu.prevent="openSideMenu($event, { type: 'blank' })">
-      <template v-for="g in fileGroups" :key="g.key">
-        <button type="button" class="side-folder" @click="toggleFolder(g.key)"
-          @contextmenu.prevent.stop="openSideMenu($event, { type: 'kind', kind: g.kind, label: g.label, defaultDir: g.defaultDir })">
-          <span class="side-caret">{{ collapsedFolders[g.key] ? '▸' : '▾' }}</span>
-          <span>{{ g.label }}</span>
-          <span class="side-count">{{ g.count }}</span>
+      <span class="side-title">{{ viewTitle }}</span>
+      <div class="side-head-actions">
+        <button v-if="activeView === 'explorer'" type="button" class="icon-btn" @click="loadMeta"
+          title="重新扫描项目：文件树 / 剧情 / NPC / 装备 / 引擎关键字（一次请求）">
+          <svg class="ico"><use href="#i-refresh"></use></svg>
         </button>
-        <template v-for="row in (collapsedFolders[g.key] ? [] : g.rows)" :key="row.key">
-          <button v-if="row.type === 'dir'" type="button" class="side-folder side-subfolder"
-            :style="{ paddingLeft: (8 + row.depth * 14) + 'px' }" @click="toggleFolder(row.key)"
-            @contextmenu.prevent.stop="openSideMenu($event, { type: 'dir', name: row.name, realDir: row.realDir })">
-            <span class="side-caret">{{ collapsedFolders[row.key] ? '▸' : '▾' }}</span>
-            <span>{{ row.name }}</span>
+        <button v-if="activeView === 'problems'" type="button" class="icon-btn" @click="openJsonTab" title="打开 JSON 与校验页">
+          <svg class="ico"><use href="#i-braces"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" @click="toggleSidebar" title="折叠 / 展开侧栏（Ctrl+B）">
+          <svg class="ico"><use href="#i-panel"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 资源管理器 -->
+    <template v-if="activeView === 'explorer'">
+      <div class="side-search">
+        <svg class="ico search-ico"><use href="#i-search"></use></svg>
+        <input v-model="fileFilter" placeholder="筛选文件…" spellcheck="false">
+        <button v-if="fileFilter" type="button" class="side-search-clear" @click="fileFilter = ''" title="清除筛选">
+          <svg class="ico"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="side-tree" @contextmenu.prevent="openSideMenu($event, { type: 'blank' })">
+        <template v-for="g in fileGroups" :key="g.key">
+          <button type="button" class="side-folder" @click="toggleFolder(g.key)"
+            @contextmenu.prevent.stop="openSideMenu($event, { type: 'kind', kind: g.kind, label: g.label, defaultDir: g.defaultDir })">
+            <svg class="ico side-caret-ico" :class="{ folded: collapsedFolders[g.key] }"><use href="#i-chevron"></use></svg>
+            <svg class="ico group-ico"><use :href="collapsedFolders[g.key] ? '#i-folder' : '#i-open-folder'"></use></svg>
+            <span>{{ g.label }}</span>
+            <span class="side-count">{{ g.count }}</span>
           </button>
-          <button v-else type="button" class="side-file" :class="{ active: row.path === serverPath }"
-            :style="{ paddingLeft: (20 + row.depth * 14) + 'px' }" :title="row.path"
-            @click="openServerFile(row.path)"
-            @contextmenu.prevent.stop="openSideMenu($event, { type: 'file', path: row.path, name: row.name })">
-            <span class="side-dot"></span>{{ row.name }}
+          <template v-for="row in (collapsedFolders[g.key] ? [] : g.rows)" :key="row.key">
+            <button v-if="row.type === 'dir'" type="button" class="side-folder side-subfolder"
+              :style="{ paddingLeft: (8 + row.depth * 14) + 'px' }" @click="toggleFolder(row.key)"
+              @contextmenu.prevent.stop="openSideMenu($event, { type: 'dir', name: row.name, realDir: row.realDir })">
+              <svg class="ico side-caret-ico" :class="{ folded: collapsedFolders[row.key] }"><use href="#i-chevron"></use></svg>
+              <svg class="ico folder-ico"><use :href="collapsedFolders[row.key] ? '#i-folder' : '#i-open-folder'"></use></svg>
+              <span>{{ row.name }}</span>
+            </button>
+            <button v-else type="button" class="side-file" :class="['kind-' + g.kind, { active: row.path === serverPath }]"
+              :style="{ paddingLeft: (20 + row.depth * 14) + 'px' }" :title="row.path"
+              @click="openServerFile(row.path)"
+              @contextmenu.prevent.stop="openSideMenu($event, { type: 'file', path: row.path, name: row.name })">
+              <svg class="ico file-ico"><use href="#i-file"></use></svg>
+              <span class="file-name">{{ row.name }}</span>
+            </button>
+          </template>
+        </template>
+        <p v-if="!serverAvailable" class="side-empty">没有连上本地服务。<br>双击 panel 目录里的 <strong>start-panel-app.vbs</strong>（独立窗口）或 <strong>start-panel.cmd</strong>，再打开 <code>http://127.0.0.1:8735/</code>，左侧就会列出项目里的 JSON。</p>
+        <p v-else-if="!fileGroups.length" class="side-empty">没有匹配的 JSON 文件。</p>
+      </div>
+
+      <div class="side-foot">
+        <div class="side-conn">
+          <span class="status-dot" :class="{ on: serverAvailable }"></span>
+          <span>{{ serverAvailable ? (hostLabel || '本地服务已连接') : '本地服务未连接' }}</span>
+        </div>
+      </div>
+    </template>
+
+    <!-- 大纲 -->
+    <div v-else-if="activeView === 'outline'" class="side-body">
+      <template v-if="hasDocument">
+        <template v-if="outlineItems.length">
+          <div class="outline-sub">文件结构</div>
+          <button v-for="it in outlineItems" :key="it.key" type="button" class="outline-item" :class="{ on: tab === it.key }"
+            @click="openSection(it.key)">
+            <svg class="ico"><use :href="it.icon"></use></svg>
+            <span>{{ it.label }}</span>
+            <span class="side-count">{{ it.count }}</span>
           </button>
         </template>
+        <template v-if="outlineNodes.length">
+          <div class="outline-sub">剧情节点 · {{ outlineNodes.length }}</div>
+          <button v-for="n in outlineNodes" :key="n.index" type="button" class="outline-node"
+            :title="n.title" @click="openOutlineNode(n.index)">
+            <span class="node-id">{{ n.id }}</span>
+            <span class="node-title">{{ n.title }}</span>
+          </button>
+        </template>
+        <p v-if="!outlineItems.length && !outlineNodes.length" class="side-note">当前文档没有可列出的结构。</p>
       </template>
-      <p v-if="!serverAvailable" class="side-empty">没有连上本地服务。<br>双击 start-panel.cmd 后，用 <code>http://127.0.0.1:8735/</code> 打开本页面，左侧就会列出项目里的 JSON。</p>
-      <p v-else-if="!fileGroups.length" class="side-empty">没有匹配的 JSON 文件。</p>
+      <p v-else class="side-note">打开一个文件后，这里会列出它的分节与剧情节点，点一下即可跳转。</p>
     </div>
 
-    <div class="side-foot">
-      <div class="side-conn">
-        <span class="status-dot" :class="{ on: serverAvailable }"></span>
-        <span>{{ serverAvailable ? '本地服务已连接' : '本地服务未连接' }}</span>
+    <!-- 问题 -->
+    <div v-else-if="activeView === 'problems'" class="side-body">
+      <template v-if="problems.length">
+        <button v-for="(p, i) in problems" :key="i" type="button" class="problem-row"
+          :class="[p.level, { on: i === problemIndex }]" :title="p.msg" @click="jumpToProblem(i)">
+          <svg class="ico"><use :href="p.level === 'error' ? '#i-error' : (p.level === 'warn' ? '#i-warn' : '#i-info')"></use></svg>
+          <span class="pmsg">{{ p.msg }}</span>
+        </button>
+      </template>
+      <p v-else class="side-note">{{ hasDocument ? '没有发现引用缺失、字段类型或编号问题。' : '还没有打开文件，所以没有可校验的内容。' }}</p>
+    </div>
+
+    <!-- 参考库 -->
+    <div v-else-if="activeView === 'library'" class="side-body">
+      <div class="lib-section">
+        <div class="lib-title">参考库</div>
+        <div class="lib-row"><span>物品库</span><span class="lib-value">{{ refItems ? '已导入' : '未导入' }}</span></div>
+        <div class="lib-row"><span>装备库</span><span class="lib-value">{{ refEquip ? '已导入' : '未导入' }}</span></div>
+        <div class="lib-row"><span>作用</span><span class="lib-value">跨文件引用校验</span></div>
+        <div class="lib-actions">
+          <button type="button" class="sm" :disabled="!(refItems || refEquip)" @click="clearRefs">清空参考库</button>
+        </div>
       </div>
-      <button type="button" class="side-help" @click="openHelp" title="快捷键 / 正文关键字 / 使用说明（F1）">
-        快捷键与关键字 <kbd class="kbd">F1</kbd>
-      </button>
-      <details class="tips">
-        <summary>参考库</summary>
-        <p class="hint">
-          参考库：{{ refSummary }}（导入物品库 / 装备库后自动记入本次会话，用于跨文件引用校验）
-          <button v-if="refItems || refEquip" type="button" class="sm ghost" @click="clearRefs">清空参考库</button>
-        </p>
-        <p class="hint">保存装备库时，服务会把库里新加、但物品库 index 还没登记的装备自动补进物品库（不用再手动同步）。</p>
-      </details>
+      <div class="lib-section">
+        <div class="lib-title">引擎数值（{{ knownStats.length }}）</div>
+        <div class="lib-chips">
+          <span v-for="o in knownStats" :key="o.value" class="lib-chip" :title="o.label">{{ o.value }}</span>
+        </div>
+      </div>
+      <div class="lib-section">
+        <div class="lib-title">伤害类型</div>
+        <div class="lib-chips">
+          <span v-for="o in damageTypes" :key="o.value" class="lib-chip" :title="o.label">{{ o.value }}</span>
+        </div>
+      </div>
+      <div class="lib-section">
+        <div class="lib-title">项目规模</div>
+        <div class="lib-row"><span>JSON 文件</span><span class="lib-value">{{ projectFiles.length }}</span></div>
+        <div class="lib-row"><span>剧情</span><span class="lib-value">{{ storyList.length }}</span></div>
+        <div class="lib-row"><span>NPC</span><span class="lib-value">{{ npcs.length }}</span></div>
+        <div class="lib-row"><span>装备</span><span class="lib-value">{{ serverEquips.length }}</span></div>
+        <div class="lib-actions">
+          <button type="button" class="sm" @click="loadMeta">重新扫描项目</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div v-else class="side-body">
+      <div class="setting-group">
+        <div class="setting-label">外观</div>
+        <div class="setting-row">
+          <span>主题</span>
+          <div class="seg">
+            <button type="button" :class="{ on: theme === 'dark' }" @click="setThemeTo('dark')">深色</button>
+            <button type="button" :class="{ on: theme === 'light' }" @click="setThemeTo('light')">浅色</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>侧栏宽度</span>
+          <button type="button" class="sm" @click="resetSideWidth">重置（{{ sideWidth }}px）</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">工作区</div>
+        <div class="setting-row">
+          <span>最近打开</span>
+          <button type="button" class="sm" :disabled="!recentFiles.length" @click="clearRecentList">清除（{{ recentFiles.length }}）</button>
+        </div>
+        <div class="setting-row">
+          <span>本地服务</span>
+          <span class="lib-value">{{ serverAvailable ? hostLabel : '未连接' }}</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">常用快捷键</div>
+        <div class="shortcut-row-s"><span>快速打开文件</span><kbd class="kbd">Ctrl P</kbd></div>
+        <div class="shortcut-row-s"><span>命令面板</span><kbd class="kbd">Ctrl Shift P</kbd></div>
+        <div class="shortcut-row-s"><span>保存 / 写回原文件</span><kbd class="kbd">Ctrl S</kbd></div>
+        <div class="shortcut-row-s"><span>资源管理器 / 大纲</span><kbd class="kbd">Ctrl Shift E / O</kbd></div>
+        <div class="shortcut-row-s"><span>下一个校验问题</span><kbd class="kbd">F8</kbd></div>
+        <div class="lib-actions">
+          <button type="button" class="sm" @click="openHelp">查看全部快捷键</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">关于</div>
+        <div class="lib-row"><span>剧情工坊 · JSON Studio</span><span class="lib-value">IDE 版</span></div>
+        <div class="lib-row"><span>当前文件</span><span class="lib-value">{{ modeLabel }}</span></div>
+        <div class="lib-row"><span>校验</span><span class="lib-value">错误 {{ errorCount }} · 警告 {{ warnCount }} · 提示 {{ infoCount }}</span></div>
+      </div>
     </div>
   </aside>
+
+  <!-- 侧栏拖拽条 -->
+  <div class="ide-resizer" :class="{ dragging: sideResizing }" @mousedown.prevent="beginSideResize" title="拖动调整侧栏宽度"></div>
 
   <!-- ========== 右侧：工作区 ========== -->
   <main class="ide-main">
 
-    <!-- 顶栏 -->
+    <!-- 顶栏：面包屑 + 操作 -->
     <header class="ide-top">
       <div class="top-bar-left">
-        <button type="button" class="icon-btn" @click="toggleSidebar" title="折叠 / 展开侧栏（Ctrl+B）">☰</button>
-        <div class="doc-title">
+        <button type="button" class="icon-btn" @click="toggleSidebar" title="折叠 / 展开侧栏（Ctrl+B）">
+          <svg class="ico"><use href="#i-panel"></use></svg>
+        </button>
+        <span v-if="hasDocument && breadcrumb.length" class="breadcrumb">
+          <template v-for="(c, i) in breadcrumb" :key="i">
+            <span v-if="i" class="crumb-sep">›</span>
+            <span class="crumb" :class="{ current: i === breadcrumb.length - 1 }" :title="c.title">{{ c.label }}</span>
+          </template>
+        </span>
+        <span v-else-if="hasDocument" class="doc-title">
           <span class="doc-name">{{ title }}</span>
           <span class="doc-sub">{{ fileStatus }}</span>
-        </div>
-        <span class="status-badge" :class="{ dirty: dirty }" v-if="dirty">未保存</span>
+        </span>
+        <span v-else class="doc-title">
+          <span class="doc-name">剧情工坊 · JSON Studio</span>
+          <span class="doc-sub">JSON 面板</span>
+        </span>
+        <span class="status-badge dirty" v-if="dirty">未保存</span>
       </div>
       <div class="ide-actions">
         <button type="button" class="top-search" @click="openQuickOpen" title="快速打开项目里的 JSON 文件（Ctrl+P）">
-          <span class="top-search-icon">⌕</span>
+          <svg class="ico top-search-icon"><use href="#i-search"></use></svg>
           <span class="top-search-text">快速打开文件</span>
           <kbd class="kbd">Ctrl P</kbd>
         </button>
-        <button type="button" class="icon-btn" @click="openCommands" title="命令面板（Ctrl+Shift+P）">⌘</button>
-        <button type="button" class="primary" @click="openJson" title="打开本地 JSON 文件（也可直接把文件拖进页面）">打开 JSON</button>
+        <button type="button" class="icon-btn" @click="openCommands" title="命令面板（Ctrl+Shift+P）">
+          <svg class="ico"><use href="#i-command"></use></svg>
+        </button>
+        <button type="button" class="primary" @click="openJson" title="打开本地 JSON 文件（也可直接把文件拖进页面）"><svg class="ico"><use href="#i-open-folder"></use></svg>打开 JSON</button>
         <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="onFileChange">
-        <button type="button" @click="saveJson" title="写回打开的原文件（Ctrl+S）">保存（Ctrl+S）</button>
-        <button type="button" class="icon-btn" @click="toggleTheme" :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'">{{ theme === 'dark' ? '☀' : '☾' }}</button>
+        <button type="button" v-if="hasDocument" @click="saveJson" title="写回打开的原文件（Ctrl+S）"><svg class="ico"><use href="#i-save"></use></svg>保存</button>
+        <button type="button" class="icon-btn" @click="toggleTheme" :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'">
+          <svg class="ico"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"></use></svg>
+        </button>
       </div>
     </header>
 
-    <!-- 标签栏 -->
-    <div class="ide-tabs">
+    <!-- 页签栏 -->
+    <div v-if="hasDocument" class="ide-tabs">
       <div class="tabs">
-        <button v-for="t in tabs" :key="t.key" type="button" class="ide-tab" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.name }}</button>
+        <button v-for="t in tabs" :key="t.key" type="button" class="ide-tab" :class="{ on: tab === t.key }" @click="tab = t.key">
+          <svg class="ico tab-ico"><use :href="tabIcon(t.key)"></use></svg>
+          <span>{{ t.name }}</span>
+          <span v-if="dirty && tab === t.key" class="tab-dirty"></span>
+        </button>
       </div>
       <div class="ide-tabs-meta">
         <span v-if="saveHint" class="save-hint">{{ saveHint }}</span>
@@ -112,11 +322,67 @@
 
     <!-- 通知 -->
     <div class="ide-notices">
-      <p class="notice warn-hint" v-if="!serverAvailable">当前页面不是由本地服务打开的（file:// 下浏览器不允许网页写回原文件），所以 Ctrl+S 只能另存为 / 下载。想直接保存到原路径：双击面板目录里的 <strong>start-panel.cmd</strong>，再用它打开的 <code>http://127.0.0.1:8735/</code> 地址。</p>
+      <p class="notice warn-hint" v-if="!serverAvailable">当前页面不是由本地服务打开的（file:// 下浏览器不允许网页写回原文件），所以 Ctrl+S 只能另存为 / 下载。想直接保存到原路径：双击面板目录里的 <strong>start-panel-app.vbs</strong> 或 <strong>start-panel.cmd</strong>，再用打开窗口里的地址。</p>
     </div>
 
     <!-- 编辑区 -->
     <div class="ide-view">
+
+      <!-- ===== 欢迎页：还没有打开文件 ===== -->
+      <div v-if="!hasDocument" class="welcome">
+        <div class="welcome-hero">
+          <div class="welcome-logo"><svg class="ico line"><use href="#i-logo"></use></svg></div>
+          <div>
+            <h1>剧情工坊 · JSON Studio</h1>
+            <p>编辑 Unity 工程里的剧情、装备库与各类 JSON：表单化编辑，也可以直接改原始 JSON。打开一个文件开始。</p>
+          </div>
+        </div>
+
+        <div class="welcome-grid">
+          <div class="welcome-card">
+            <h2><span>开始</span></h2>
+            <button type="button" class="welcome-action" @click="openQuickOpen">
+              <svg class="ico"><use href="#i-search"></use></svg>快速打开项目文件<kbd class="kbd">Ctrl P</kbd>
+            </button>
+            <button type="button" class="welcome-action" @click="openJson">
+              <svg class="ico"><use href="#i-open-folder"></use></svg>打开本地 JSON 文件…
+            </button>
+            <button type="button" class="welcome-action" @click="newDoc">
+              <svg class="ico"><use href="#i-new-file"></use></svg>新建空文档
+            </button>
+            <button type="button" class="welcome-action" @click="openCommands">
+              <svg class="ico"><use href="#i-command"></use></svg>命令面板<kbd class="kbd">Ctrl Shift P</kbd>
+            </button>
+          </div>
+
+          <div class="welcome-card">
+            <h2><span>最近打开</span><span v-if="recentFiles.length">{{ recentFiles.length }}</span></h2>
+            <button v-for="p in recentFiles" :key="p" type="button" class="welcome-recent" :title="p" @click="openRecent(p)">
+              <svg class="ico"><use href="#i-clock"></use></svg><span class="path">{{ p }}</span>
+            </button>
+            <p v-if="!recentFiles.length" class="welcome-empty">还没有打开过文件。</p>
+          </div>
+
+          <div class="welcome-card">
+            <h2><span>项目</span></h2>
+            <div class="lib-row"><span>JSON 文件</span><span class="lib-value">{{ projectFiles.length }}</span></div>
+            <div class="lib-row"><span>剧情</span><span class="lib-value">{{ storyList.length }}</span></div>
+            <div class="lib-row"><span>NPC</span><span class="lib-value">{{ npcs.length }}</span></div>
+            <div class="lib-row"><span>装备</span><span class="lib-value">{{ serverEquips.length }}</span></div>
+            <button type="button" class="welcome-action" @click="setView('explorer')">
+              <svg class="ico"><use href="#i-files"></use></svg>浏览资源管理器<kbd class="kbd">Ctrl Shift E</kbd>
+            </button>
+            <button type="button" class="welcome-action" @click="loadMeta">
+              <svg class="ico"><use href="#i-refresh"></use></svg>重新扫描项目
+            </button>
+          </div>
+        </div>
+
+        <p class="welcome-foot"><svg class="ico"><use href="#i-lightbulb"></use></svg>把 JSON 文件拖进窗口也可以直接打开；F1 查看全部快捷键。</p>
+      </div>
+
+      <!-- ===== 打开文件后的编辑区 ===== -->
+      <template v-else>
 
       <!-- ===== 装备库 ===== -->
       <template v-if="mode === 'equip'">
@@ -226,14 +492,15 @@
             <div class="sub">
               <div class="sub-head">
                 <strong>mods</strong>
-                <span class="hint">stat 支持 maxHp / maxMp / sdMax / temptation，其它值运行时会被忽略。</span>
+                <span class="hint">stat 填数值表（statTable.json）里的 id，如 HP / MP / SD / Temptation；mode 选 max（加/减上限）或 current（加/减当前值）。</span>
                 <button type="button" class="sm" @click="addMod(q)">＋ 数值</button>
               </div>
               <table v-if="q.mods.length">
-                <thead><tr><th>stat</th><th>value</th><th style="width:76px"></th></tr></thead>
+                <thead><tr><th>stat</th><th style="width:108px">mode</th><th>value</th><th style="width:76px"></th></tr></thead>
                 <tbody>
                   <tr v-for="(m, mi) in q.mods" :key="mi">
-                    <td><input v-model="m.stat" list="stat-list" placeholder="maxHp"></td>
+                    <td><input v-model="m.stat" list="stat-list" placeholder="HP"></td>
+                    <td><select v-model="m.mode"><option value="max">max</option><option value="current">current</option></select></td>
                     <td><input v-model.number="m.value" type="number" step="1"></td>
                     <td><button type="button" class="danger sm" @click="removeMod(q, mi)">删除</button></td>
                   </tr>
@@ -282,7 +549,28 @@
 
       <!-- ===== 剧情 / 物品库 / NPC 等 schema 页面 ===== -->
       <template v-else-if="mode !== 'raw'">
-        <section v-if="genericTopFields.length" v-show="tab === '__top'">
+        <!-- ===== 数值表（statTable.json）：专用表格页，不走通用表单 ===== -->
+        <section v-if="mode === 'statTable'" class="pane-wide" data-sec="stats">
+          <div class="pane-head">
+            <div>
+              <h2>数值表 <span class="muted" style="font-weight:400">· {{ (doc.sections.stats || []).length }}</span></h2>
+              <p class="muted">玩家数值的唯一数据源（Assets/Resources/statTable.json）。id 是 C# 与剧情条件里用的名字；档位词一行一个；正文里 <code>{stats.&lt;id&gt;}</code> 有档位词就显示词、没有就显示数字；身体数值填 bodyKeyword，正文写 <code>{body.&lt;关键词&gt;}</code>。改完用顶部「保存」写回文件。</p>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="primary sm" @click="statAddRow">＋ 添加数值</button>
+            </div>
+          </div>
+          <stat-table-editor
+            :rows="doc.sections.stats"
+            :groups="statGroupOptions"
+            @add="statAddRow"
+            @remove="statRemoveRow"
+            @move="statMoveRow"
+            @copy="statCopyRow"
+            @levels="statSetLevels"></stat-table-editor>
+        </section>
+
+        <section v-if="genericTopFields.length && mode !== 'statTable'" v-show="tab === '__top'" data-sec="__top">
           <div class="pane-head">
             <div>
               <h2>基本信息</h2>
@@ -294,11 +582,11 @@
           </div>
         </section>
 
-        <section v-for="sec in genericSections" :key="sec.key" v-show="tab === sec.key" class="pane-wide">
+        <section v-for="sec in (mode === 'statTable' ? [] : genericSections)" :key="sec.key" v-show="tab === sec.key" :data-sec="sec.key" class="pane-wide">
           <div class="pane-head">
             <div>
               <h2>{{ sec.label }} <span class="muted" style="font-weight:400">· {{ (doc.sections[sec.key] || []).length }}</span></h2>
-              <p class="muted" v-if="sec.key === 'nodes'">Ctrl+D 新建节点，nodeID 自动编号；右键画布 / 节点可进行更多操作。</p>
+              <p class="muted" v-if="sec.key === 'nodes'">Ctrl+D 新建节点，节点ID 自动编号；右键画布 / 节点可进行更多操作。</p>
             </div>
             <div class="pane-actions">
               <template v-if="isStoryNodes(sec)">
@@ -311,6 +599,7 @@
 
           <story-graph
             v-if="isStoryNodes(sec) && nodeView === 'graph'"
+            ref="storyGraph"
             :nodes="doc.sections[sec.key]"
             :fields="sec.itemFields"
             :positions="nodePositions"
@@ -363,11 +652,11 @@
       </template>
 
       <!-- ===== JSON / 校验 ===== -->
-      <section v-show="tab === 'json'" class="pane-wide">
+      <section v-show="tab === 'json'" class="pane-wide" data-sec="json">
         <div class="pane-head">
           <div>
             <h2>JSON 与校验</h2>
-            <p class="muted">这里和表单是同一份数据：表单里新增节点、填 equipID / jumpStoryID 等改动都会立即反映在这里。</p>
+            <p class="muted">这里和表单是同一份数据：表单里新增节点、填装备 / 跳转目标等改动都会立即反映在这里。</p>
           </div>
           <div class="pane-actions">
             <span class="code-chip">{{ preview.length }} 字符</span>
@@ -400,21 +689,45 @@
         <p v-if="mode === 'raw'" class="hint">原始模式：这里改的内容会直接导出；按 Shift+Alt+F 或点「格式化」可重排缩进，想重新识别结构，保存后重新导入即可。</p>
       </section>
 
+      </template><!-- /hasDocument -->
     </div><!-- /.ide-view -->
 
     <!-- 状态栏 -->
     <footer class="ide-status">
       <div class="status-left">
         <span class="status-dot" :class="{ on: serverAvailable }"></span>
-        <span class="status-file">{{ fileStatus }}</span>
-        <span class="status-badge">{{ modeLabel }}</span>
-        <span v-if="dirty">未保存</span>
+        <span class="status-host">{{ serverAvailable ? hostLabel : 'file://' }}</span>
+        <template v-if="hasDocument">
+          <span class="status-sep"></span>
+          <span class="status-file" :title="fileStatus">{{ fileStatus }}</span>
+          <span class="status-badge">{{ modeLabel }}</span>
+          <span v-if="dirty" class="status-badge dirty">未保存</span>
+        </template>
+        <template v-else>
+          <span class="status-sep"></span>
+          <span class="status-item muted">未打开文件</span>
+        </template>
       </div>
       <div class="status-right">
-        <span class="muted">{{ counts }}</span>
-        <button type="button" class="status-link" :class="errorCount ? 'error' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">错误 {{ errorCount }}</button>
-        <button type="button" class="status-link" :class="warnCount ? 'warn' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页（F8 逐个跳转）">警告 {{ warnCount }}</button>
-        <button type="button" class="status-link" :class="infoCount ? 'info' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">提示 {{ infoCount }}</button>
+        <template v-if="hasDocument">
+          <span class="muted">{{ counts }}</span>
+          <span class="status-sep"></span>
+          <button type="button" class="status-link" :class="errorCount ? 'error' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">
+            <svg class="ico"><use href="#i-error"></use></svg>错误 {{ errorCount }}
+          </button>
+          <button type="button" class="status-link" :class="warnCount ? 'warn' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页（F8 逐个跳转）">
+            <svg class="ico"><use href="#i-warn"></use></svg>警告 {{ warnCount }}
+          </button>
+          <button type="button" class="status-link" :class="infoCount ? 'info' : 'muted'" @click="openJsonTab" title="打开 JSON 与校验页">
+            <svg class="ico"><use href="#i-info"></use></svg>提示 {{ infoCount }}
+          </button>
+          <span class="status-sep"></span>
+        </template>
+        <span class="status-item">UTF-8</span>
+        <span class="status-item">空格: 4</span>
+        <button type="button" class="status-link" @click="setView('settings')" title="打开设置">
+          <svg class="ico"><use :href="theme === 'dark' ? '#i-moon' : '#i-sun'"></use></svg>{{ theme === 'dark' ? '深色' : '浅色' }}
+        </button>
       </div>
     </footer>
   </main>
@@ -431,7 +744,7 @@
       <div v-if="paletteMode !== 'help'" class="palette-list">
         <button v-for="(it, i) in paletteItems" :key="it.key" type="button" class="palette-item"
           :class="{ on: i === paletteIndex }" @mousemove="paletteHover(i)" @click="runPaletteIndex(i)">
-          <span class="palette-icon">{{ it.kind === 'file' ? '▤' : '▸' }}</span>
+          <svg class="ico"><use :href="it.kind === 'file' ? '#i-file' : (it.kind === 'help' ? '#i-help' : '#i-command')"></use></svg>
           <span class="palette-main">
             <span class="palette-title">{{ it.title }}</span>
             <span class="palette-hint">{{ it.hint }}</span>
@@ -464,7 +777,9 @@
   <!-- 消息提示 -->
   <div v-if="message" class="toast" :class="messageKind">
     <span class="toast-text">{{ message }}</span>
-    <button type="button" class="icon-btn tiny toast-close" @click="clearMessage" title="关闭">✕</button>
+    <button type="button" class="icon-btn tiny toast-close" @click="clearMessage" title="关闭">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
   </div>
 
   <!-- 资源管理器右键菜单 -->
@@ -525,9 +840,14 @@
   <datalist id="stat-or-slot-list">
     <option v-for="o in statOrSlotOptions" :key="o.value" :value="o.value" :label="o.label"></option>
   </datalist>
+  <datalist id="card-name-list">
+    <option v-for="o in cardOptions" :key="o.value" :value="o.value" :label="o.label"></option>
+  </datalist>
+</div>
 </div>
 
 <script src="vue.global.prod.js"></script>
+<script src="vendor/codemirror.js"></script>
 <script src="core.js"></script>
 <script src="core/registry.js"></script>
 <script src="core/jsonDoc.js"></script>
@@ -538,6 +858,7 @@
 <script src="core/schemas/items.js"></script>
 <script src="core/schemas/storyIndex.js"></script>
 <script src="core/schemas/npcLibrary.js"></script>
+<script src="core/schemas/statTable.js"></script>
 <script src="core/storyLayout.js"></script>
 <script src="core/storyTokens.js"></script>
 <script src="core/storyCond.js"></script>

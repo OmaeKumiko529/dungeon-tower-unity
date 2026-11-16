@@ -118,3 +118,11 @@ InitTestScene*.unity*
 /docs/
 # 第三方游戏样本
 /Degress Of Lewdity/
+
+# 面板「独立窗口」启动器的运行期目录（日志 / 浏览器配置，自建、可随时删）
+/tools/story-editor/.app-logs/
+/tools/story-editor/.app-profile/
+# 面板 CodeMirror 打包用的依赖与临时缓存（vendor/codemirror.js 是构建产物，要提交）
+/tools/story-editor/.build/node_modules/
+/.tmp-npm-cache/
+/.tmp-npmrc

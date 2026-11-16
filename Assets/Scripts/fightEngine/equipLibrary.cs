@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -144,39 +143,11 @@ public class equipLibrary : MonoBehaviour
         return !string.IsNullOrWhiteSpace(slotID) && slotTable.ContainsKey(slotID);
     }
 
-    //词条是否存在：不报错的静默查询，剧情条件判断词条写法用
-    public bool HasEffectID(string effectID)
+    //返回上限加成
+    public Dictionary<StatType, int> SumMaxBonus(string[] equipIDs)
     {
-        return !string.IsNullOrWhiteSpace(effectID) && effectTable.ContainsKey(effectID);
-    }
-
-    //某件装备是否带某个词条：不报错的静默查询，剧情条件判断词条写法用
-    public bool HasEffect(string equipID, string effectID)
-    {
-        if (string.IsNullOrWhiteSpace(equipID) || string.IsNullOrWhiteSpace(effectID)) return false;
-        if (!equipTable.TryGetValue(equipID, out var equip) || equip.effects == null) return false;
-
-        foreach (var reference in equip.effects)
-        {
-            if (reference != null && reference.effectID == effectID) return true;
-        }
-
-        return false;
-    }
-
-    //按mode汇总全身装备的数值修正：max=加上限，current=加当前值，返回 数值ID->合计
-    public Dictionary<string, int> SumMods(IEnumerable<string> equipIDs, string mode)
-    {
-        Dictionary<string, int> mods = new(StringComparer.OrdinalIgnoreCase);
-
-        //未知mode直接报错返回空表，免得静默算错
-        if (mode != "max" && mode != "current")
-        {
-            Debug.LogWarning($"equipLibrary.SumMods()没有这个mode:{mode}");
-            return mods;
-        }
-
-        if (equipIDs == null) return mods;
+        Dictionary<StatType, int> bonus = new();
+        if (equipIDs == null) return bonus;
 
         foreach (var equipID in equipIDs)
         {
@@ -185,17 +156,38 @@ public class equipLibrary : MonoBehaviour
 
             foreach (var mod in equip.mods)
             {
-                //只收同一mode的修正，stat的具体含义交给playerStats解释
-                if (mod == null || mod.mode != mode) continue;
-                if (string.IsNullOrWhiteSpace(mod.stat)) continue;
+                //temptation不是HP/MP/SD的上限加成，单独汇总
+                if (mod.stat == "temptation") continue;
+
+                if (!TryGetStatType(mod.stat, out var type)) continue;
 
                 int oldValue = 0;
-                mods.TryGetValue(mod.stat, out oldValue);
-                mods[mod.stat] = oldValue + mod.value;
+                bonus.TryGetValue(type, out oldValue);
+                bonus[type] = oldValue + mod.value;
             }
         }
 
-        return mods;
+        return bonus;
+    }
+
+    //返回全身装备的诱惑值合计，正负都算
+    public int SumTemptation(string[] equipIDs)
+    {
+        int total = 0;
+        if (equipIDs == null) return total;
+
+        foreach (var equipID in equipIDs)
+        {
+            equipData equip = GetEquip(equipID);
+            if (equip == null || equip.mods == null) continue;
+
+            foreach (var mod in equip.mods)
+            {
+                if (mod.stat == "temptation") total += mod.value;
+            }
+        }
+
+        return total;
     }
 
     //trigger 相当于挂一个触发条件钩子
@@ -229,5 +221,26 @@ public class equipLibrary : MonoBehaviour
 
         string damageType = reference.damageType == null ? "" : reference.damageType;
         return effect.text.Replace("{value}", reference.value.ToString()).Replace("{damageType}", damageType);
+    }
+
+    //stat检查
+    private bool TryGetStatType(string stat, out StatType type)
+    {
+        switch (stat)
+        {
+            case "maxHp":
+                type = StatType.HP;
+                return true;
+            case "maxMp":
+                type = StatType.MP;
+                return true;
+            case "sdMax":
+                type = StatType.SD;
+                return true;
+            default:
+                type = StatType.HP;
+                Debug.LogError($"equipLibrary.TryGetStatType()还没有这个数值:{stat}");
+                return false;
+        }
     }
 }

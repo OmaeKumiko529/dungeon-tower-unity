@@ -97,7 +97,8 @@
       }
       if (/[A-Za-z_]/.test(c)) {
         var nameStart = i;
-        while (i < source.length && /[A-Za-z0-9_.%]/.test(source.charAt(i))) i++;
+        //词条ID里会有连字符（high-heel），引擎没有减法运算符，名字中间的 - 也算名字的一部分
+        while (i < source.length && /[A-Za-z0-9_.%-]/.test(source.charAt(i))) i++;
         tokens.push({ type: 'name', name: source.slice(nameStart, i) });
         continue;
       }
@@ -199,58 +200,68 @@
   }
 
   // ---- 扫描正文里的条件段 ----
-  // 返回 { segments: [{start,end,raw,cond,body,bodyStart,bodyEnd,closed,exprOk,error,tree,names}], error }
+  // 返回 { segments: [{start,end,raw,cond,body,bodyStart,bodyEnd,closed,exprOk,error,tree,names,children}], problems }
+  // 支持嵌套：children 是 [] 文字里再出现的内联条件段，位置是原文本里的绝对位置
   function scan(text) {
     var src = typeof text === 'string' ? text : '';
+    var result = scanSequence(src, 0, false);
+    return { segments: result.segments, problems: result.problems };
+  }
+
+  //按位置扫一段正文；inBracket 表示当前正处在某段条件 [] 的文字里
+  //返回 { segments, problems, endIndex, closed, closeQuote }
+  function scanSequence(src, from, inBracket) {
     var segments = [];
     var problems = [];
-    var i = 0;
+    var i = from;
     while (i < src.length) {
-      if (src.charAt(i) !== '{') {
+      var c = src.charAt(i);
+
+      //[] 里的文字支持 \" \\ \] 转义
+      if (inBracket && c === '\\' && i + 1 < src.length && '"]\\'.indexOf(src.charAt(i + 1)) >= 0) {
+        i += 2;
+        continue;
+      }
+
+      if (inBracket && c === '"') {
+        var end = i + 1;
+        while (end < src.length && /\s/.test(src.charAt(end))) end++;
+        if (src.charAt(end) === ']') {
+          return { segments: segments, problems: problems, endIndex: end + 1, closed: true, closeQuote: i };
+        }
+        return { segments: segments, problems: problems, endIndex: i, closed: false, closeQuote: i };
+      }
+
+      if (c !== '{') {
         i++;
         continue;
       }
+
       var close = src.indexOf('}', i + 1);
       var nextOpen = src.indexOf('{', i + 1);
       if (close < 0 || (nextOpen >= 0 && nextOpen < close)) {
         i++;
         continue;
       }
+
       var bracket = close + 1;
       while (bracket < src.length && /\s/.test(src.charAt(bracket))) bracket++;
       if (src.charAt(bracket) !== '[') {
         i++;
         continue;
       }
+
       var quote = bracket + 1;
       while (quote < src.length && /\s/.test(src.charAt(quote))) quote++;
       if (src.charAt(quote) !== '"') {
         i++;
         continue;
       }
-      var body = '';
-      var j = quote + 1;
-      var closed = false;
-      while (j < src.length) {
-        var c = src.charAt(j);
-        if (c === '\\' && j + 1 < src.length && (src.charAt(j + 1) === '"' || src.charAt(j + 1) === '\\' || src.charAt(j + 1) === ']')) {
-          body += src.charAt(j + 1);
-          j += 2;
-          continue;
-        }
-        if (c === '"') {
-          var end = j + 1;
-          while (end < src.length && /\s/.test(src.charAt(end))) end++;
-          if (src.charAt(end) === ']') {
-            closed = true;
-            j = end + 1;
-          }
-          break;
-        }
-        body += c;
-        j++;
-      }
-      if (!closed) {
+
+      var bodyStart = quote + 1;
+      var sub = scanSequence(src, bodyStart, true);
+      if (!sub.closed) {
+        //这一层缺收尾的 "]：按写坏处理，[] 里的内容交给外层继续扫（和引擎的降级一致）
         problems.push({ message: '内联条件段少了收尾的「"]」', start: i, end: close + 1 });
         segments.push({
           start: i,
@@ -258,11 +269,14 @@
           raw: src.slice(i, close + 1),
           cond: src.slice(i + 1, close).trim(),
           body: '',
+          bodyStart: bodyStart,
+          bodyEnd: bodyStart,
           closed: false,
           exprOk: false,
           error: '缺少收尾的「"]」',
           tree: null,
-          names: []
+          names: [],
+          children: []
         });
         i = close + 1;
         continue;
@@ -272,21 +286,29 @@
       var parsed = parse(condText);
       segments.push({
         start: i,
-        end: j,
-        raw: src.slice(i, j),
+        end: sub.endIndex,
+        raw: src.slice(i, sub.endIndex),
         cond: condText,
-        body: body,
-        bodyStart: quote + 1,
-        bodyEnd: j - 2,
+        body: unescapeBody(src.slice(bodyStart, sub.closeQuote)),
+        bodyStart: bodyStart,
+        bodyEnd: sub.closeQuote,
         closed: true,
         exprOk: parsed.ok,
         error: parsed.error,
         tree: parsed.tree || null,
-        names: parsed.ok ? collectNames(parsed.tree) : []
+        names: parsed.ok ? collectNames(parsed.tree) : [],
+        children: sub.segments
       });
-      i = j;
+      i = sub.endIndex;
     }
-    return { segments: segments, problems: problems, error: problems.length ? problems[0].message : null };
+
+    if (inBracket) return { segments: segments, problems: problems, endIndex: i, closed: false, closeQuote: i };
+    return { segments: segments, problems: problems, endIndex: i, closed: true, closeQuote: i };
+  }
+
+  //[] 里的转义还原成显示文字（\" -> " 等）
+  function unescapeBody(text) {
+    return String(text).replace(/\\(["\\\]])/g, '$1');
   }
 
   // 收集表达式里出现的名字，校验时用来对 flag / 槽位 / 数值名
@@ -319,6 +341,7 @@
       if (typeof item === 'string') set[item] = true;
       else if (item.slotID) set[item.slotID] = true;
       else if (item.flagID) set[item.flagID] = true;
+      else if (item.effectID) set[item.effectID] = true;
       else if (item.type) set[item.type] = true;
       else if (item.value) set[item.value] = true;
     });
@@ -327,22 +350,49 @@
 
   function buildSets(ctx) {
     ctx = ctx || {};
+    var stats = toSet(ctx.stats);
+    var statsLower = null;
+    if (stats) {
+      //引擎里数值名大小写不敏感（{beauty>=50} 与 {Beauty>=50} 等价），校验也按小写再存一份
+      statsLower = {};
+      Object.keys(stats).forEach(function (name) { statsLower[name.toLowerCase()] = true; });
+    }
     return {
       flags: toSet(ctx.flags),
       slots: toSet(ctx.slots),
-      stats: toSet(ctx.stats),
+      effects: toSet(ctx.effects),
+      stats: stats,
+      statsLower: statsLower,
       rollVars: toSet(ctx.rollVars)
     };
   }
 
-  // 返回 { role: 'flag'|'slot'|'equip'|'number'|'unknown', name, known }
+  // 返回 { role: 'flag'|'slot'|'equip'|'effect'|'number'|'unknown', name, known }
   function nameRole(name, sets) {
     sets = sets || buildSets(null);
+    //布尔字面量：条件里写 true / false，引擎按 1 / 0 处理
+    if (/^(true|false)$/i.test(name)) return { role: 'number', name: name, known: true };
     if (/^equip\./i.test(name)) {
       var slotID = name.slice(6).trim();
       if (!slotID) return { role: 'unknown', name: name, known: false };
       if (sets.slots && sets.slots[slotID]) return { role: 'equip', name: name, known: true };
       return { role: 'equip', name: name, known: !sets.slots };
+    }
+    //装备词条：effect.<槽位ID>.<词条ID>，引擎里带该词条 = 1，否则 = 0
+    if (/^effect\./i.test(name)) {
+      var rest = name.slice(7).trim();
+      var split = rest.lastIndexOf('.');
+      if (split <= 0 || split >= rest.length - 1) {
+        return { role: 'effect', name: name, known: false, slotID: '', effectID: '', slotKnown: false, effectKnown: false };
+      }
+      var effectSlot = rest.slice(0, split).trim();
+      var effectID = rest.slice(split + 1).trim();
+      var slotKnown = !sets.slots || !!sets.slots[effectSlot];
+      var effectKnown = !sets.effects || !!sets.effects[effectID];
+      return {
+        role: 'effect', name: name, known: slotKnown && effectKnown,
+        slotID: effectSlot, effectID: effectID, slotKnown: slotKnown, effectKnown: effectKnown
+      };
     }
     var bare = name.replace(/^flag\./i, '');
     if (sets.flags && sets.flags[bare]) return { role: 'flag', name: name, known: true };
@@ -350,7 +400,7 @@
     var base = name.replace(/\.max$/i, '').replace(/%$/, '');
     if (base === 'gold') return { role: 'number', name: name, known: true };
     if (sets.rollVars && sets.rollVars[base]) return { role: 'number', name: name, known: true };
-    if (sets.stats && sets.stats[base]) return { role: 'number', name: name, known: true };
+    if (sets.stats && (sets.stats[base] || (sets.statsLower && sets.statsLower[base.toLowerCase()]))) return { role: 'number', name: name, known: true };
     // 没有 flag/槽位清单时（没连本地服务），不能断言作者写错
     if (!sets.flags && /^[A-Za-z_][A-Za-z0-9_]*$/.test(base)) return { role: 'flag', name: name, known: true };
     if (!sets.slots && /\./.test(base)) return { role: 'slot', name: name, known: true };
@@ -374,16 +424,23 @@
       problems.push({ level: 'error', message: p.message });
     });
 
-    scanned.segments.forEach(function (seg) {
-      if (!seg.closed) return;
-      if (!seg.exprOk) {
-        problems.push({ level: 'error', message: '内联条件「{' + seg.cond + '}」语法错误：' + seg.error });
-        return;
-      }
-      validateTree(seg.tree, sets, problems, seg.cond);
-    });
+    validateSegments(scanned.segments, sets, problems);
 
     return problems;
+  }
+
+  //逐层校验条件段（[] 里嵌套的条件段也要校验）
+  function validateSegments(segments, sets, problems) {
+    segments.forEach(function (seg) {
+      if (seg.closed) {
+        if (!seg.exprOk) {
+          problems.push({ level: 'error', message: '内联条件「{' + seg.cond + '}」语法错误：' + seg.error });
+        } else {
+          validateTree(seg.tree, sets, problems, seg.cond);
+        }
+      }
+      if (seg.children && seg.children.length) validateSegments(seg.children, sets, problems);
+    });
   }
 
   function validateTree(tree, sets, problems, condText) {
@@ -403,10 +460,12 @@
         problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里单独写了数值「' + roleInfo.name + '」，它只判断非 0；要比较请写比较式，例如 ' + roleInfo.name + '<=20' });
       } else if (roleInfo.role === 'equip' && !roleInfo.known) {
         problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的槽位「' + roleInfo.name + '」不在装备库里' });
+      } else if (roleInfo.role === 'effect' && !roleInfo.known) {
+        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的装备词条「' + roleInfo.name + '」不对' + effectProblemDetail(roleInfo) });
       } else if (roleInfo.role === 'flag' && !roleInfo.known) {
         problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的 flag「' + roleInfo.name + '」没有在 flagLibrary.json 里登记' });
       } else if (!roleInfo.known) {
-        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的「' + roleInfo.name + '」面板不认识：flag 要先在 flagLibrary.json 登记，装备槽位要写在装备库里，数值名要能在 playerStats 里找到' });
+        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的「' + roleInfo.name + '」面板不认识：flag 要先在 flagLibrary.json 登记，装备槽位要写在装备库里，数值名要能在 Assets/Resources/statTable.json 里找到' });
       }
       return;
     }
@@ -427,14 +486,28 @@
     }
   }
 
+  //词条名字写错时给出更具体的原因：是槽位没登记还是词条没登记
+  function effectProblemDetail(info) {
+    if (!info) return '';
+    var parts = [];
+    if (info.slotID && info.slotKnown === false) parts.push('槽位 ' + info.slotID + ' 没有在 equipLibrary.json 里登记');
+    if (info.effectID && info.effectKnown === false) parts.push('词条 ' + info.effectID + ' 没有在 equipLibrary.json 里登记');
+    if (info.slotID && info.slotKnown !== false && info.effectID && info.effectKnown !== false) {
+      parts.push('写法应为 effect.<槽位ID>.<词条ID>');
+    }
+    return parts.length ? '（' + parts.join('；') + '）' : '';
+  }
+
   function checkOperand(node, sets, problems, condText) {
     if (!node) return;
     if (node.type === 'name') {
       var info = nameRole(node.name, sets);
       if (!info.known && info.role === 'unknown') {
-        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的「' + node.name + '」面板不认识：flag 要先在 flagLibrary.json 登记，装备槽位要写在装备库里，数值名要能在 playerStats 里找到' });
+        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的「' + node.name + '」面板不认识：flag 要先在 flagLibrary.json 登记，装备槽位要写在装备库里，数值名要能在 Assets/Resources/statTable.json 里找到' });
       } else if (info.role === 'slot' && !info.known) {
         problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的槽位「' + node.name + '」不在装备库里' });
+      } else if (info.role === 'effect' && !info.known) {
+        problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的装备词条「' + node.name + '」不对' + effectProblemDetail(info) });
       } else if (info.role === 'flag' && !info.known) {
         problems.push({ level: 'warn', message: '内联条件「{' + condText + '}」里的 flag「' + node.name + '」没有在 flagLibrary.json 里登记' });
       }
@@ -449,7 +522,7 @@
     var ok = seg.closed && seg.exprOk;
     var head = ok ? '【内联条件】' + seg.cond : '【内联条件·写错了】' + seg.cond;
     var body = ok
-      ? '条件为真才显示后面 [] 里的文字；为假整段消失。值可写 flag、数值名（可加 .max 或 %）、投骰变量、gold、装备槽位，比较用 == != < <= > >=，逻辑用 && || !'
+      ? '条件为真才显示后面 [] 里的文字；为假整段消失。值可写 flag、数值名（可加 .max 或 %）、投骰变量、gold、装备槽位、装备词条 effect.<槽位ID>.<词条ID>，比较用 == != < <= > >=，逻辑用 && || !'
       : '这处条件段会原样保留在正文里：' + (seg.error || '没有闭合');
     return head + '\n' + body + '\n来源：storyEngine.resolveInlineConditions';
   }

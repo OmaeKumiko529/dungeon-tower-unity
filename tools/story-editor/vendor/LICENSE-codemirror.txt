@@ -1,0 +1,47 @@
+CodeMirror 6（以及随它一起打包进本目录 codemirror.js 的传递依赖）
+=====================================================================
+
+本目录的 codemirror.js 是 CodeMirror 6 的预打包单文件（IIFE，暴露
+window.PanelCodeMirror），由 ../.build/ 下的 esbuild 脚本生成，供
+tools/story-editor 面板直接 <script> 引入，运行时不加载其它文件、不联网。
+
+打包进去的 npm 包（均为 MIT 许可）：
+
+  @codemirror/autocomplete@6.20.4
+  @codemirror/commands@6.11.1
+  @codemirror/language@6.13.1
+  @codemirror/state@6.7.6
+  @codemirror/streamparser@6.0.0
+  @codemirror/view@6.43.15
+  @lezer/common@1.5.5
+  @lezer/highlight@1.2.5
+  @lezer/lr@1.4.12
+  @marijn/find-cluster-break@1.0.4
+  crelt@1.0.7
+  style-mod@4.1.4
+  w3c-keyname@2.2.8
+
+（esbuild 只用于构建，不进产物。）
+
+MIT License
+-----------
+
+Copyright (C) 2018-2025 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

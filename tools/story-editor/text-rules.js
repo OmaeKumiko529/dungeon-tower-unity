@@ -74,6 +74,19 @@
     return !!((ctx && ctx.flagMap) || {})[name];
   }
 
+  //是不是装备词条条件：effect.<槽位ID>.<词条ID>（引擎里带该词条 = 1、不带 = 0）
+  function isEffect(stat) {
+    return /^effect\./i.test(str(stat));
+  }
+
+  //词条条件的可读名：effect.feet.shoes.high-heel → 词条 feet.shoes 上的 high-heel
+  function effectLabel(stat) {
+    var name = str(stat).replace(/^effect\./i, '');
+    var split = name.lastIndexOf('.');
+    if (split <= 0) return name;
+    return name.slice(split + 1) + '（' + name.slice(0, split) + '）';
+  }
+
   //左值的中文说明：数值名 / 槽位名 / flag 说明
   function statLabel(stat, ctx) {
     var name = str(stat);
@@ -82,10 +95,11 @@
       var slotName = slotNameOf(name, ctx);
       return slotName ? slotName : name;
     }
+    if (isEffect(name)) return '装备词条 ' + effectLabel(name);
     if (isFlag(name, ctx)) {
       var flagID = name.indexOf('flag.') === 0 ? name.slice(5) : name;
       var desc = ((ctx && ctx.flagMap) || {})[flagID];
-      return 'flag ' + flagID + (desc ? '（' + desc + '）' : '');
+      return '标记 ' + flagID + (desc ? '（' + desc + '）' : '');
     }
     return name;
   }
@@ -127,16 +141,27 @@
       return [{ text: slotName + ' ' + opText + ' ' + str(value), kind: 'equip' }];
     }
 
+    //装备词条条件：1 = 带该词条，0 = 不带
+    if (isEffect(stat)) {
+      var v = Number(value);
+      if (!hasValue) return [{ text: '装备词条 ' + effectLabel(stat), kind: 'flag' }];
+      if ((op === 'eq' || op === 'gte') && v === 1) return [{ text: '装备词条 ' + effectLabel(stat) + ' 已带', kind: 'flag' }];
+      if ((op === 'eq' || op === 'lte') && v === 0) return [{ text: '装备词条 ' + effectLabel(stat) + ' 未带', kind: 'flag' }];
+      if (op === 'neq' && v === 1) return [{ text: '装备词条 ' + effectLabel(stat) + ' 未带', kind: 'flag' }];
+      if (op === 'neq' && v === 0) return [{ text: '装备词条 ' + effectLabel(stat) + ' 已带', kind: 'flag' }];
+      return [{ text: '装备词条 ' + effectLabel(stat) + ' ' + opText + ' ' + str(value), kind: 'flag' }];
+    }
+
     //flag 条件：1 = 已开启，0 = 未开启
     if (isFlag(stat, ctx)) {
       var flagID = stat.indexOf('flag.') === 0 ? stat.slice(5) : stat;
       var v = Number(value);
-      if (!hasValue) return [{ text: 'flag ' + flagID, kind: 'flag' }];
-      if ((op === 'eq' || op === 'gte') && v === 1) return [{ text: 'flag ' + flagID + ' 已开启', kind: 'flag' }];
-      if ((op === 'eq' || op === 'lte') && v === 0) return [{ text: 'flag ' + flagID + ' 未开启', kind: 'flag' }];
-      if (op === 'neq' && v === 1) return [{ text: 'flag ' + flagID + ' 未开启', kind: 'flag' }];
-      if (op === 'neq' && v === 0) return [{ text: 'flag ' + flagID + ' 已开启', kind: 'flag' }];
-      return [{ text: 'flag ' + flagID + ' ' + opText + ' ' + str(value), kind: 'flag' }];
+      if (!hasValue) return [{ text: '标记 ' + flagID, kind: 'flag' }];
+      if ((op === 'eq' || op === 'gte') && v === 1) return [{ text: '标记 ' + flagID + ' 已开启', kind: 'flag' }];
+      if ((op === 'eq' || op === 'lte') && v === 0) return [{ text: '标记 ' + flagID + ' 未开启', kind: 'flag' }];
+      if (op === 'neq' && v === 1) return [{ text: '标记 ' + flagID + ' 未开启', kind: 'flag' }];
+      if (op === 'neq' && v === 0) return [{ text: '标记 ' + flagID + ' 已开启', kind: 'flag' }];
+      return [{ text: '标记 ' + flagID + ' ' + opText + ' ' + str(value), kind: 'flag' }];
     }
 
     //普通数值条件：percent 按比例、useMax 比上限
@@ -300,6 +325,7 @@
       statKind: function (cond) {
         var fmt = root.PanelTextRuleFormat;
         if (this.ctx && this.ctx.isSlotName && typeof this.ctx.isSlotName === 'function' && this.ctx.isSlotName(str(cond.stat))) return 'slot';
+        if (/^effect\./i.test(str(cond.stat))) return 'effect';
         if ((str(cond.stat)).indexOf('flag.') === 0) return 'flag';
         if (this.ctx && this.ctx.isFlagName && typeof this.ctx.isFlagName === 'function' && this.ctx.isFlagName(str(cond.stat))) return 'flag';
         if (((this.ctx && this.ctx.slotMap) || {})[str(cond.stat)]) return 'slot';
@@ -311,6 +337,9 @@
       },
       isSlotCond: function (cond) {
         return this.statKind(cond) === 'slot';
+      },
+      isEffectCond: function (cond) {
+        return this.statKind(cond) === 'effect';
       },
       //「介于」是两条条件拼出来的：gte + lt，编辑时拆成 min/max 两个输入框
       between: function (cond) {
@@ -376,7 +405,7 @@
     },
     template:
       '<div class="tr-list">' +
-        '<p v-if="!rules.length" class="muted tr-empty">还没有文案规则：节点永远显示 text 字段里的正文。</p>' +
+        '<p v-if="!rules.length" class="muted tr-empty">还没有文案规则：节点永远显示「文本」字段里的正文。</p>' +
         '<div v-for="(rule, ri) in rules" :key="ri" class="tr-row" :class="{ open: open === ri }">' +
           '<div class="tr-head" @click="toggle(ri)">' +
             '<span class="tr-order">{{ ri + 1 }}</span>' +
@@ -395,7 +424,7 @@
           '<div v-if="open === ri" class="tr-edit">' +
             '<div class="tr-edit-head"><span>条件要全部满足才命中这条规则</span></div>' +
             '<div v-for="(cond, ci) in condsOf(rule)" :key="ci" class="tr-cond">' +
-              '<input class="tr-stat" v-model="cond.stat" :list="\'tr-stat-\' + ri + \'-\' + ci" spellcheck="false" placeholder="数值名 / 装备槽位ID / flag.flagID">' +
+              '<input class="tr-stat" v-model="cond.stat" :list="\'tr-stat-\' + ri + \'-\' + ci" spellcheck="false" placeholder="数值名 / 装备槽位ID / 装备词条 effect.槽位.词条 / flag.xxx（标记）">' +
               '<datalist :id="\'tr-stat-\' + ri + \'-\' + ci">' +
                 '<option v-for="o in statOptions" :key="o.value" :value="o.value">{{ o.label }}</option>' +
               '</datalist>' +
@@ -403,6 +432,12 @@
                 '<select class="tr-flag" :value="flagValue(cond)" @change="setFlagValue(cond, $event.target.value)">' +
                   '<option value="1">已开启</option>' +
                   '<option value="0">未开启</option>' +
+                '</select>' +
+              '</template>' +
+              '<template v-else-if="isEffectCond(cond)">' +
+                '<select class="tr-flag" :value="flagValue(cond)" @change="setFlagValue(cond, $event.target.value)">' +
+                  '<option value="1">已带该词条</option>' +
+                  '<option value="0">未带该词条</option>' +
                 '</select>' +
               '</template>' +
               '<template v-else-if="isSlotCond(cond)">' +
@@ -435,13 +470,13 @@
               '</datalist>' +
             '</div>' +
             '<div class="tr-edit-field">' +
-              '<span>text（这条规则命中的正文）</span>' +
+              '<span>正文（这条规则命中时替换节点文本）</span>' +
               '<textarea rows="3" spellcheck="false" v-model="rule.text"></textarea>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="tr-add"><button type="button" class="tr-mini" @click="add">＋ 添加文案规则</button></div>' +
-        '<p class="muted tr-hint">从上往下取第一条条件全部满足的规则；都不满足就用节点自己的 text。</p>' +
+        '<p class="muted tr-hint">从上往下取第一条条件全部满足的规则；都不满足就用节点自己的正文。</p>' +
       '</div>'
   });
 
