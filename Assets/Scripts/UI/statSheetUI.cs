@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-//属性页：列出 6 个属性和 7 个技能（还有身体档位），C 键开合
+//属性页：按 statTable.json 的 group 列出属性（6 条）和技能（7 条），还有身体档位，C 键开合
 //这个面板是运行时自己搭的（不动 gameplay.unity），纸片风沿用背包那套：黑标题条 + 灰纸面板
 public class statSheetUI : MonoBehaviour
 {
@@ -41,10 +41,10 @@ public class statSheetUI : MonoBehaviour
     private bool isBuilt;
     private TMP_FontAsset font;
 
-    //每行一个：数值类型 + 数值文字 + 填充条
+    //每行一个：数值ID + 数值文字 + 填充条
     private class rowView
     {
-        public StatType type;
+        public string statID;
         public TextMeshProUGUI valueText;
         public Image fill;
         public float barWidth;
@@ -200,9 +200,9 @@ public class statSheetUI : MonoBehaviour
         tagText.rectTransform.offsetMax = Vector2.zero;
 
         y = -96f;
-        y = buildSection(root, "属 性", playerStats.ATTRIBUTE_TYPES, 0, y);
+        y = buildSection(root, "属 性", statIDsOfGroup("attribute"), 0, y);
         y -= 6f;
-        y = buildSection(root, "技 能", playerStats.SKILL_TYPES, 1, y);
+        y = buildSection(root, "技 能", statIDsOfGroup("skill"), 1, y);
 
         //底部身体档位一行（正文里 {body.chest} 会用到，顺手显示）
         RectTransform bodyRow = newRect("bodyLine", root);
@@ -219,8 +219,25 @@ public class statSheetUI : MonoBehaviour
         bodyLine.enableWordWrapping = false;
     }
 
+    //按分组从数值表里取ID，顺序沿用 statTable.json
+    private string[] statIDsOfGroup(string group)
+    {
+        List<string> ids = new List<string>();
+        if (stats == null) return ids.ToArray();
+
+        foreach (statDefinition def in stats.Definitions)
+        {
+            if (def == null || string.IsNullOrWhiteSpace(def.id)) continue;
+            if (!string.Equals(def.group, group, System.StringComparison.OrdinalIgnoreCase)) continue;
+
+            ids.Add(def.id);
+        }
+
+        return ids.ToArray();
+    }
+
     //一段：小标题 + 若干行，返回下一个可用的 y
-    private float buildSection(RectTransform root, string title, StatType[] types, int colorIndex, float y)
+    private float buildSection(RectTransform root, string title, string[] statIDs, int colorIndex, float y)
     {
         RectTransform head = newRect("head", root);
         head.anchorMin = new Vector2(0f, 1f);
@@ -235,16 +252,16 @@ public class statSheetUI : MonoBehaviour
         headText.rectTransform.offsetMax = Vector2.zero;
         y -= HEAD_H + 2f;
 
-        for (int i = 0; i < types.Length; i++)
+        for (int i = 0; i < statIDs.Length; i++)
         {
-            buildRow(root, types[i], colorIndex, y);
+            buildRow(root, statIDs[i], colorIndex, y);
             y -= ROW_H;
         }
         return y;
     }
 
     //一行：名字 + 细条 + “当前 / 上限”
-    private void buildRow(RectTransform root, StatType type, int colorIndex, float y)
+    private void buildRow(RectTransform root, string statID, int colorIndex, float y)
     {
         RectTransform row = newRect("row", root);
         row.anchorMin = new Vector2(0f, 1f);
@@ -253,7 +270,7 @@ public class statSheetUI : MonoBehaviour
         row.anchoredPosition = new Vector2(0f, y);
         row.sizeDelta = new Vector2(-56f, ROW_H);
 
-        TextMeshProUGUI nameText = newText("name", row, playerStats.GetStatLabel(type), FONT_ROW, INK);
+        TextMeshProUGUI nameText = newText("name", row, stats.GetStatLabel(statID), FONT_ROW, INK);
         nameText.rectTransform.anchorMin = new Vector2(0f, 0f);
         nameText.rectTransform.anchorMax = new Vector2(0f, 1f);
         nameText.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -294,7 +311,7 @@ public class statSheetUI : MonoBehaviour
 
         rowView view = new rowView
         {
-            type = type,
+            statID = statID,
             valueText = value,
             fill = fill,
             barWidth = 200f
@@ -309,7 +326,7 @@ public class statSheetUI : MonoBehaviour
         {
             rowView view = rows[i];
             if (view.valueText == null) continue;
-            if (!stats.TryGetStat(view.type, out int current, out int max))
+            if (!stats.TryGetStat(view.statID, out int current, out int max))
             {
                 view.valueText.text = "--";
                 setFill(view, 0f);
@@ -322,7 +339,10 @@ public class statSheetUI : MonoBehaviour
 
         if (bodyLine != null)
         {
-            bodyLine.text = $"身体：胸部 {stats.GetBodyLabel(StatType.Chest)}　臀部 {stats.GetBodyLabel(StatType.Butt)}";
+            //身体档位词走 TryGetBodyDisplay，正文 {body.chest} 用的是同一套换算
+            string chestText = stats.TryGetBodyDisplay("chest", out string chest) ? chest : "--";
+            string buttText = stats.TryGetBodyDisplay("butt", out string butt) ? butt : "--";
+            bodyLine.text = $"身体：胸部 {chestText}　臀部 {buttText}";
         }
     }
 

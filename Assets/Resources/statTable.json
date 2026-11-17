@@ -1,0 +1,234 @@
+{
+    "stats": [
+        {
+            "id": "HP",
+            "label": "生命",
+            "group": "resource",
+            "min": 1,
+            "max": 20,
+            "initial": 20,
+            "levels": [],
+            "maxBonus": true,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "MP",
+            "label": "法力",
+            "group": "resource",
+            "min": 1,
+            "max": 20,
+            "initial": 20,
+            "levels": [],
+            "maxBonus": true,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "SD",
+            "label": "SD",
+            "group": "resource",
+            "min": 1,
+            "max": 100,
+            "initial": 5,
+            "levels": [],
+            "maxBonus": true,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Chest",
+            "label": "胸部",
+            "group": "body",
+            "min": 1,
+            "max": 6,
+            "initial": 3,
+            "levels": [
+                "平坦的",
+                "微隆的",
+                "小巧的",
+                "适中的",
+                "饱满的",
+                "丰满的"
+            ],
+            "maxBonus": false,
+            "bodyKeyword": "chest"
+        },
+        {
+            "id": "Butt",
+            "label": "臀部",
+            "group": "body",
+            "min": 1,
+            "max": 6,
+            "initial": 2,
+            "levels": [
+                "纤细的",
+                "苗条的",
+                "适中的",
+                "软弹的",
+                "圆润的",
+                "丰满的"
+            ],
+            "maxBonus": false,
+            "bodyKeyword": "butt"
+        },
+        {
+            "id": "Holiness",
+            "label": "圣洁",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 100,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Beauty",
+            "label": "容貌",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [
+                "可爱",
+                "清秀",
+                "玲珑",
+                "如花枝招展",
+                "宛如梳云掠月",
+                "似沉鱼落雁"
+            ],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Strength",
+            "label": "力量",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 10,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Will",
+            "label": "意志",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 10,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Lust",
+            "label": "淫乱",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Exposure",
+            "label": "暴露",
+            "group": "attribute",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Charm",
+            "label": "魅惑",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Guile",
+            "label": "诡计",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Debate",
+            "label": "辩论",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Dexterity",
+            "label": "灵巧",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Athletics",
+            "label": "运动",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Lore",
+            "label": "学识",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 20,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Magic",
+            "label": "魔法",
+            "group": "skill",
+            "min": 1,
+            "max": 100,
+            "initial": 20,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        },
+        {
+            "id": "Temptation",
+            "label": "诱惑",
+            "group": "special",
+            "min": 1,
+            "max": 100,
+            "initial": 1,
+            "levels": [],
+            "maxBonus": false,
+            "bodyKeyword": ""
+        }
+    ]
+}

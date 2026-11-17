@@ -191,11 +191,19 @@ public class drawCard : MonoBehaviour
     //抽 count 张牌：立即返回结果并开始播放动画；动画结束前 IsBlockingInput 为 true
     public drawResult Draw(int count)
     {
+        return Draw(count, null);
+    }
+
+    //抽 count 张牌，fixedCards 指定抽牌结果（剧情节点 drawCards / 调试用）：
+    //第 i 张固定抽 fixedCards[i] 指定的牌，写 cardName 或 displayName 都行，不区分大小写；
+    //留空、写错或超过 count 的位置照常随机，指定的牌在这一轮里不会重复出现
+    public drawResult Draw(int count, string[] fixedCards)
+    {
         if (count < 1) count = 1;
 
         EnsureBuilt();
 
-        drawResult result = RollCards(count);
+        drawResult result = RollCards(count, fixedCards);
         LastResult = result;
 
         //牌表为空时没有牌面可展示，直接返回结果，不播动画
@@ -216,8 +224,9 @@ public class drawCard : MonoBehaviour
         return result;
     }
 
-    //从牌库随机抽牌：同一轮内不重复，张数超过牌数就重新洗一轮接着抽（跨轮可以重复）
-    private drawResult RollCards(int count)
+    //抽牌：fixedCards 指定前几张的结果，其余从牌库随机抽
+    //随机部分同一轮内不重复，张数超过牌数就重新洗一轮接着抽（跨轮可以重复）
+    private drawResult RollCards(int count, string[] fixedCards)
     {
         drawResult result = new drawResult();
         result.count = count;
@@ -229,39 +238,85 @@ public class drawCard : MonoBehaviour
             return result;
         }
 
-        List<int> deck = new List<int>(cardTable.Count);
         int[] picks = new int[count];
+        bool[] assigned = new bool[count];
+        bool[] used = new bool[cardTable.Count]; //本轮已经抽走的牌，随机补位时不再重复
         int picked = 0;
-        int round = 0;
 
-        //一轮一轮洗牌抽，避免牌表为空时死循环
-        while (picked < count && round < 1000 && cardTable.Count > 0)
+        //1)先落指定的牌：按数组顺序放在前几张，写 cardName 或 displayName 都能认
+        if (fixedCards != null)
         {
-            deck.Clear();
-            for (int i = 0; i < cardTable.Count; i++) deck.Add(i);
-
-            //Fisher-Yates 洗牌
-            for (int i = deck.Count - 1; i > 0; i--)
+            int fixedCount = Mathf.Min(fixedCards.Length, count);
+            for (int i = 0; i < fixedCount; i++)
             {
-                int j = UnityEngine.Random.Range(0, i + 1);
-                int tmp = deck[i];
-                deck[i] = deck[j];
-                deck[j] = tmp;
-            }
+                string wanted = fixedCards[i];
+                if (string.IsNullOrEmpty(wanted)) continue;
 
-            for (int i = 0; i < deck.Count && picked < count; i++)
-            {
-                picks[picked] = deck[i];
+                int index = FindCardIndex(wanted);
+                if (index < 0)
+                {
+                    Debug.LogWarning("drawCard: 牌面表里找不到指定的牌「" + wanted + "」，这一张改为随机", this);
+                    continue;
+                }
+                picks[i] = index;
+                assigned[i] = true;
+                used[index] = true;
                 picked++;
             }
-            round++;
+        }
+
+        //2)剩下的位随机补：一轮一轮洗牌抽，避免牌表为空时死循环
+        List<int> deck = new List<int>(cardTable.Count);
+        int round = 0;
+        int deckPos = 0;
+        while (picked < count && round < 1000)
+        {
+            if (deckPos >= deck.Count)
+            {
+                deck.Clear();
+                for (int i = 0; i < cardTable.Count; i++)
+                {
+                    if (!used[i]) deck.Add(i);
+                }
+
+                //本轮能抽的牌都用完了（指定牌占多了或牌太少）：重新开一轮，允许跨轮重复
+                if (deck.Count == 0)
+                {
+                    for (int i = 0; i < used.Length; i++) used[i] = false;
+                    continue;
+                }
+
+                //Fisher-Yates 洗牌
+                for (int i = deck.Count - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    int tmp = deck[i];
+                    deck[i] = deck[j];
+                    deck[j] = tmp;
+                }
+                deckPos = 0;
+                round++;
+            }
+
+            int randomIndex = deck[deckPos];
+            deckPos++;
+
+            //放进第一个还没定的位置
+            for (int pos = 0; pos < count; pos++)
+            {
+                if (assigned[pos]) continue;
+                picks[pos] = randomIndex;
+                assigned[pos] = true;
+                used[randomIndex] = true;
+                picked++;
+                break;
+            }
         }
 
         //极端保护：真抽不满就补 0
-        while (picked < count)
+        for (int pos = 0; pos < count; pos++)
         {
-            picks[picked] = 0;
-            picked++;
+            if (!assigned[pos]) picks[pos] = 0;
         }
 
         result.cardIndices = picks;
@@ -272,6 +327,24 @@ public class drawCard : MonoBehaviour
             result.names[i] = string.IsNullOrEmpty(face.displayName) ? face.cardName : face.displayName;
         }
         return result;
+    }
+
+    //按 cardName 或 displayName 找牌在牌面表里的下标，找不到返回 -1（不区分大小写）
+    private int FindCardIndex(string name)
+    {
+        if (cardTable == null) return -1;
+        string wanted = name.Trim();
+        for (int i = 0; i < cardTable.Count; i++)
+        {
+            cardFace face = cardTable[i];
+            if (face == null) continue;
+            if (string.Equals(face.cardName, wanted, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(face.displayName, wanted, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     //把抽到的牌交给舞台：换贴图、算展示位、重置交互状态
