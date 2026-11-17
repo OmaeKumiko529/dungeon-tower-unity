@@ -2,16 +2,15 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-//诱惑值系统：单独维护一条不参与HP/MP/SD结算的数值
-//人物当前诱惑值 = 角色自身属性 + 身上装备mods里的temptation之和 + 临时修正
-//装备、角色属性变动后调用Refresh整一遍
+//诱惑值系统的薄适配层：数值本体在 playerStats 里（id = Temptation）
+//人物当前诱惑值 = statTable 里的 initial + 装备 mode=current 的修正 + 剧情临时修正
+//这里只保留剧情/调试用到的 Current/Max/Adjust/Refresh，以及条的表现
 public class temptationSystem : MonoBehaviour
 {
-    //角色数值，用来取当前穿戴的装备ID
-    [SerializeField] private playerStats stats;
+    private const string STAT_ID = "Temptation";
 
-    //装备库，用来汇总装备上的temptation修正
-    [SerializeField] private equipLibrary library;
+    //数值来源，留空则启动时在场景里找
+    [SerializeField] private playerStats stats;
 
     //诱惑条表现，没挂就只维护数值
     [SerializeField] private statBarView barView;
@@ -19,29 +18,40 @@ public class temptationSystem : MonoBehaviour
     //简单的Fill图片表现，和barView二选一；两个都没挂就只维护数值
     [SerializeField] private Image fillImage;
 
-    //角色自身属性带来的基础诱惑值
-    [SerializeField] private int baseTemptation = 0;
-
-    //诱惑条上限
-    [SerializeField] private int maxTemptation = 100;
-
-    //当前值
-    private int current;
-
-    //剧情/战斗等临时加减，Refresh不会清掉
-    private int extra;
-
-    public int Current => current;
-
-    public int Max => maxTemptation;
-
-    //数值变化后给外部留的钩子
+    //诱惑值变化后给外部留的钩子：当前值/上限
     public event Action<int, int> Changed;
+
+    public int Current
+    {
+        get
+        {
+            if (stats != null && stats.TryGetStat(STAT_ID, out int current, out int _)) return current;
+
+            return 0;
+        }
+    }
+
+    public int Max
+    {
+        get
+        {
+            if (stats != null && stats.TryGetStat(STAT_ID, out int _, out int max)) return max;
+
+            return 0;
+        }
+    }
 
     void Awake()
     {
-        //装备一变动就重算
-        if (stats != null) stats.EquipmentChanged += Refresh;
+        if (stats == null) stats = FindAnyObjectByType<playerStats>();
+        if (stats == null)
+        {
+            Debug.LogError("temptationSystem.stats还没有在Inspector里指定");
+            return;
+        }
+
+        //只关心诱惑值这一条
+        stats.StatChanged += OnStatChanged;
     }
 
     void Start()
@@ -52,64 +62,51 @@ public class temptationSystem : MonoBehaviour
 
     void OnDestroy()
     {
-        if (stats != null) stats.EquipmentChanged -= Refresh;
+        if (stats != null) stats.StatChanged -= OnStatChanged;
     }
 
-    //整一遍：基础值+装备+临时修正
+    //整表重算，让playerStats把装备/剧情修正都算进去
     public void Refresh()
     {
-        Apply(baseTemptation + EquipValue() + extra);
+        if (stats == null) return;
+
+        stats.RefreshStats();
+
+        //值没变时StatChanged不会触发，这里补一次表现
+        ApplyBar();
     }
 
-    //临时加减，Refresh时保留
+    //临时加减，走playerStats的诱惑值管线，Refresh不会清零
     public void Adjust(int delta)
     {
-        extra += delta;
-        Refresh();
+        if (stats == null) return;
+
+        stats.Adjust(STAT_ID, delta);
     }
 
-    //改角色自身属性带来的基础值
-    public void SetBase(int value)
+    //playerStats改到诱惑值时同步表现
+    private void OnStatChanged(string statID, int current, int max)
     {
-        baseTemptation = value;
-        Refresh();
+        if (!string.Equals(statID, STAT_ID, StringComparison.OrdinalIgnoreCase)) return;
+
+        ApplyBar();
+        Changed?.Invoke(current, max);
     }
 
-    //改上限，当前值跟着夹取
-    public void SetMax(int value)
+    //把当前值画到条上
+    private void ApplyBar()
     {
-        maxTemptation = Mathf.Max(0, value);
-        Refresh();
-    }
+        if (stats == null) return;
+        if (!stats.TryGetStat(STAT_ID, out int current, out int max)) return;
 
-    //直接指定当前值，反推临时修正
-    public void SetValue(int value)
-    {
-        extra = value - baseTemptation - EquipValue();
-        Refresh();
-    }
-
-    //装备提供的诱惑值合计
-    private int EquipValue()
-    {
-        if (library == null || stats == null) return 0;
-        return library.SumTemptation(stats.GetEquippedIDs());
-    }
-
-    //夹取后刷新表现和钩子
-    private void Apply(int value)
-    {
-        current = Mathf.Clamp(value, 0, maxTemptation);
         if (barView != null)
         {
-            barView.SetValue(current, maxTemptation);
+            barView.SetValue(current, max);
         }
         else if (fillImage != null)
         {
-            //Filled图片按比例填，竖直填充方式在Image组件上设置
-            fillImage.fillAmount = maxTemptation > 0 ? (float) current / maxTemptation : 0f;
+            //Filled图片按比例填，填充方式在Image组件上设置
+            fillImage.fillAmount = max > 0 ? (float) current / max : 0f;
         }
-
-        Changed?.Invoke(current, maxTemptation);
     }
 }

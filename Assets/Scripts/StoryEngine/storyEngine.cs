@@ -43,9 +43,6 @@ public class storyEngine : MonoBehaviour
     [Header("选项面板")]
     [SerializeField] private optionsUI optionsUI;
 
-    [Header("诱惑值")]
-    [SerializeField] private temptationSystem temptationSystem;
-
     [Header("NPC数值")]
     [SerializeField] private npcSystem npcSystem;
 
@@ -103,6 +100,17 @@ public class storyEngine : MonoBehaviour
     //剧情是否已经开始
     private bool isStoryStarted = false;
 
+    //调试面板用：真正显示过的节点历史（storyID+nodeID），支持回退/前进
+    private struct DebugNodeRef
+    {
+        public string storyID;
+        public int nodeID;
+    }
+
+    private readonly List<DebugNodeRef> debugHistory = new();
+    private int debugHistoryIndex = -1;
+    private bool debugHistoryNavigating;
+
     public void startStory()
     {
         //检查索引文件
@@ -148,6 +156,8 @@ public class storyEngine : MonoBehaviour
         rollTable.Clear();
         condExprCache.Clear();
         badCondExpr.Clear();
+        debugHistory.Clear();
+        debugHistoryIndex = -1;
         pendingCheckNode = null;
         pendingLinksNode = null;
         pendingOptionsNode = null;
@@ -159,6 +169,153 @@ public class storyEngine : MonoBehaviour
         //重开剧情时把选项面板无动画收掉，避免留着上一轮的选择
         if (optionsUI != null) optionsUI.HideImmediate();
         writeStory();
+    }
+
+    //================== 调试面板接口（storyDebugger 用） ==================
+
+    //当前显示的节点，形如 home:9；没有在播剧情时返回空串
+    public string DebugCurrentRef
+    {
+        get
+        {
+            if (currentStory == null || currentStory.nodes == null ||
+                currentNodeIndex < 0 || currentNodeIndex >= currentStory.nodes.Length)
+            {
+                return "";
+            }
+            return $"{currentStory.storyID}:{currentStory.nodes[currentNodeIndex].nodeID}";
+        }
+    }
+
+    public bool DebugCanGoBack
+    {
+        get { return debugHistoryIndex > 0; }
+    }
+
+    public bool DebugCanGoForward
+    {
+        get { return debugHistoryIndex >= 0 && debugHistoryIndex < debugHistory.Count - 1; }
+    }
+
+    //跳转，refText 写成 storyID:nodeID；只写 nodeID 时在当前剧情里跳
+    public bool DebugJump(string refText)
+    {
+        if (string.IsNullOrWhiteSpace(refText))
+        {
+            Debug.LogWarning("调试跳转：输入为空，格式 storyID:nodeID");
+            return false;
+        }
+
+        string text = refText.Trim();
+        int colon = text.IndexOf(':');
+        string storyID = colon < 0 ? "" : text.Substring(0, colon).Trim();
+        string nodeText = (colon < 0 ? text : text.Substring(colon + 1)).Trim();
+        if (!int.TryParse(nodeText, out int nodeID))
+        {
+            Debug.LogError($"调试跳转：{refText} 格式错误，应写成 storyID:nodeID，例如 hotel:0");
+            return false;
+        }
+
+        return debugJumpTo(storyID, nodeID);
+    }
+
+    //回退到历史里的上一个节点（不还原已经结算过的数值/flag，只是重新显示）
+    public void DebugGoBack()
+    {
+        if (!DebugCanGoBack) return;
+        int targetIndex = debugHistoryIndex - 1;
+        DebugNodeRef target = debugHistory[targetIndex];
+        debugHistoryNavigating = true;
+        bool ok = debugJumpTo(target.storyID, target.nodeID);
+        debugHistoryNavigating = false;
+        if (ok) debugHistoryIndex = targetIndex;
+    }
+
+    //回退之后再前进
+    public void DebugGoForward()
+    {
+        if (!DebugCanGoForward) return;
+        int targetIndex = debugHistoryIndex + 1;
+        DebugNodeRef target = debugHistory[targetIndex];
+        debugHistoryNavigating = true;
+        bool ok = debugJumpTo(target.storyID, target.nodeID);
+        debugHistoryNavigating = false;
+        if (ok) debugHistoryIndex = targetIndex;
+    }
+
+    //回退/前进不记录历史，避免来回跳时把历史撑爆
+    private void recordDebugHistory(StoryNode node)
+    {
+        if (debugHistoryNavigating) return;
+
+        //从中间回退后再往前走新节点：丢掉原来的“前进”部分
+        if (debugHistoryIndex >= 0 && debugHistoryIndex < debugHistory.Count - 1)
+        {
+            debugHistory.RemoveRange(debugHistoryIndex + 1, debugHistory.Count - debugHistoryIndex - 1);
+        }
+
+        debugHistory.Add(new DebugNodeRef
+        {
+            storyID = currentStory != null ? currentStory.storyID : "",
+            nodeID = node.nodeID,
+        });
+        if (debugHistory.Count > 200) debugHistory.RemoveAt(0);
+        debugHistoryIndex = debugHistory.Count - 1;
+    }
+
+    //调试跳转：读目标剧情，按 nodeID 找到下标，清掉待处理状态后重新写正文
+    private bool debugJumpTo(string storyID, int nodeID)
+    {
+        if (jsonReader == null)
+        {
+            Debug.LogError("调试跳转失败：storyEngine.jsonReader 还没有指定");
+            return false;
+        }
+
+        if (storyFileTable == null || storyFileTable.Count == 0) buildStoryFileTable();
+
+        if (string.IsNullOrWhiteSpace(storyID) && currentStory != null) storyID = currentStory.storyID;
+        if (string.IsNullOrWhiteSpace(storyID) || storyFileTable == null ||
+            !storyFileTable.TryGetValue(storyID, out string file))
+        {
+            Debug.LogError($"调试跳转失败：找不到 storyID={storyID}");
+            return false;
+        }
+
+        StoryFile previousStory = currentStory;
+        int previousIndex = currentNodeIndex;
+
+        StoryFile nextStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{file}");
+        if (nextStory == null || nextStory.nodes == null || nextStory.nodes.Length == 0)
+        {
+            Debug.LogError($"调试跳转失败：{file} 读取失败或没有节点");
+            return false;
+        }
+
+        currentStory = nextStory;
+        int index = findNodeIndex(nodeID);
+        if (index < 0)
+        {
+            //目标不存在，恢复原来的剧情/节点，避免卡在半路
+            currentStory = previousStory;
+            currentNodeIndex = previousIndex;
+            Debug.LogError($"调试跳转失败：{storyID} 里没有 nodeID={nodeID}");
+            return false;
+        }
+        currentNodeIndex = index;
+
+        //清掉上一节点的待处理状态，避免跳过去之后接上旧的判定/选项/抽牌
+        pendingCheckNode = null;
+        pendingLinksNode = null;
+        pendingOptionsNode = null;
+        pendingDrawNode = null;
+        drawStarted = false;
+        lastDrawResult = null;
+        if (optionsUI != null) optionsUI.HideImmediate();
+
+        isStoryStarted = true;
+        writeStory();
+        return true;
     }
 
     public void writeStory()
@@ -202,8 +359,15 @@ public class storyEngine : MonoBehaviour
                 continue;
             }
 
+            //调试面板：记录真正显示出来的节点，供回退/前进
+            recordDebugHistory(node);
+
             //进入节点先结算flag：本节点的条件判定和正文都能读到最新值
             applyNodeFlags(node);
+
+            //正文里的{变量名}必须在显示前就有值，所以节点配了可用roll就先投骰；
+            //本节点的判定复用这一次骰值（判定要等玩家按回车才结算，不能等到那时才投）
+            if (isRollUsable(node.roll)) rollDice(node.roll);
 
             //正常写剧情，正文里可以写{变量名}取投骰结果
             string speaker;
@@ -213,16 +377,20 @@ public class storyEngine : MonoBehaviour
             //没有立绘改动就不切换
             if (!string.IsNullOrWhiteSpace(node.artChanges)) heroChanges.heroChange(node.artChanges);
 
-            //结算数值变化
-            applyAdjust(node.adjust);
+            //结算调整：配了调整条件时全部满足才结算，否则数值/金钱/物品/NPC 一起跳过
+            if (isAdjustConditionMatched(node))
+            {
+                //结算数值变化
+                applyAdjust(node.adjust);
 
-            //结算金钱增减、物品发放、NPC数值变化：要提示的条目合并进同一个获得弹窗
-            List<string> gotLines = new List<string>();
-            string moneyLine = applyMoney(node.money);
-            if (!string.IsNullOrWhiteSpace(moneyLine)) gotLines.Add(moneyLine);
-            applyAddItem(node.addItem, gotLines);
-            applyNpcAdjust(node.npcAdjust, gotLines);
-            showGotLines(gotLines);
+                //结算金钱增减、物品发放、NPC数值变化：要提示的条目合并进同一个获得弹窗
+                List<string> gotLines = new List<string>();
+                string moneyLine = applyMoney(node.money);
+                if (!string.IsNullOrWhiteSpace(moneyLine)) gotLines.Add(moneyLine);
+                applyAddItem(node.addItem, gotLines);
+                applyNpcAdjust(node.npcAdjust, gotLines);
+                showGotLines(gotLines);
+            }
 
             //最后结算遮罩
             applyMask(node.isMask);
@@ -538,7 +706,7 @@ public class storyEngine : MonoBehaviour
             return;
         }
 
-        //逐条结算：装备优先，其余把名字换成StatType
+        //逐条结算：装备优先，其余按数值ID统一交给 playerStats（诱惑值也走这条管线）
         foreach (StoryStatAdjust item in adjust)
         {
             if (item == null) continue;
@@ -556,13 +724,9 @@ public class storyEngine : MonoBehaviour
                 }
                 continue;
             }
-            //名字和StatType对不上就跳过
-            if (!Enum.TryParse(item.stat, true, out StatType type))
-            {
-                Debug.LogWarning($"剧情{currentStory.nodes[currentNodeIndex].adjust}中未配置的数值类型:{item.stat}");
-                continue;
-            }
-            playerStats.Adjust(type, item.value, item.min);
+
+            //未登记的数值ID由 playerStats 内部警告并跳过，这里不再重复刷日志
+            playerStats.Adjust(item.stat, item.value, item.min);
         }
     }
 
@@ -730,31 +894,46 @@ public class storyEngine : MonoBehaviour
             return compareValue(flagOn ? 1 : 0, condition.op, condition.value);
         }
 
-        //名字和StatType对不上就跳过
-        if (!Enum.TryParse(condition.stat, true, out StatType type))
+        //装备词条：stat 填 effect.<槽位ID>.<词条ID>，带该词条=1，否则=0
+        if (tryGetEquipEffectValue(condition.stat, out int effectValue))
         {
-            //不是数值名，可能是只写了槽位ID（想判断该部位有没有穿装备）
-            if (isSlotID(condition.stat))
+            return compareValue(effectValue, condition.op, condition.value);
+        }
+
+        //数值条件：stat 填数值ID（HP/Lust/Temptation...），也认 .max / % 后缀
+        bool useMax = condition.useMax;
+        bool percent = condition.percent;
+        string statID = condition.stat;
+        if (!string.IsNullOrWhiteSpace(statID))
+        {
+            string key = statID.Trim();
+            if (key.EndsWith(".max", StringComparison.OrdinalIgnoreCase)) useMax = true;
+            else if (key.EndsWith("%", StringComparison.Ordinal)) percent = true;
+            statID = stripValueSuffix(key);
+        }
+
+        if (playerStats.TryGetStat(statID, out int current, out int max))
+        {
+            //默认比当前值，可选比上限
+            int left = useMax ? max : current;
+            if (percent)
             {
-                return compareValue(string.IsNullOrWhiteSpace(playerStats.GetEquipped(condition.stat)) ? 0 : 1,
-                    condition.op, condition.value);
+                if (max <= 0) return false;
+                left = Mathf.RoundToInt(current * 100f / max);
             }
 
-            Debug.LogWarning($"文本条件里未配置的数值类型:{condition.stat}");
-            return false;
+            return compareValue(left, condition.op, condition.value);
         }
 
-        if (!playerStats.TryGetStat(type, out int current, out int max)) return false;
-
-        //默认比当前值，可选比上限
-        int left = condition.useMax ? max : current;
-        if (condition.percent)
+        //不是数值名，可能是只写了槽位ID（想判断该部位有没有穿装备）
+        if (isSlotID(condition.stat))
         {
-            if (max <= 0) return false;
-            left = Mathf.RoundToInt(current * 100f / max);
+            return compareValue(string.IsNullOrWhiteSpace(playerStats.GetEquipped(condition.stat)) ? 0 : 1,
+                condition.op, condition.value);
         }
 
-        return compareValue(left, condition.op, condition.value);
+        Debug.LogWarning($"文本条件里未配置的数值类型:{condition.stat}");
+        return false;
     }
 
     //装备条件：stat 是槽位ID，equipID 是装备ID
@@ -787,6 +966,52 @@ public class storyEngine : MonoBehaviour
         if (string.IsNullOrWhiteSpace(name) || equipLibrary == null) return false;
         return equipLibrary.HasSlot(name.Trim());
     }
+
+    //装备词条条件：effect.<槽位ID>.<词条ID>，当前槽位装备带该词条=1，否则=0
+    //写错槽位/词条只警告并按不满足处理，避免整个条件变成「求值失败」把原文留在正文里
+    private bool tryGetEquipEffectValue(string name, out int value)
+    {
+        value = 0;
+        if (string.IsNullOrWhiteSpace(name)) return false;
+
+        string key = name.Trim();
+        if (!key.StartsWith(EQUIP_EFFECT_PREFIX, StringComparison.OrdinalIgnoreCase)) return false;
+
+        string rest = key.Substring(EQUIP_EFFECT_PREFIX.Length).Trim();
+        int split = rest.LastIndexOf('.');
+        if (split <= 0 || split >= rest.Length - 1)
+        {
+            Debug.LogWarning($"装备词条条件写法不完整，应为 effect.<槽位ID>.<词条ID>:{key}");
+            return true;
+        }
+
+        string slotID = rest.Substring(0, split).Trim();
+        string effectID = rest.Substring(split + 1).Trim();
+
+        if (equipLibrary == null || playerStats == null)
+        {
+            Debug.LogError($"装备词条条件读不到装备库/玩家数值:{key}");
+            return true;
+        }
+
+        if (!equipLibrary.HasSlot(slotID))
+        {
+            Debug.LogWarning($"装备词条条件里的槽位没有在equipLibrary.json里登记:{slotID}（{key}）");
+            return true;
+        }
+
+        if (!equipLibrary.HasEffectID(effectID))
+        {
+            Debug.LogWarning($"装备词条条件里的词条没有在equipLibrary.json里登记:{effectID}（{key}）");
+            return true;
+        }
+
+        value = playerStats.HasEquippedEffect(slotID, effectID) ? 1 : 0;
+        return true;
+    }
+
+    //装备词条条件前缀：正文/分支条件里写 effect.<槽位ID>.<词条ID>
+    private const string EQUIP_EFFECT_PREFIX = "effect.";
 
     //flag 关键字前缀：stat / 分支条件里写 flag.flagID，正文里不做替换
     private const string FLAG_PREFIX = "flag.";
@@ -1225,9 +1450,13 @@ public class storyEngine : MonoBehaviour
         pendingCheckNode = null;
         if (node == null || !isCheckUsable(node.check)) return;
 
-        //开始投骰，骰子演出以后接在这里
+        //投骰：正文显示前已经为本节点投过（writeStory 里），这里复用同一次骰值，
+        //保证正文里 {rollAns} 显示的结果就是判定用的结果；取不到才补投
         int rollValue = 0;
-        if (isRollUsable(node.roll)) rollValue = rollDice(node.roll);
+        if (isRollUsable(node.roll))
+        {
+            if (!rollTable.TryGetValue(node.roll.ans, out rollValue)) rollValue = rollDice(node.roll);
+        }
 
         //按固定比例分档，取这一档要跳的目标
         string checkTarget = pickCheckStoryID(node.check, rollValue);
@@ -1387,6 +1616,20 @@ public class storyEngine : MonoBehaviour
         writeStory();
     }
 
+    //调整条件：全部满足才结算本节点的数值/金钱/物品/NPC变化；不配=无条件结算
+    private bool isAdjustConditionMatched(StoryNode node)
+    {
+        if (node == null || node.adjustConditions == null || node.adjustConditions.Length == 0) return true;
+
+        foreach (StoryCondition condition in node.adjustConditions)
+        {
+            if (condition == null) continue;
+            if (!isConditionMatched(node, condition)) return false;
+        }
+
+        return true;
+    }
+
     //出边条件：左右两边都能填数值名/投骰变量名/数字，比较符复用compareValue
     private bool isConditionMatched(StoryNode node, StoryCondition condition)
     {
@@ -1506,7 +1749,7 @@ public class storyEngine : MonoBehaviour
             return true;
         }
 
-        //数字字面量放在数值名前面，免得被Enum当成枚举序号
+        //数字字面量放在数值名前面，免得被当成数值ID去查表
         if (int.TryParse(name, out value)) return true;
 
         //身体档位：body.chest / body.butt，取当前档位数字（1~6，1 是最小的一档）
@@ -1518,29 +1761,56 @@ public class storyEngine : MonoBehaviour
                 return false;
             }
 
-            if (!tryGetBodyType(name, out StatType bodyType))
+            string bodyKeyword = stripValueSuffix(name.Substring(5));
+            if (!playerStats.TryGetBodyStatID(bodyKeyword, out string bodyStatID))
             {
-                Debug.LogWarning($"身体关键字只支持body.chest/body.butt:{name}");
+                Debug.LogWarning($"身体关键字在statTable.json里没有对应的bodyKeyword:{name}");
                 return false;
             }
 
-            if (!playerStats.TryGetStat(bodyType, out int bodyLevel, out _)) return false;
+            if (!playerStats.TryGetStat(bodyStatID, out int bodyLevel, out _)) return false;
             value = bodyLevel;
             return true;
         }
 
-        //玩家数值，HP/MP/SD
-        if (Enum.TryParse(name, true, out StatType type))
+        //装备词条：effect.<槽位ID>.<词条ID>，带该词条=1，否则=0
+        if (tryGetEquipEffectValue(name, out int effectValue))
         {
-            if (playerStats == null)
+            value = effectValue;
+            return true;
+        }
+
+        //玩家数值（HP/Lust/Temptation...），名字带 .max / % 后缀时按上限 / 百分比取
+        if (playerStats == null)
+        {
+            Debug.LogError("尚未指定playerStats，分支条件读不到玩家数值");
+            return false;
+        }
+
+        string statName = name.Trim();
+        bool percent = false;
+        if (statName.EndsWith(".max", StringComparison.OrdinalIgnoreCase))
+        {
+            useMax = true;
+        }
+        else if (statName.EndsWith("%", StringComparison.Ordinal))
+        {
+            percent = true;
+        }
+
+        statName = stripValueSuffix(statName);
+        if (playerStats.TryGetStatDefinition(statName, out statDefinition statDef) &&
+            playerStats.TryGetStat(statDef.id, out int current, out int max))
+        {
+            if (percent)
             {
-                Debug.LogError("尚未指定playerStats，分支条件读不到玩家数值");
-                return false;
+                if (max <= 0) return false;
+                value = Mathf.RoundToInt(current * 100f / max);
             }
-
-            if (!playerStats.TryGetStat(type, out int current, out int max)) return false;
-
-            value = useMax ? max : current;
+            else
+            {
+                value = useMax ? max : current;
+            }
             return true;
         }
 
@@ -1548,23 +1818,13 @@ public class storyEngine : MonoBehaviour
         return false;
     }
 
-    //把 body.chest / body.butt 认成身体数值，别的返回false
-    private static bool tryGetBodyType(string name, out StatType type)
+    //去掉名字上的 .max / % 后缀和花括号，只留数值名
+    private static string stripValueSuffix(string name)
     {
-        type = StatType.Chest;
-        if (string.IsNullOrWhiteSpace(name)) return false;
-
-        //两种写法都认：body.chest 和 {body.chest}
         string key = name.Trim().Trim('{', '}').Trim();
-        if (key.StartsWith("body.", StringComparison.OrdinalIgnoreCase)) key = key.Substring(5);
-        key = key.Trim().ToLowerInvariant();
-        if (key == "chest") return true;
-        if (key == "butt")
-        {
-            type = StatType.Butt;
-            return true;
-        }
-        return false;
+        if (key.EndsWith(".max", StringComparison.OrdinalIgnoreCase)) return key.Substring(0, key.Length - 4).Trim();
+        if (key.EndsWith("%", StringComparison.Ordinal)) return key.Substring(0, key.Length - 1).Trim();
+        return key;
     }
 
     //把正文里的关键字换成实际内容：{投骰变量}→骰值，{equip.槽位ID}→该槽位穿着的装备名
@@ -1606,16 +1866,10 @@ public class storyEngine : MonoBehaviour
         {
             text = Regex.Replace(text, @"\{body\.([^{}\s]+)\}", match =>
             {
-                if (!tryGetBodyType(match.Groups[1].Value, out StatType bodyType))
+                if (!playerStats.TryGetBodyDisplay(match.Groups[1].Value, out string bodyLabel) ||
+                    string.IsNullOrEmpty(bodyLabel))
                 {
-                    Debug.LogWarning($"正文关键字{match.Value}不认识，只支持body.chest/body.butt（容貌请用stats.Beauty），已原样保留");
-                    return match.Value;
-                }
-
-                string bodyLabel = playerStats.GetBodyLabel(bodyType);
-                if (string.IsNullOrEmpty(bodyLabel))
-                {
-                    Debug.LogWarning($"正文关键字{match.Value}取不到身体档位，已原样保留");
+                    Debug.LogWarning($"正文关键字{match.Value}取不到身体档位（检查statTable.json里的bodyKeyword），已原样保留");
                     return match.Value;
                 }
 
@@ -1623,21 +1877,27 @@ public class storyEngine : MonoBehaviour
             });
         }
 
-        //成长档位关键字：{stats.Beauty} 换成容貌当前档位的词，例如「清秀」
-        //身体档位走上面的 {body.chest}/{body.butt}，这里只认有词表的那几种数值
+        //数值关键字：{stats.Beauty} 换成档位词（有词表）或当前数字（无词表），例如「清秀」
+        //身体档位走上面的 {body.chest}/{body.butt}，这里的写法对应 statTable.json 里的数值ID
         if (text.Contains("{stats.") && playerStats != null)
         {
             text = Regex.Replace(text, @"\{stats\.([^{}\s]+)\}", match =>
             {
-                string statWord = playerStats.GetStatWord(match.Groups[1].Value);
-                if (string.IsNullOrEmpty(statWord))
+                if (!playerStats.TryGetStatDisplay(match.Groups[1].Value, out string statWord) ||
+                    string.IsNullOrEmpty(statWord))
                 {
-                    Debug.LogWarning($"正文关键字{match.Value}取不到档位词，目前只支持stats.Beauty，已原样保留");
+                    Debug.LogWarning($"正文关键字{match.Value}取不到数值（statTable.json里没登记这个ID），已原样保留");
                     return match.Value;
                 }
 
                 return statWord;
             });
+        }
+
+        //诱惑值关键字：{temptation} 换成当前诱惑值（Temptation 现在也是普通数值，走 playerStats）
+        if (text.Contains("{temptation}") && playerStats != null)
+        {
+            text = text.Replace("{temptation}", playerStats.GetCurrent("Temptation").ToString());
         }
 
         //语料关键字：{corpus.corpusID} 随机取该语料里的一条
@@ -1731,108 +1991,115 @@ public class storyEngine : MonoBehaviour
 
     //展开正文里的内联条件段：{条件}["条件为真时显示的文本"]
     //条件为真只保留 [] 里的文字（[]里的关键字交给后面的替换继续处理），为假整段去掉
+    //[] 里可以再写条件段（嵌套），从里往外展开；条件表达式本身仍然不能含花括号
     //语法不完整或条件写错时整段原样保留，方便作者在游戏里直接看到哪里写错了
     private string resolveInlineConditions(string text)
     {
         if (string.IsNullOrEmpty(text) || text.IndexOf('}') < 0) return text;
 
-        StringBuilder output = new StringBuilder(text.Length);
-        int i = 0;
-        while (i < text.Length)
+        int index = 0;
+        return resolveInlineSequence(text, ref index, false);
+    }
+
+    //按位置展开一段正文；inBracket 表示当前正处在某段条件 [] 的文字里
+    //扫到这一层的收尾 "]" 时，把 index 移到 ] 之后并返回这一层的文字
+    //这一层写坏了（条件里出现 {、缺少收尾的 "]）就返回 null，由调用方决定怎么降级
+    private string resolveInlineSequence(string src, ref int index, bool inBracket)
+    {
+        StringBuilder output = new StringBuilder();
+        int i = index;
+        while (i < src.Length)
         {
-            if (text[i] != '{')
+            char c = src[i];
+
+            //[] 里的文字支持 \" \\ \] 转义，防止正文里的引号提前结束这一段
+            if (inBracket && c == '\\' && i + 1 < src.Length &&
+                (src[i + 1] == '"' || src[i + 1] == '\\' || src[i + 1] == ']'))
             {
-                output.Append(text[i]);
+                output.Append(src[i + 1]);
+                i += 2;
+                continue;
+            }
+
+            if (inBracket && c == '"')
+            {
+                int end = i + 1;
+                while (end < src.Length && char.IsWhiteSpace(src[end])) end++;
+                if (end >= src.Length || src[end] != ']') return null;
+                index = end + 1;
+                return output.ToString();
+            }
+
+            if (c != '{')
+            {
+                output.Append(c);
                 i++;
                 continue;
             }
 
-            //条件里不允许再出现花括号（不支持嵌套），所以第一个 } 就是结束
-            int close = text.IndexOf('}', i + 1);
-            int nextOpen = text.IndexOf('{', i + 1);
-            if (close < 0 || (nextOpen >= 0 && nextOpen < close))
+            int saved = i;
+            string expanded;
+            if (!tryResolveInlineCondition(src, ref i, out expanded))
             {
-                output.Append(text[i]);
-                i++;
+                //不是完整的条件段：这个 { 当普通字符，继续往后扫（和旧行为一致）
+                i = saved + 1;
+                output.Append('{');
                 continue;
             }
-
-            //} 后面（可隔空格）紧跟 [ 才是条件段，否则还是原来的 {关键字}，留给后面的替换
-            int bracket = close + 1;
-            while (bracket < text.Length && char.IsWhiteSpace(text[bracket])) bracket++;
-            if (bracket >= text.Length || text[bracket] != '[')
-            {
-                output.Append(text[i]);
-                i++;
-                continue;
-            }
-
-            int quote = bracket + 1;
-            while (quote < text.Length && char.IsWhiteSpace(text[quote])) quote++;
-            if (quote >= text.Length || text[quote] != '"')
-            {
-                output.Append(text[i]);
-                i++;
-                continue;
-            }
-
-            //扫 [] 里的文本，到未转义的 " 再要求 ]
-            StringBuilder body = new StringBuilder();
-            int j = quote + 1;
-            bool closed = false;
-            while (j < text.Length)
-            {
-                char c = text[j];
-                if (c == '\\' && j + 1 < text.Length &&
-                    (text[j + 1] == '"' || text[j + 1] == '\\' || text[j + 1] == ']'))
-                {
-                    body.Append(text[j + 1]);
-                    j += 2;
-                    continue;
-                }
-                if (c == '"')
-                {
-                    int end = j + 1;
-                    while (end < text.Length && char.IsWhiteSpace(text[end])) end++;
-                    if (end < text.Length && text[end] == ']')
-                    {
-                        closed = true;
-                        j = end + 1;
-                    }
-                    break;
-                }
-                body.Append(c);
-                j++;
-            }
-
-            if (!closed)
-            {
-                output.Append(text[i]);
-                i++;
-                continue;
-            }
-
-            string conditionText = text.Substring(i + 1, close - i - 1).Trim();
-            InlineCondResult result = evaluateInlineCondition(conditionText);
-            if (result == InlineCondResult.True)
-            {
-                output.Append(body);
-                i = j;
-                continue;
-            }
-            if (result == InlineCondResult.False)
-            {
-                //条件不满足：整段去掉（连同 [] 里的文本）
-                i = j;
-                continue;
-            }
-
-            //条件写错：整段原样保留
-            output.Append(text.Substring(i, j - i));
-            i = j;
+            output.Append(expanded);
         }
 
+        if (inBracket) return null;
+        index = i;
         return output.ToString();
+    }
+
+    //尝试从 index 处的 { 开始解析一整段内联条件
+    //成功时把 index 移到收尾 ] 之后，并把展开后的文字写进 expanded
+    private bool tryResolveInlineCondition(string src, ref int index, out string expanded)
+    {
+        expanded = null;
+        int start = index;
+
+        //条件表达式里不允许再出现花括号，所以第一个 } 就是条件结束
+        int close = src.IndexOf('}', start + 1);
+        int nextOpen = src.IndexOf('{', start + 1);
+        if (close < 0 || (nextOpen >= 0 && nextOpen < close)) return false;
+
+        //} 后面（可隔空格）紧跟 [" 才算条件段，否则还是原来的 {关键字}，留给后面的替换
+        int bracket = close + 1;
+        while (bracket < src.Length && char.IsWhiteSpace(src[bracket])) bracket++;
+        if (bracket >= src.Length || src[bracket] != '[') return false;
+
+        int quote = bracket + 1;
+        while (quote < src.Length && char.IsWhiteSpace(src[quote])) quote++;
+        if (quote >= src.Length || src[quote] != '"') return false;
+
+        //先把 [] 里的文字展开（里面可能还有嵌套的条件段），同时找到这一层的收尾
+        int bodyIndex = quote + 1;
+        string body = resolveInlineSequence(src, ref bodyIndex, true);
+        if (body == null) return false;
+
+        string conditionText = src.Substring(start + 1, close - start - 1).Trim();
+        InlineCondResult result = evaluateInlineCondition(conditionText);
+
+        if (result == InlineCondResult.True)
+        {
+            expanded = body;
+        }
+        else if (result == InlineCondResult.False)
+        {
+            //条件不满足：整段去掉（连同 [] 里的文本）
+            expanded = string.Empty;
+        }
+        else
+        {
+            //条件写错：整段原样保留
+            expanded = src.Substring(start, bodyIndex - start);
+        }
+
+        index = bodyIndex;
+        return true;
     }
 
     //求值一个内联条件；解析结果按条件串缓存，剧情重启时清空
@@ -1867,7 +2134,10 @@ public class storyEngine : MonoBehaviour
         if (!valid)
         {
             //把解析后的式子一起打出来，好定位是哪个名字没登记
-            Debug.LogWarning($"正文内联条件 {{{conditionText}}}（{expr.Describe()}）求值失败（数值/flag 没登记，或类型对不上），按不满足处理");
+            string hint = (playerStats == null || equipLibrary == null)
+                ? "；storyEngine 的 playerStats/equipLibrary 引用为空，先检查场景挂载"
+                : "";
+            Debug.LogWarning($"正文内联条件 {{{conditionText}}}（{expr.Describe()}）求值失败（数值/flag 没登记，或类型对不上），按不满足处理{hint}");
             return InlineCondResult.False;
         }
         return result ? InlineCondResult.True : InlineCondResult.False;
@@ -1895,12 +2165,28 @@ public class storyEngine : MonoBehaviour
 
             string key = name.Trim();
 
+            //布尔字面量：条件里写 true / false 按 1 / 0 处理（和分支条件、adjustConditions 一致）
+            if (string.Equals(key, "true", StringComparison.OrdinalIgnoreCase))
+            {
+                value = 1;
+                return true;
+            }
+
+            if (string.Equals(key, "false", StringComparison.OrdinalIgnoreCase))
+            {
+                value = 0;
+                return true;
+            }
+
             //装备槽位：有穿 = 1，没穿 = 0（和 textRules 里槽位条件的左值一致）
             if (owner.isSlotID(key))
             {
                 value = string.IsNullOrWhiteSpace(owner.playerStats.GetEquipped(key)) ? 0 : 1;
                 return true;
             }
+
+            //装备词条：effect.<槽位ID>.<词条ID>，带该词条 = 1，否则 = 0
+            if (owner.tryGetEquipEffectValue(key, out value)) return true;
 
             int rollValue;
             if (owner.rollTable.TryGetValue(key, out rollValue))
@@ -1930,12 +2216,9 @@ public class storyEngine : MonoBehaviour
                 statName = statName.Substring(0, statName.Length - 1).Trim();
             }
 
-            StatType statType;
-            if (!Enum.TryParse(statName, true, out statType)) return false;
-
-            int current;
-            int max;
-            if (!owner.playerStats.TryGetStat(statType, out current, out max)) return false;
+            //数值名：HP/Lust/Temptation...，按 statTable.json 里的ID取
+            if (!owner.playerStats.TryGetStatDefinition(statName, out statDefinition statDef)) return false;
+            if (!owner.playerStats.TryGetStat(statDef.id, out int current, out int max)) return false;
 
             if (percent)
             {
@@ -1964,12 +2247,31 @@ public class storyEngine : MonoBehaviour
 
     void Start()
     {
+        //Inspector 里漏连引用时先兜底找一遍：否则正文里的数值/装备条件会全部求值失败
+        if (playerStats == null) playerStats = FindAnyObjectByType<playerStats>();
+        if (equipLibrary == null) equipLibrary = FindAnyObjectByType<equipLibrary>();
+        if (packageSystem == null) packageSystem = FindAnyObjectByType<packageSystem>();
+        if (npcSystem == null) npcSystem = FindAnyObjectByType<npcSystem>();
+        if (playerStats == null || equipLibrary == null)
+        {
+            Debug.LogError("storyEngine 缺少 playerStats / equipLibrary 引用（已在场景里兜底查找仍没找到）：" +
+                           "正文的数值条件和装备条件会全部表现为「求值失败」，请在 Inspector 里指定");
+        }
+
         //抽牌动画组件：场景里没配就自己建一个，抽牌不依赖手动挂载
         drawCard = FindAnyObjectByType<drawCard>();
         if (drawCard == null)
         {
             drawCard = new GameObject("drawCardSystem").AddComponent<drawCard>();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        //调试面板：场景里没挂就自己建一个，省得每次手动加组件；正式包里这段不编译
+        if (FindAnyObjectByType<storyDebugger>() == null)
+        {
+            gameObject.AddComponent<storyDebugger>();
+        }
+#endif
 
         startStory();
     }
@@ -1986,6 +2288,9 @@ public class storyEngine : MonoBehaviour
         }
 
         if (!isStoryStarted) return;
+
+        //调试面板的跳转输入框正在打字时，不要让回车顺手把剧情也推进了
+        if (storyDebugger.IsTyping) return;
 
         //弹窗还占着时，这一下输入交给弹窗，不推进剧情
         if (getBoxUI != null && getBoxUI.IsBlockingInput) return;
@@ -2025,7 +2330,12 @@ public class storyEngine : MonoBehaviour
                 }
 
                 int count = pendingDrawNode.quality > 0 ? pendingDrawNode.quality : 1;
-                lastDrawResult = drawCard.Draw(count);
+                //drawCards 指定了抽牌结果：张数至少要够放这些指定牌（quality 没填时按数组长度）
+                if (pendingDrawNode.drawCards != null && pendingDrawNode.drawCards.Length > count)
+                {
+                    count = pendingDrawNode.drawCards.Length;
+                }
+                lastDrawResult = drawCard.Draw(count, pendingDrawNode.drawCards);
                 drawStarted = true;
                 return;
             }
