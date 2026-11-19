@@ -565,7 +565,9 @@
             "npcAdjust": [],
             "isMask": true,
             "textRules": [],
-            "setFlags": [],
+            "setFlags": [
+                "is_first_open_closet"
+            ],
             "clearFlags": []
         },
         {
