@@ -126,3 +126,6 @@ InitTestScene*.unity*
 /tools/story-editor/.build/node_modules/
 /.tmp-npm-cache/
 /.tmp-npmrc
+
+# Obsidian 窗口/标签状态，只跟本机有关
+dt-archives/.obsidian/workspace.json

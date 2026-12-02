@@ -2,8 +2,6 @@
 
 给这个 Unity JSON 用的可视化填写面板：读入、编辑、保存。纯静态页面 + 一个零依赖的本地小服务（用来原地写回文件）。界面按现代 IDE 来做（Vue 3 全局构建，无需打包）：最左活动栏 + 可拖拽侧栏（资源管理器 / 大纲 / 问题 / 参考库 / 设置）+ 面包屑顶栏 + 编辑器页签 + 状态栏，没打开文件时显示欢迎页（最近打开 / 快速开始 / 项目统计），支持深色 / 浅色主题与 JSON 高亮预览；`Ctrl+P` 快速打开、`Ctrl+Shift+P` 命令面板、`F1` 快捷键速查、`F8` 逐个跳校验问题，常用操作不用再到顶栏里找一排按钮。
 
-![深色主题下的装备库面板](preview-ui-dark.png)
-
 ## 支持的文件
 
 导入时按内容自动识别（不看文件名）；认不出的 JSON 进入「原始编辑」模式，仍然可以打开、编辑、导出，不会丢字段。
@@ -111,14 +109,6 @@
 - **主题与反馈**：深色 / 浅色两套主题（变量都在 `panel.css` 的 `:root` / `html[data-theme="light"]`，切换记在 `localStorage`），画布、表格、输入框、抽屉、补全浮层、命令面板都跟着换；保存、校验、清理旧版字段等操作在底部弹一条可关闭的 toast。深色是默认，`?theme=light` 可临时切浅色，`#open=Assets/Scripts/...` 可直接深链打开某个 JSON（方便分享和截图）。
 - **图标**：界面图标取自 [Bootstrap Icons](https://icons.bootcss.com/) v1.10.0（MIT 许可，Copyright © 2019-2024 The Bootstrap Authors），路径以内联 SVG sprite 的形式放在 `index.html` 顶部（`#i-*` symbol，用 `fill: currentColor` 跟随文字颜色，不依赖外部字体、不联网）；品牌标记仍是自绘的线稿菱形。要换图标时把对应 symbol 的路径替换掉即可，模板里的 `<use href="#i-xxx">` 不用动。
 
-![欢迎页](preview-ui-welcome.png)
-
-![剧情节点图](preview-ui-graph.png)
-
-![命令面板（Ctrl+Shift+P）](preview-ui-palette.png)
-
-![浅色主题下的装备库面板](preview-ui-light.png)
-
 ## 剧情节点图
 
 打开剧情文件后点「节点」标签，默认是「节点图」视图（工具条里可在「节点图 / 卡片列表」之间切换）。
@@ -220,8 +210,6 @@ flag 是全局布尔标记，用来在节点之间传递状态、开出不同的
     "corpus": ["空气里有点潮湿，{corpus.room_sound}", "你花 {gold} 枚金币买了点东西。"]
   }
   ```
-
-  ![语料行输入 { 自动补全其它语料](preview-ui-corpus.png)
 
 - 引擎侧：`storyEngine.startStory()` 里的 `loadCorpusTable()` 扫目录建表，`resolvePlaceholders` 里用正则替换成 `UnityEngine.Random.Range` 抽到的那一条；语料段是多轮正则替换，每轮把上一层抽出来的文本继续展开，最多 8 轮（常量 `MAX_CORPUS_DEPTH`）。
 - 面板：语料是单独一种文件类型（「随机语料」页：`corpusID` + 一行一条的语料数组）；语料行是关键字编辑器——输入 `{` 会弹出**其它语料**的补全候选（自动排除当前文件自己的 corpusID，避免直接自引用），`{corpus.xxx}` 紫红高亮，`{gold}` 金色高亮。校验会提示：引用自身、引用不存在的语料（本地服务已读到语料清单时）、以及写了语料行里不会被替换的其它关键字。正文编辑器的高亮 / 补全里也会把本地服务读到的语料列成 `{corpus.id}` 候选，来源标注「随机语料」。`server.js` 的 `listCorpora()` 扫目录，随 `GET /api/meta` 的 `storyMeta` 一起下发 `corpora` 和 `flags`。
