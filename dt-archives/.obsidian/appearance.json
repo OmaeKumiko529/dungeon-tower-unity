@@ -1,3 +1,6 @@
 {
-  "showRibbon": false
+  "showRibbon": false,
+  "textFontFamily": "Maple Mono NF CN",
+  "monospaceFontFamily": "Maple Mono NF CN",
+  "accentColor": ""
 }
