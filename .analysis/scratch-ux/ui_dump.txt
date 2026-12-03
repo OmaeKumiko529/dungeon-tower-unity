@@ -1,0 +1,539 @@
+=== UI ROOTS ===
+drawCardOverlay [act=0] a=(0.0, 0.0)..(0.0, 0.0) size=(0.0, 0.0) pos=(0.0, 0.0) pivot=(0.0, 0.0) scale=(0.0, 0.0, 0.0)
+  CANVAS render=0 sort=500 pixelPerfect=0
+  SCALER mode=1 ref={x: 1920, y: 1080} matMode=0 wh=0.5 factor=1
+  GraphicRaycaster
+  CANVASGROUP alpha=1 interact=0 blocks=0
+  StageImage [act=1] a=(0.0, 0.0)..(1.0, 1.0) size=(0.0, 0.0) pos=(0.0, 0.0)
+    RawImage
+  Title [act=1] a=(0.5, 1.0)..(0.5, 1.0) size=(1200.0, 130.0) pos=(-3.0, -35.0) pivot=(0.5, 1.0)
+    TMP size=90.45 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=1 text='命运的回响'
+  result [act=1] a=(0.5, 1.0)..(0.5, 1.0) size=(1200.0, 130.0) pos=(0.0, -943.0) pivot=(0.5, 1.0)
+    TMP size=90.45 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=1 text=' XI'
+  Hint [act=1] a=(0.5, 0.0)..(0.5, 0.0) size=(182.7, 47.94) pos=(0.0, 124.0) pivot=(0.5, 0.0)
+    TMP size=33.35 color=(1.0, 1.0, 1.0, 0.75) h=2 v=512 wrap=None overflow=0 auto=1 text='点击翻面'
+
+Canvas [act=1] a=(0.0, 0.0)..(0.0, 0.0) size=(0.0, 0.0) pos=(0.0, 0.0) pivot=(0.0, 0.0) scale=(0.0, 0.0, 0.0)
+  CANVAS render=0 sort=0 pixelPerfect=0
+  SCALER mode=0 ref={x: 800, y: 600} matMode=0 wh=0 factor=1
+  GraphicRaycaster
+  packageUI
+  uiBase [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(2560.0, 911.58) pos=(0.0, -311.5)
+    IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 1465396579491746708, guid: 25e8de7bd9463a9459fd65bd344d2bad, type: 3}
+    packageIcon [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(514.0, 247.0) pos=(1043.0, 918.5)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 21300000, guid: 3bd8775ab9ca4744b885ef4dee52a49d, type: 3}
+    packageKey [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(161.0, 137.0) pos=(957.5, 870.5)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 5612450933535870671, guid: 310224394928bc94f8cd168e2b7a346b, type: 3}
+    barRoot [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 311.5)
+      playerStats
+      testUI
+      temptationSystem
+      statBar [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(696.0, 720.0) pos=(929.0, -360.0)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 21300000, guid: 616db4403bd660c4dbffd16d40b9eecc, type: 3}
+        statBarGhost_HP [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-14.3, 75.9)
+          IMG color=(1.0, 1.0, 1.0, 0.3) raycast=0 type=0 fill=1 sprite={fileID: 4672858486196030223, guid: 627f751c6022d7045b4ea313f50b4689, type: 3}
+        hpFill [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-14.3, 75.9)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 4672858486196030223, guid: 627f751c6022d7045b4ea313f50b4689, type: 3}
+          statBarView
+        statBarFx_HP [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-14.3, 75.9)
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        statBarGhost_MP [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(15.8, -59.4)
+          IMG color=(0.55, 0.85, 1.0, 0.3) raycast=0 type=0 fill=1 sprite={fileID: 7960602998094262682, guid: ba6ab2a852d05a64ab8eea7eb74526a1, type: 3}
+        mpFill [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(15.8, -59.4)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 7960602998094262682, guid: ba6ab2a852d05a64ab8eea7eb74526a1, type: 3}
+          statBarView
+        statBarFx_MP [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(15.8, -59.4)
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        statBarGhost_SD [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-4.8, -213.4)
+          IMG color=(1.0, 1.0, 1.0, 0.3) raycast=0 type=0 fill=1 sprite={fileID: 149294397421885556, guid: 44129612ee80d1743b3ecc5af901247a, type: 3}
+        sdFill [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-4.8, -213.4)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 149294397421885556, guid: 44129612ee80d1743b3ecc5af901247a, type: 3}
+          statBarView
+        statBarFx_SD [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.0, 208.0) pos=(-4.8, -213.4)
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          flake [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+          number [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(0.0, 0.0)
+            TMP size=42 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+      temptetionBar [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(227.0, 610.0) pos=(1167.7, 247.4)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -7723073138973723214, guid: b04ce21382fed56478292a7f58b9093a, type: 3}
+      temptationFill [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(79.0, 511.0) pos=(1224.0, 247.4)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=3 fill=1 sprite={fileID: -3174907526603125900, guid: 384af61d3716e634bb1fff80d68e943f, type: 3}
+    textZone [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1072.6, 382.02) pos=(47.89, -191.01)
+      conversationWrite
+      characterName [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(788.22, 63.45) pos=(-142.19, 159.28)
+        TMP size=60 color=(1.0, 1.0, 1.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='Character Name'
+      text [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1054.7, 274.2) pos=(8.94, -53.91)
+        TMP size=40 color=(1.0, 1.0, 1.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='Text'
+    optionsMask [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(3840.0, 2160.0) pos=(0.0, 311.5)
+      IMG color=(0.0, 0.0, 0.0, 0.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+    hero [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(979.02, 2053.72) pos=(-851.0, 29.5)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 21300000, guid: ed66e8b33038ffe42a0b3f31cd746988, type: 3}
+      heroChanges
+      mask [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(979.02, 2053.72) pos=(0.0, 0.0)
+        IMG color=(0.0, 0.0, 0.0, 0.67) raycast=1 type=0 fill=1 sprite={fileID: 0}
+  packageMask [act=0] a=(0.0, 0.0)..(1.0, 1.0) size=(0.0, 0.0) pos=(0.0, 0.0)
+    IMG color=(0.0, 0.0, 0.0, 0.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+  packageBase [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(2360.0, 1266.0) pos=(9.0, -10.0)
+    IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 1856577578585131990, guid: b2d54faafb570764bbacdc75bbacff0a, type: 3}
+    packageGridUI
+    p5ui [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1.0, 1.0) pos=(0.0, 0.0)
+      band [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1520.0, 88.0) pos=(-529.0, 80.0)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+      cursor [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(1520.0, 88.0) pos=(-529.0, 80.0)
+        IMG color=(1.0, 1.0, 1.0, 0.25) raycast=0 type=0 fill=1 sprite={fileID: 0}
+      banner [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1923.0, 128.9) pos=(-39.5, -585.55)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 6740892048752394689, guid: a57dc0d19fd61d74992148201fbc2619, type: 3}
+      packageEquipBase [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1075.99, 1169.79) pos=(814.0, -89.11)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: -7509320120882203837, guid: 7cd68611a1fa9bc41b383c3e71f6a7b7, type: 3}
+        equipList [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(588.33, 616.81) pos=(139.65, 195.0)
+          equipListUI
+          helmet [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(-41.65, 286.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -7703068987909793584, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (1) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(-95.65, 228.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 3928528838451690209, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (2) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(-74.75, 166.3)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 2887429615922206580, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (3) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(-29.25, 105.9)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 8097480404480013259, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (4) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(9.35, 43.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 3927621100923156824, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (5) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(18.35, -22.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -5938846373389024933, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (6) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(30.35, -86.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 7448709576663553113, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (7) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(73.25, -151.8)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 7776275804638356992, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (8) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(73.25, -217.4)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 6470002283710250570, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+          helmet (9) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.03, 44.81) pos=(95.65, -286.0)
+            IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 423993358944238636, guid: 6e8b4b7259913f542812b3d50ccdf76c, type: 3}
+            equipListRow
+        packageEquipBaseArt [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(500.0, 1033.0) pos=(-184.0, -13.1)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -5617394559871594184, guid: eb9efad5d43c2034196cce66c00aba12, type: 3}
+      radial [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(950.0, 720.0) pos=(496.0, 30.0)
+        discard [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(428.0, 253.0) pos=(-58.0, 198.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 5880565191214789524, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+          CANVASGROUP alpha=1 interact=1 blocks=1
+          packageRadialBlade
+          option [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(159.0, 47.0) pos=(57.0, 23.0)
+            keycap [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 21300000, guid: db43d17c701f4b343a6c4ce883e9627e, type: 3}
+            key [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              TMP size=26 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='Q'
+            label [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(140.0, 47.0) pos=(-20.5, 0.0) pivot=(0.0, 0.5)
+              TMP size=50 color=(1.0, 1.0, 1.0, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='丢弃'
+        use [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(409.0, 155.0) pos=(-22.5, 80.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -639812558341628697, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+          CANVASGROUP alpha=1 interact=1 blocks=1
+          packageRadialBlade
+          option [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(159.0, 47.0) pos=(88.5, -5.5)
+            keycap [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 21300000, guid: db43d17c701f4b343a6c4ce883e9627e, type: 3}
+            key [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              TMP size=26 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='U'
+            label [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(140.0, 47.0) pos=(-20.5, 0.0) pivot=(0.0, 0.5)
+              TMP size=50 color=(1.0, 1.0, 1.0, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='使用'
+        detail [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(397.0, 251.0) pos=(-38.5, -80.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: 568544871809595187, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+          CANVASGROUP alpha=1 interact=1 blocks=1
+          packageRadialBlade
+          option [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(159.0, 47.0) pos=(14.0, 17.0)
+            keycap [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 21300000, guid: db43d17c701f4b343a6c4ce883e9627e, type: 3}
+            key [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(47.0, 47.0) pos=(-56.0, 0.0)
+              TMP size=26 color=(1.0, 1.0, 1.0, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='A'
+            label [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(140.0, 47.0) pos=(-20.5, 0.0) pivot=(0.0, 0.5)
+              TMP size=50 color=(1.0, 1.0, 1.0, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='详细'
+        hub [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(70.0, 61.0) pos=(-236.0, 51.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 4455020233851208100, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+          CANVASGROUP alpha=1 interact=1 blocks=1
+      gold [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(420.0, 52.54) pos=(-611.2, -566.2) pivot=(0.0, 0.5) scale=(0.78, 1.0, 1.0)
+        TMP size=40 color=(0.08, 0.08, 0.08, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='GOLD 2,300'
+      exp [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(460.0, 44.6) pos=(-316.7, -566.2) pivot=(0.0, 0.5) scale=(0.78, 1.0, 1.0)
+        TMP size=40 color=(0.08, 0.08, 0.08, 1.0) h=2 v=512 wrap=None overflow=0 auto=0 text='EXP LEVEL 3'
+      hero [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1254.0, 1254.0) pos=(-1136.2, -534.1) scale=(0.6, 0.6, 1.0)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 21300000, guid: 6273e9b9a578db547ac3ff0fda409e8f, type: 3}
+      bubble [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(491.8, 309.1) pos=(-755.1, -364.95)
+        IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 7511849366553914079, guid: 5b165ecc8ec04054487bbd9aafb208cc, type: 3}
+      bubbleLine1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(520.0, 60.0) pos=(-966.0, -301.0) pivot=(0.0, 0.5)
+        TMP size=34 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='让我看看身上带了什么。'
+      bubbleLine2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(520.0, 60.0) pos=(-966.0, -359.0) pivot=(0.0, 0.5)
+        TMP size=34 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='要使用哪个道具呢？'
+      capacityLabel [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(240.0, 70.0) pos=(65.0, -566.2) pivot=(0.0, 0.5)
+        TMP size=42 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='背包容量'
+      capacityValue [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(259.26, 41.3) pos=(248.0, -566.2) pivot=(0.0, 0.5)
+        TMP size=45 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='7\\64'
+      row_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(0.0, 0.0) pos=(-1086.0, 244.0)
+        tag_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(247.0, 63.0) pos=(122.5, -3.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 7068779732338865823, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+        stamp_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(993.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: -7297961079837214902, guid: 33999f04dba7ea54590b49123b0761b2, type: 3}
+        name_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(560.0, 70.0) pos=(278.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='圣剑'
+        count_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(150.0, 70.0) pos=(734.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='\\xD71'
+        hit_0 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1500.0, 78.0) pos=(547.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+          packageGridRow
+      row_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(0.0, 0.0) pos=(-1065.0, 158.5)
+        tag_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(247.0, 58.0) pos=(122.5, -3.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 956507860987291171, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+        stamp_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(993.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 1831972425, guid: 33999f04dba7ea54590b49123b0761b2, type: 3}
+        name_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(560.0, 70.0) pos=(278.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='魔力药水'
+        count_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(150.0, 70.0) pos=(734.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='\\xD75'
+        hit_1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1500.0, 79.0) pos=(526.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+          packageGridRow
+      row_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(0.0, 0.0) pos=(-1035.0, 80.0)
+        tag_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(247.0, 58.0) pos=(122.5, -3.5)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: -2387221672116736332, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+        stamp_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(993.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: -827275925, guid: 33999f04dba7ea54590b49123b0761b2, type: 3}
+        name_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(560.0, 70.0) pos=(278.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='残页'
+        count_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(150.0, 70.0) pos=(734.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='\\xD722'
+        hit_2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1500.0, 78.0) pos=(496.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+          packageGridRow
+      row_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(0.0, 0.0) pos=(-1005.0, -3.5)
+        tag_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(247.0, 58.0) pos=(122.5, -3.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 956507860987291171, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+        stamp_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(993.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 1831972425, guid: 33999f04dba7ea54590b49123b0761b2, type: 3}
+        name_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(560.0, 70.0) pos=(278.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='绷带'
+        count_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(150.0, 70.0) pos=(734.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='\\xD73'
+        hit_3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1500.0, 79.0) pos=(466.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+          packageGridRow
+      row_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(0.0, 0.0) pos=(-977.0, -87.5)
+        tag_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(247.0, 63.0) pos=(122.5, -3.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 7068779732338865823, guid: 89c5767b08e9d7946b80968664e905b1, type: 3}
+        stamp_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(993.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: -335909485680341596, guid: 33999f04dba7ea54590b49123b0761b2, type: 3}
+        name_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(560.0, 70.0) pos=(278.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='白骑士甲'
+        count_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(150.0, 70.0) pos=(734.0, -2.0) pivot=(0.0, 0.5)
+          TMP size=56 color=(0.08, 0.08, 0.08, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='\\xD71'
+        hit_4 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1500.0, 79.0) pos=(438.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+          packageGridRow
+      detailMask [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(2400.0, 1300.0) pos=(0.0, 0.0)
+        IMG color=(0.0, 0.0, 0.0, 0.0) raycast=1 type=0 fill=1 sprite={fileID: 0}
+      detailPanel [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(1160.0, 880.0) pos=(-9.0, 30.0)
+        detailBorder [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1160.0, 880.0) pos=(0.0, 0.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailPlate [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(1112.0, 832.0) pos=(0.0, 0.0)
+          IMG color=(0.08, 0.08, 0.08, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailTitle [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(320.0, 100.0) pos=(-470.0, 330.0) pivot=(0.0, 0.5)
+          TMP size=64 color=(1.0, 1.0, 1.0, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text=' '
+        detailTitleLine [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(250.0, 8.0) pos=(-345.0, 288.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailIconBorder [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(248.0, 248.0) pos=(-430.0, 160.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailIconBack [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(236.0, 236.0) pos=(-430.0, 160.0)
+          IMG color=(0.08, 0.08, 0.08, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailIcon [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(220.0, 220.0) pos=(-430.0, 160.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailName [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(700.0, 100.0) pos=(-180.0, 255.0) pivot=(0.0, 0.5)
+          TMP size=70 color=(1.0, 1.0, 1.0, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailType [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(700.0, 60.0) pos=(-180.0, 175.0) pivot=(0.0, 0.5)
+          TMP size=40 color=(0.78, 0.78, 0.78, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailCount [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(700.0, 60.0) pos=(-180.0, 118.0) pivot=(0.0, 0.5)
+          TMP size=40 color=(0.78, 0.78, 0.78, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailProp [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(270.0, 54.0) pos=(330.0, 300.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailLine [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(940.0, 4.0) pos=(0.0, 20.0)
+          IMG color=(1.0, 1.0, 1.0, 1.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+        detailDescLabel [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(200.0, 50.0) pos=(-470.0, -30.0) pivot=(0.0, 0.5)
+          TMP size=30 color=(0.6, 0.6, 0.6, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='描述'
+        detailDesc [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(940.0, 150.0) pos=(-470.0, -70.0) pivot=(0.0, 1.0)
+          TMP size=34 color=(1.0, 1.0, 1.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailMods [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(460.0, 130.0) pos=(-470.0, -245.0) pivot=(0.0, 1.0)
+          TMP size=34 color=(1.0, 1.0, 1.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailEffects [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(470.0, 130.0) pos=(-10.0, -245.0) pivot=(0.0, 1.0)
+          TMP size=34 color=(1.0, 1.0, 1.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='m_isRightToLeft: 0'
+        detailHint [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(260.0, 50.0) pos=(330.0, -395.0) pivot=(0.0, 0.5)
+          TMP size=28 color=(0.6, 0.6, 0.6, 1.0) h=1 v=4096 wrap=None overflow=0 auto=0 text='A '
+  getBoxMask [act=0] a=(0.0, 0.0)..(1.0, 1.0) size=(0.0, 0.0) pos=(0.0, 0.0)
+    IMG color=(0.0, 0.0, 0.0, 0.0) raycast=0 type=0 fill=1 sprite={fileID: 0}
+  getBox [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(1096.45, 764.3) pos=(0.0, 0.0)
+    IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -3581700300369397129, guid: 5f2e4fa5806c3e4419dd0eedb0a6f89e, type: 3}
+    getBoxUI
+    CANVASGROUP alpha=1 interact=1 blocks=1
+    Text (TMP) [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(945.83, 231.47) pos=(-15.67, 68.02)
+      TMP size=50 color=(0.0, 0.0, 0.0, 1.0) h=1 v=256 wrap=None overflow=0 auto=0 text='New Text'
+  options [act=0] a=(0.5, 0.5)..(0.5, 0.5) size=(100.0, 100.0) pos=(0.0, 0.0)
+    optionsUI
+    optionsBase1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(711.74, 163.58) pos=(-282.0, -207.0) rot=(0.0, 0.0, -4.72)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -8610323856042781218, guid: cca73874d937c884899f0a7234bf0e39, type: 3}
+      optionText1 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(592.51, 49.15) pos=(-25.5, -13.0) rot=(0.0, 0.0, 1.99)
+        TMP size=36 color=(1.0, 1.0, 1.0, 1.0) h=1 v=512 wrap=None overflow=0 auto=0 text='虽然但是，认真你就输了'
+    optionsBase2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(711.74, 163.58) pos=(-299.0, -21.0) rot=(0.0, 0.0, 7.92)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -8610323856042781218, guid: cca73874d937c884899f0a7234bf0e39, type: 3}
+      optionText2 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(592.51, 49.15) pos=(-20.0, -17.0) rot=(0.0, 0.0, 1.24)
+        TMP size=36 color=(1.0, 1.0, 1.0, 1.0) h=1 v=512 wrap=None overflow=0 auto=0 text='~'
+    optionsBase3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(711.74, 163.58) pos=(-359.0, 171.0) rot=(0.0, 0.0, 22.35)
+      IMG color=(1.0, 1.0, 1.0, 1.0) raycast=1 type=0 fill=1 sprite={fileID: -8610323856042781218, guid: cca73874d937c884899f0a7234bf0e39, type: 3}
+      optionText3 [act=1] a=(0.5, 0.5)..(0.5, 0.5) size=(592.51, 49.15) pos=(-15.0, -13.0) rot=(0.0, 0.0, 2.03)
+        TMP size=36 color=(1.0, 1.0, 1.0, 1.0) h=1 v=512 wrap=None overflow=0 auto=0 text='世界第一公主殿下赛高'

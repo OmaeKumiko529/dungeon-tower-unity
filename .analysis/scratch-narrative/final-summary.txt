@@ -1,0 +1,16 @@
+报告已落盘 .analysis/report-narrative.md（中文 1800 字）。核心判断：骨架成立，但 58 节点 0 选择、约两成内容不可达、全部选择收敛。
+
+1.[P0] 开场 58 节点 0 选项（intro1 12+intro2 46，约 2200 字），首次决策前已读约 1/3 正文；建议 intro1 压到 2-3 节点，在 intro2 node2 前给"反抗/顺从/呼救"首个选择。
+2.[P0] intro2 仅 3 次自动判定、0 选项，SD/房费结果无玩家参与；把判定前置为 2-3 个显式选择。
+3.[P0] town 18 节点不可达（跨文件跳转仅 intro1→intro2→home→hotel），含唯一抽卡与西格莉卡；从 hotel 出口接回或删。
+4.[P0] sampleStory（32 节点）与 intro1 同 storyID=intro，被引擎按文件名序静默丢弃，而其质量最高（莱恩/明晚后门/玛尼代价）；改 ID 并扶正为主线。
+5.[P0] hotel node11：Strength 判定 critSuccess 直接进 isEnd"请你停下，先生。"，最成功反抗=最短结局；node18 空文本 isEnd；重构结局梯度。
+6.[P0] hotel node1 无出口→顺读 node2，选"大厅"却读"向酒馆走"，且 node1/2 撞人段逐字复制；补出口并去重。
+7.[P1] hotel node12→顺读 node9：刚被摸完就"你后退半步…拍开手"，因果错位；补显式链接。
+8.[P1] 7 个 flag 永不 set（met_morgan/met_sigrika/is_first_inter_bar/is_closet_cleared 等），首次到店、老顾客、衣柜、每日镜子、书桌全成死文本。
+9.[P1] 主线 setup 不回收：魔塔/宝藏（intro1）、"来治安局找我"（intro2 node26）、冒险者公会（设定）无下文；node31"摩根推荐的客栈"无铺垫。
+10.[P1] 占位符/条件静默失效：`{stats.SD>=30}` 永假被丢、`{equip.head.hat }` 原样显示（room node9）、hotel node1/2 的 ans 未定义；面板需加占位符校验。
+11.[P2] 5 处单选项（hotel19、home12/19/9、town6），home node9 还是 isEnd 挂选项；合并或给真分支。
+12.[P2] 文本口水/复制（hotel node1/2、room 连续语料）、错字"摇晃地地/整理地"、intro1 缺 nodeID 3。
+13.[P2] 内容与机制失衡：5980 字 vs 19 数值/15 装备/77KB 文档；git 近 12 次提交多为文档/面板/清理，建议先补内容。
+14.[已在变好] sampleStory 的期限/筹码/代价写法、巴兹尔 Beauty 判定后果、room 的 SD 阶梯 textRules 方向正确，可直接复用。

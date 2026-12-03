@@ -603,6 +603,7 @@
             :nodes="doc.sections[sec.key]"
             :fields="sec.itemFields"
             :positions="nodePositions"
+            :view-key="layoutKey"
             @remove="removeStoryNode"
             @add-linear="addLinearAfterNode"
             @disconnect="disconnectEdge"

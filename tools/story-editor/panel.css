@@ -2385,3 +2385,89 @@ pre, .code-view { border-radius: 8px; }
   gap: 7px;
 }
 .welcome-foot .ico { width: 13px; height: 13px; color: var(--warn); }
+/* ── 分支括号：一次判定五档 / 一组选项 / 条件分支聚成一束 ── */
+.sg-fan { fill: none; stroke: #5f6b78; stroke-width: 1.2; stroke-dasharray: 5 4; pointer-events: none; }
+.sg-fan-check { stroke: #c9a227; }
+.sg-fan-option { stroke: #7fb6d8; }
+.sg-fan-link { stroke: #6fbf9b; }
+.sg-fan-branch { stroke: #8a93a0; }
+.sg-fan-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0 7px;
+  border: 1px solid rgba(140, 160, 180, .32);
+  border-radius: 999px;
+  background: rgba(14, 17, 22, .92);
+  color: #cfd8e3;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 17px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+.sg-fan-label.sg-fan-check { color: #f0d47a; border-color: rgba(201, 162, 39, .45); }
+.sg-fan-label.sg-fan-option { color: #a9d6ef; border-color: rgba(127, 182, 216, .45); }
+.sg-fan-label.sg-fan-link { color: #a6dfc4; border-color: rgba(111, 191, 155, .45); }
+
+/* 判定档位 / 条件分支连线用不同颜色，和标签颜色对应 */
+.sg-edge.sg-edge-tier { stroke: #9d86c0; }
+.sg-edge.sg-edge-link { stroke: #6fb4c9; }
+.sg-label-tier { color: #cdbde8; }
+.sg-label-link { color: #a9d8e6; }
+
+/* 低缩放：只留卡片标题条，正文/标签/规则框不画（14%~40% 缩放下读不出来） */
+.sg.low-zoom .sg-card-text,
+.sg.low-zoom .sg-card-tags,
+.sg.low-zoom .sg-fan-label,
+.sg.low-zoom .sg-rule { display: none; }
+.sg.low-zoom .sg-card { box-shadow: none; }
+
+/* 迷你地图：右下角缩略图 + 当前视口框，点一下把视口挪过去 */
+.sg { position: relative; }
+.sg-minimap {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 8;
+  padding: 4px;
+  border: 1px solid rgba(120, 140, 160, .35);
+  border-radius: 6px;
+  background: rgba(12, 15, 20, .88);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .38);
+  cursor: pointer;
+}
+.sg-minimap svg { display: block; }
+.sg-minimap .mm-item { fill: rgba(150, 170, 190, .5); }
+.sg-minimap .mm-ghost { fill: rgba(150, 170, 190, .22); }
+.sg-minimap .mm-view { fill: rgba(120, 190, 255, .14); stroke: #7cc4ff; stroke-width: 1.2; }
+.sg-minimap:hover { border-color: rgba(140, 190, 255, .6); }
+@media (max-width: 900px) { .sg-minimap { display: none; } }
+
+/* ── 选中节点所在剧情链：整条链高亮，其余压暗（story-graph.js computed chain） ── */
+.sg-edge { transition: stroke .18s ease, opacity .18s ease; }
+.sg-card { transition: opacity .18s ease, box-shadow .18s ease; }
+.sg.has-chain .sg-card { opacity: .3; }
+.sg.has-chain .sg-card.chain,
+.sg.has-chain .sg-card.sel { opacity: 1; }
+.sg-card.chain:not(.sel) {
+  border-color: rgba(255, 196, 0, .72);
+  box-shadow: 0 0 0 1px rgba(255, 196, 0, .22), 0 0 16px rgba(255, 196, 0, .1);
+}
+.sg.has-chain .sg-group { opacity: .32; }
+.sg.has-chain .sg-group.chain,
+.sg.has-chain .sg-group.sel { opacity: 1; }
+.sg.has-chain .sg-ghost { opacity: .32; }
+.sg.has-chain .sg-edge { opacity: .14; }
+.sg.has-chain .sg-edge.chain { opacity: 1; stroke: #ffc400; stroke-width: 2.6; }
+.sg.has-chain .sg-edge-label { opacity: .18; }
+.sg.has-chain .sg-edge-label.chain {
+  opacity: 1;
+  color: #ffd968;
+  border-color: rgba(255, 196, 0, .55);
+  background: rgba(34, 26, 8, .94);
+}
+.sg.has-chain .sg-fan { opacity: .16; }
+.sg.has-chain .sg-fan.chain { opacity: 1; stroke: #ffc400; stroke-width: 1.6; }
+.sg.has-chain .sg-fan-label { opacity: .22; }
+.sg.has-chain .sg-fan-label.chain { opacity: 1; color: #ffd968; border-color: rgba(255, 196, 0, .55); }

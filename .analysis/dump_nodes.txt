@@ -1,0 +1,270 @@
+===== town.json node 0 =====
+{
+ "nodeID": 0,
+ "characterName": "旁白",
+ "text": "你正在广场上，这是整个城镇最中心的地带。{corpus.squareEnvDescrip}\n",
+ "artChanges": "",
+ "isEnd": false,
+ "links": [],
+ "options": [
+  {
+   "optionText": "河岸街",
+   "jumpNodeID": "1"
+  },
+  {
+   "optionText": "城门",
+   "jumpNodeID": "2"
+  }
+ ],
+ "adjust": [],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "isMask": false,
+ "textRules": [],
+ "setFlags": [],
+ "clearFlags": []
+}
+
+===== town.json node 3 =====
+{
+ "nodeID": 3,
+ "characterName": "旁白",
+ "text": "你正身处于柑橘巷里。这是一条古色古香的小巷。你能看见远处大街上的人来人往。{!flag.met_sigrika}[\"你注意到一个特别的摊位，一个橘色头发的少女正在摆弄纸牌，旁边的牌子上写着“运势占卜”。\"]",
+ "artChanges": "seletrea_normal",
+ "isEnd": false,
+ "links": [],
+ "options": [
+  {
+   "optionText": "回到河岸街",
+   "jumpNodeID": "17"
+  },
+  {
+   "optionText": "去占卜摊看看",
+   "jumpNodeID": "4"
+  }
+ ],
+ "adjust": [],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "isMask": false,
+ "textRules": [],
+ "setFlags": [],
+ "clearFlags": []
+}
+
+===== hotel.json node 0 =====
+{
+ "nodeID": 0,
+ "characterName": "旁白",
+ "text": "你站在客栈的走廊里。这是一条装修的朴素但干净的长廊，左右两边是客房。沿着走廊一直走到末尾，就是客栈的酒馆。{Beauty>=rollAns}[\"{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}从你身边走过，眼神瞟过你{equip.chest.shirt}[\"的{equip.chest.shirt}和\"]{!equip.chest.shirt}[\"{equip.chest.underwear}[\"的{equip.chest.underwear}和\"]\"]{body.chest}胸部。\"]\n{corpus.roomEnvDescrip}",
+ "artChanges": "seletrea_normal",
+ "roll": {
+  "q": 2,
+  "d": 10,
+  "ans": "rollAns"
+ },
+ "isEnd": false,
+ "links": [],
+ "options": [
+  {
+   "optionText": "向大厅走",
+   "jumpNodeID": "1"
+  },
+  {
+   "optionText": "向酒馆走",
+   "jumpNodeID": "2"
+  }
+ ],
+ "adjust": [],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "isMask": true,
+ "textRules": [],
+ "setFlags": [],
+ "clearFlags": []
+}
+
+===== hotel.json node 19 =====
+{
+ "nodeID": 19,
+ "characterName": "旁白",
+ "text": "魁梧男子把你撞倒在墙面上，恶狠狠地盯着你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。他的一只手攀上了你{body.chest}胸部，试图撕扯你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。\n{equip.chest.shirt||equip.chest.underwear}[\"你挣扎着击打他的头部，可是无济于事，你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]被猛烈地撕扯{!equip.chest.shirt&&equip.chest.underwear||equip.chest.shirt&&!equip.chest.underwear}[\"，即将要露出{body.chest}诱人软肉\"]{equip.chest.shirt&&equip.chest.underwear}[\"，即将要露出{equip.chest.underwear}\"]。\"]{stats.SD>=30}[\"你{stats.Beauty}的潮红面容出卖了你的身体，下体变得越发燥热。\"]被不断地压迫与撕扯，你感觉很糟糕。",
+ "artChanges": "",
+ "nextNodeID": "20",
+ "isEnd": false,
+ "links": [],
+ "options": [
+  {
+   "optionText": "停止挣扎",
+   "jumpNodeID": "20"
+  }
+ ],
+ "adjust": [
+  {
+   "stat": "SD",
+   "value": 5,
+   "min": 0,
+   "equipID": ""
+  },
+  {
+   "stat": "HP",
+   "value": -2,
+   "min": 0,
+   "equipID": ""
+  }
+ ],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "isMask": true,
+ "textRules": [],
+ "setFlags": [],
+ "clearFlags": []
+}
+
+===== room.json node 3 =====
+{
+ "nodeID": 3,
+ "characterName": "塞莱特蕾雅",
+ "text": "接下来要怎么做呢？",
+ "artChanges": "seletrea_normal",
+ "isEnd": false,
+ "links": [],
+ "options": [
+  {
+   "optionText": "查看房间",
+   "jumpNodeID": "4"
+  },
+  {
+   "optionText": "还是出去吧",
+   "jumpNodeID": "5"
+  }
+ ],
+ "adjust": [],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "isMask": false,
+ "textRules": [],
+ "setFlags": [],
+ "clearFlags": []
+}
+
+===== room.json node 9 =====
+{
+ "nodeID": 9,
+ "characterName": "旁白",
+ "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你的脸上浮现出一抹轻微的绯红。{is_first_mirror_today}[\"虽然有点害羞，但是你感觉你的状态回复了一些。\"]",
+ "artChanges": "seletrea_shy",
+ "isEnd": true,
+ "links": [],
+ "options": [
+  {
+   "optionText": "差不多可以了。",
+   "jumpNodeID": "16"
+  }
+ ],
+ "adjust": [
+  {
+   "stat": "SD",
+   "value": 5,
+   "min": 0,
+   "equipID": ""
+  },
+  {
+   "stat": "MP",
+   "value": 5,
+   "min": 0,
+   "equipID": ""
+  },
+  {
+   "stat": "HP",
+   "value": 5,
+   "min": 0,
+   "equipID": ""
+  },
+  {
+   "stat": "Lust",
+   "value": 2,
+   "min": 0,
+   "equipID": ""
+  }
+ ],
+ "money": 0,
+ "addItem": [],
+ "npcAdjust": [],
+ "adjustConditions": [
+  {
+   "left": "flag.is_first_mirror_today",
+   "op": "eq",
+   "right": "true"
+  }
+ ],
+ "isMask": true,
+ "textRules": [
+  {
+   "conditions": [
+    {
+     "stat": "Lust",
+     "op": "gte",
+     "value": 30,
+     "percent": false,
+     "useMax": false,
+     "equipID": ""
+    },
+    {
+     "stat": "Lust",
+     "op": "lt",
+     "value": 50,
+     "percent": false,
+     "useMax": false,
+     "equipID": ""
+    }
+   ],
+   "characterName": "旁白",
+   "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]目光从{body.chest}胸部慢慢游曳到你{body.butt}的臀部，你感觉自己对这些事情能坦然自若地面对了。回想起一路的经历，你感觉你的状态回复了一些。"
+  },
+  {
+   "conditions": [
+    {
+     "stat": "Lust",
+     "op": "gte",
+     "value": 50,
+     "percent": false,
+     "useMax": false,
+     "equipID": ""
+    },
+    {
+     "stat": "Lust",
+     "op": "lt",
+     "value": 70,
+     "percent": false,
+     "useMax": false,
+     "equipID": ""
+    }
+   ],
+   "characterName": "旁白",
+   "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]用自己的纤纤玉指从{body.chest}胸部缓缓抚摸到你{body.butt}的臀部，你还是感觉到有一些难为情。回想起以前的事情，你感觉你的状态回复了一些。"
+  },
+  {
+   "conditions": [
+    {
+     "stat": "Lust",
+     "op": "gte",
+     "value": 70,
+     "percent": false,
+     "useMax": false,
+     "equipID": ""
+    }
+   ],
+   "characterName": "旁白",
+   "text": "你仔细端详自己{stats.Beauty}的面容，{equip.head.hat }[\"再用手轻轻扶正自己的{equip.head.hat}。\"]用自己的纤纤玉指从{body.chest}胸部缓缓抚摸到你{body.butt}的臀部，你感受着来自指尖的酥麻快感。经历了这么多事情，你觉得在面对这种话题的时候，你已经能独自面对了。想到这里，你感觉自己的状态恢复了一些。"
+  }
+ ],
+ "setFlags": [],
+ "clearFlags": []
+}
+

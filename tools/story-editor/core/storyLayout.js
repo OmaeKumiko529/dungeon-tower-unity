@@ -53,6 +53,24 @@
   var RULE_GROUP_OFFSET = 2;
   var TAG_ROW_H = 17;   //正文下面那排标签的高度
 
+  // ── 正交走线 / 标签避让用的量 ────────────────────────────────────────────
+  //两列之间留的白：列距 268 - 卡片 232 = 左右各 18px，正好当走线的竖直通道
+  var GUTTER = COL_W - CARD_W;
+  //连线标签：布局阶段按这个大小给它占位，避免标签压在卡片或别的标签上
+  var LABEL_H = 18;
+  var LABEL_PAD = 14;
+  var LABEL_GAP = 5;
+  var LABEL_MIN_W = 34;
+  var LABEL_MAX_W = 168;
+  //行间空隙的最小值：再小标签就没地方放了（原来能压到 18px，必然压卡片）
+  var MIN_ROW_GAP = LABEL_H + 10;
+  //同一张卡片的同一个出口/入口上，多条线错开的范围
+  var PORT_INSET = 10;
+  //折线拐角的圆角半径
+  var CORNER = 9;
+  //回边长距离绕行走道时，比起卡片再让出的距离
+  var LANE_PAD = 8;
+
   //判定五档：顺序和 storyEngine 的 TIER_* 一致
   var TIERS = [
     { key: 'critSuccess', short: '大成功' },
@@ -695,6 +713,66 @@
       for (var k2 = 0; k2 < adj[i].length; k2++) upAdj[adj[i][k2]].push(i);
     }
 
+    //扇出分组：同一次分叉出来的兄弟节点要挨在一起，块内按引擎语义顺序排
+    //（选项按 1..N、判定按五档、条件边按数组顺序）。这样分支读起来像一组，
+    //不会被别的分支插到中间，兄弟之间的线也不会被拉成交叉的乱麻。
+    var fanParent = new Array(count);
+    var fanSeq = new Array(count);
+    for (i = 0; i < count; i++) { fanParent[i] = -1; fanSeq[i] = 0; }
+    for (i = 0; i < count; i++) {
+      var outsI = adj[i];
+      if (!outsI || outsI.length < 2) continue;
+      var orderedOut = [];
+      for (var eo = 0; eo < edges.length; eo++) {
+        if (edges[eo].fromIndex === i && edges[eo].kind === 'node') orderedOut.push(edges[eo]);
+      }
+      for (var so = 0; so < orderedOut.length; so++) {
+        var chI = orderedOut[so].toIndex;
+        if (chI < 0) continue;
+        if (fanParent[chI] >= 0) continue;
+        fanParent[chI] = i;
+        fanSeq[chI] = so;
+      }
+    }
+
+    //按“分支组”排一层：兄弟块整体按上游重心排，块内按语义顺序排；
+    //含主干节点的块排最前（主干尽量贴最左列，但组内顺序仍按语义）
+    function orderWithSiblings(layer, orderOf2, mainSet) {
+      var blocks = {};
+      var blockList = [];
+      for (var li = 0; li < layer.length; li++) {
+        var idx = layer[li];
+        var par = fanParent[idx];
+        var key = par >= 0 ? 'f' + par : 'n' + idx;
+        var blk = blocks[key];
+        if (!blk) {
+          var ups = upAdj[idx];
+          var weight = orderOf2[idx];
+          if (ups.length) {
+            var sum2 = 0;
+            for (var u2 = 0; u2 < ups.length; u2++) sum2 += orderOf2[ups[u2]];
+            weight = sum2 / ups.length;
+          }
+          blk = { key: key, weight: weight, hasMain: false, items: [] };
+          blocks[key] = blk;
+          blockList.push(blk);
+        }
+        if (mainSet && mainSet[idx]) blk.hasMain = true;
+        blk.items.push({ idx: idx, seq: par >= 0 ? fanSeq[idx] : 0 });
+      }
+      blockList.sort(function (a, b) {
+        if (!!a.hasMain !== !!b.hasMain) return a.hasMain ? -1 : 1;
+        if (a.weight !== b.weight) return a.weight - b.weight;
+        return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0);
+      });
+      var out = [];
+      for (var bi = 0; bi < blockList.length; bi++) {
+        blockList[bi].items.sort(function (a, b) { return a.seq - b.seq || a.idx - b.idx; });
+        for (var ii = 0; ii < blockList[bi].items.length; ii++) out.push(blockList[bi].items[ii].idx);
+      }
+      return out;
+    }
+
     //主干：最深的那条后链，这串节点要排成一条直线，不铺成横排
     //（先算出来备用：层的横坐标会按它的位置对齐）
     var main = mainlineRanks(count, adj, result.depth);
@@ -727,15 +805,9 @@
     //节点特别多的图少扫几趟，避免排版耗时变成拖累
     var maxPass = count > 120 ? 6 : 16;
     for (var pass = 0; pass < maxPass && bestScore > 0; pass++) {
-      //往下扫：看上游邻居的平均位置
+      //往下扫：看上游邻居的平均位置，同时保证同一分叉的兄弟挨在一起
       for (var d1 = 1; d1 < layerCount; d1++) {
-        layers[d1] = reorderLayer(layers[d1], function (idx) {
-          var ups = upAdj[idx];
-          if (!ups.length) return orderOf[idx];
-          var sum = 0;
-          for (var u = 0; u < ups.length; u++) sum += orderOf[ups[u]];
-          return sum / ups.length;
-        });
+        layers[d1] = orderWithSiblings(layers[d1], orderOf);
         for (var c1 = 0; c1 < layers[d1].length; c1++) orderOf[layers[d1][c1]] = c1;
       }
       //往上扫：看下游邻居的平均位置
@@ -788,34 +860,30 @@
       }
     }
     layers = best;
+    //收尾再按分支组扫一遍：相邻交换可能会把兄弟拆开，这里保证“一组兄弟永远连续”
+    layers = layers.map(function (l2) { return orderWithSiblings(l2, orderOf); });
+    syncPos();
+    bestScore = scoreNow();
 
     //太宽的层折成多列：一行不超过 STRETCH_LIMIT 个，剩下的换到下一段（同一层内）
     var widest = 0;
     var visualRows = []; //每一层占的“视觉行数”
     var slots = []; //每个节点在层内的列位置 { row, col }
-    var mainPerRow = []; //每层主干节点占几列（它们固定在最左）
     for (i = 0; i < layerCount; i++) {
-      var mainHere = [];
-      var rest = [];
-      for (var mh = 0; mh < layers[i].length; mh++) {
-        if (onMain[layers[i][mh]]) mainHere.push(layers[i][mh]);
-        else rest.push(layers[i][mh]);
-      }
-      var len = rest.length;
+      //层内顺序先按“分支组”排：同一次分叉的兄弟必须连续、按引擎语义顺序；
+      //含主干的组排在最前，这样主干在绝大多数层里仍然落在第 0 列；
+      //只有“主干正好是第二个选项”这种冲突层，才按语义顺序让主干让位（否则选项 1/2 会左右颠倒）。
+      layers[i] = orderWithSiblings(layers[i], orderOf, onMain);
+      var len = layers[i].length;
       var rows = Math.max(1, Math.ceil(len / STRETCH_LIMIT));
       var perRow = Math.min(STRETCH_LIMIT, Math.max(1, Math.ceil(len / rows)));
-      mainPerRow.push(mainHere.length);
       visualRows.push(rows);
       for (var c3 = 0; c3 < len; c3++) {
-        slots[rest[c3]] = { row: Math.floor(c3 / perRow), col: c3 % perRow, perRow: perRow };
+        slots[layers[i][c3]] = { row: Math.floor(c3 / perRow), col: c3 % perRow, perRow: perRow };
       }
-      if (perRow + mainHere.length > widest) widest = perRow + mainHere.length;
+      if (perRow > widest) widest = perRow;
     }
     var maxCols = Math.max(1, widest);
-    //主干节点：整个主干都在第 0 列，一路直着往下
-    for (i = 0; i < count; i++) {
-      if (onMain[i]) slots[i] = { row: 0, col: 0, perRow: 0 };
-    }
 
     //行距：同一层里每个“视觉行”的高度按这一行最高的卡片算（正文长的卡片更高、带 textRules 的更高），
     //行与行之间留 rowGap；默认 ROW_H - CARD_H（=68），整张图太高时优先收紧空隙
@@ -850,11 +918,11 @@
       rowY.push([]);
       for (var r = 0; r < rowMaxH[i].length; r++) {
         rowY[i].push(y);
-        var rowGapHere = Math.max(18, Math.min(ROW_H - CARD_H, ROW_H - rowMaxH[i][r]));
-        //整张图超高时优先收紧空隙，最低压到 18px
+        var rowGapHere = Math.max(MIN_ROW_GAP, Math.min(ROW_H - CARD_H, ROW_H - rowMaxH[i][r]));
+        //整张图超高时优先收紧空隙，最低压到 MIN_ROW_GAP（再小标签就没地方放了）
         if (rowCount && totalNeed + rowCount * rowGapHere > MAX_LAYOUT_H) {
-          rowGapHere = Math.max(MIN_ROW_H - CARD_H, rowGapHere - (totalNeed + rowCount * rowGapHere - MAX_LAYOUT_H) / Math.max(1, rowCount));
-          rowGapHere = Math.max(18, rowGapHere);
+          rowGapHere = Math.max(MIN_ROW_GAP, rowGapHere - (totalNeed + rowCount * rowGapHere - MAX_LAYOUT_H) / Math.max(1, rowCount));
+          rowGapHere = Math.max(MIN_ROW_GAP, rowGapHere);
         }
         y += rowMaxH[i][r] + rowGapHere;
       }
@@ -865,7 +933,7 @@
     //上下层列位会错开，分支线看着乱、也更容易互相压住；对齐后主干、分支都落在固定列上。
     items.forEach(function (it) {
       var slot = slots[it.index];
-      it.col = (slot.perRow ? mainPerRow[it.depth] : 0) + slot.col;
+      it.col = slot.col;
       it.x = PAD_X + it.col * COL_W;
       it.y = rowY[it.depth][slot.row];
     });
@@ -980,45 +1048,12 @@
       g.h = GHOST_H;
     });
 
-    //连线：出口/入口方向 + 贝塞尔控制点；标签挂在曲线中点（同源扇出错开）
-    var labelSlot = {};
-    edges.forEach(function (edge) {
-      var fromBox = items[edge.fromIndex];
-      var toBox;
-      if (edge.kind === 'node') {
-        toBox = items[edge.toIndex];
-      } else {
-        var g = ghosts[edge.ghostIndex];
-        toBox = { x: g.x, y: g.y, w: g.w, h: g.h };
-      }
-      //往下的边一律从底边出、接顶边：自动排版时上下层之间空隙很窄，
-      //走侧边会横着甩出大弧线、横穿别的卡片；只有往上/同层的边才按相对位置挑侧边
-      var port;
-      if (edge.kind === 'node' && toBox.depth > fromBox.depth && toBox.y > fromBox.y) {
-        port = { sx: fromBox.x + fromBox.w / 2, sy: fromBox.y + fromBox.h, ex: toBox.x + toBox.w / 2, ey: toBox.y, outward: 'down' };
-      } else {
-        port = edgePorts(fromBox, toBox);
-      }
-      var curve = edgeCurve(port);
-      var slot = labelSlot[edge.fromIndex] || 0;
-      labelSlot[edge.fromIndex] = slot + 1;
-      var mid = curve.mid;
-      edge.path = curve.path;
-      edge.startX = port.sx;
-      edge.startY = port.sy;
-      edge.endX = port.ex;
-      edge.endY = port.ey;
-      edge.outward = port.outward;
-      edge.labelX = Math.round(mid.x + (port.outward === 'down' || port.outward === 'up' ? (slot - 1.5) * 16 : 0));
-      edge.labelY = Math.round(mid.y + (port.outward === 'down' || port.outward === 'up' ? 4 : (slot - 1.5) * 14));
-    });
-
-    //画布尺寸：把外面露出来的卡片也算进去（手动拖出去的也算）
+    // ── 画布尺寸（标签避让要先用，所以提前算） ──────────────────────────
     var right = PAD_X + maxCols * COL_W;
     var bottom = PAD_Y + CARD_H;
-    items.forEach(function (it) {
-      if (it.x + it.w + PAD_X > right) right = it.x + it.w + PAD_X;
-      if (it.y + it.h + PAD_Y > bottom) bottom = it.y + it.h + PAD_Y;
+    items.forEach(function (it6) {
+      if (it6.x + it6.w + PAD_X > right) right = it6.x + it6.w + PAD_X;
+      if (it6.y + it6.h + PAD_Y > bottom) bottom = it6.y + it6.h + PAD_Y;
     });
     if (ghosts.length) {
       var ghostRight = ghostX + GHOST_W + PAD_X;
@@ -1026,17 +1061,367 @@
       var ghostBottom = PAD_Y + ghosts.length * (GHOST_H + GHOST_GAP) + PAD_Y;
       if (ghostBottom > bottom) bottom = ghostBottom;
     }
-
     var width = Math.max(320, Math.round(right));
     var height = Math.max(200, Math.round(bottom));
-    //一屏放不下的图：给个“自动缩放”的初始倍率，打开就整张图都在视野里
-    var autoZoom = Math.min(1, Math.max(ZOOM_MIN, Math.min(VIEW_W / width, VIEW_H / height)));
+
+    // ── 连线 ──────────────────────────────────────────────────────────────
+    // 目标：分支关系一眼能看出来，线不压卡片、也不互相缠。
+    //  1) 每条线先归到三种走法：往下 / 回头（目标在上方或同一排）/ 去右侧外部卡片。
+    //  2) 同一张卡片同一边的多条线按目标位置分槽（左→右、上→下），不再共用一个锚点。
+    //  3) 走线用正交折线 + 圆角：下落/上升走列间 18px 的竖直走道，横移只走行间空隙；
+    //     跨多层的长线先横到目标列的走道、再竖着进去，绝不从卡片中间穿过。
+    //  4) 标签沿线段找空位（先试卡片与已放标签都不碰的位置），都不行才挑重叠最少的。
+    // 手动拖过的卡片是用户说了算，那几条线仍用贝塞尔直接连过去。
+    function cxOf(box) { return box.x + box.w / 2; }
+    function cyOf(box) { return box.y + box.h / 2; }
+    //同一排卡片共享一个顶部，但高度可以不一样（正文长的、挂 textRules 的更高）；
+    //横着走的线要放在“这一排最高的那张卡片”下方，不能按自己那张卡片的底边算。
+    function rowBottomOf(rowTop) {
+      var rb = rowTop;
+      for (var ri = 0; ri < items.length; ri++) {
+        if (Math.abs(items[ri].y - rowTop) < 2 && items[ri].y + items[ri].h > rb) rb = items[ri].y + items[ri].h;
+      }
+      return rb;
+    }
+    //行带：所有视觉行的顶边/底边。横着走的线只能落在行与行之间的空隙里，
+    //所以要用“这一行最高的卡片底边”和“下一行顶边”来夹出安全区间。
+    var rowTops = [];
+    items.forEach(function (itRow) { if (rowTops.indexOf(itRow.y) < 0) rowTops.push(itRow.y); });
+    rowTops.sort(function (a, b) { return a - b; });
+    var rowBottoms = rowTops.map(function (top) { return rowBottomOf(top); });
+    function rowIndexOf(y2) {
+      for (var ri2 = rowTops.length - 1; ri2 >= 0; ri2--) {
+        if (rowTops[ri2] <= y2 + 2) return ri2;
+      }
+      return 0;
+    }
+    function gapBelow(y2) {
+      var ri3 = rowIndexOf(y2);
+      if (ri3 + 1 < rowTops.length) return Math.max(MIN_ROW_GAP, rowTops[ri3 + 1] - rowBottoms[ri3]);
+      return MIN_ROW_GAP * 2;
+    }
+    function gapAbove(y2) {
+      var ri4 = rowIndexOf(y2);
+      if (ri4 > 0) return Math.max(MIN_ROW_GAP, rowTops[ri4] - rowBottoms[ri4 - 1]);
+      return MIN_ROW_GAP * 2;
+    }
+    function fracOf(idx2, n2) { return n2 <= 0 ? 0.5 : (idx2 + 1) / (n2 + 1); }
+    function labelWidthOf(str) {
+      var w2 = LABEL_PAD;
+      for (var k2 = 0; k2 < str.length; k2++) w2 += str.charCodeAt(k2) < 0x2e80 ? 6.2 : 10.5;
+      return Math.max(LABEL_MIN_W, Math.min(LABEL_MAX_W, Math.ceil(w2)));
+    }
+    //折线 + 圆角：points 是 [{x,y}]，返回 SVG path
+    function polyPath(points) {
+      var clean = [];
+      for (var q2 = 0; q2 < points.length; q2++) {
+        var p2 = points[q2];
+        var prev = clean[clean.length - 1];
+        if (prev && Math.abs(prev.x - p2.x) < 0.6 && Math.abs(prev.y - p2.y) < 0.6) continue;
+        clean.push({ x: p2.x, y: p2.y });
+      }
+      if (clean.length < 2) return 'M ' + round(points[0].x) + ' ' + round(points[0].y);
+      var d2 = 'M ' + round(clean[0].x) + ' ' + round(clean[0].y);
+      for (var q3 = 1; q3 < clean.length - 1; q3++) {
+        var a3 = clean[q3 - 1];
+        var b3 = clean[q3];
+        var c3b = clean[q3 + 1];
+        var v1x = b3.x - a3.x;
+        var v1y = b3.y - a3.y;
+        var v2x = c3b.x - b3.x;
+        var v2y = c3b.y - b3.y;
+        var l1 = Math.sqrt(v1x * v1x + v1y * v1y) || 1;
+        var l2 = Math.sqrt(v2x * v2x + v2y * v2y) || 1;
+        var rr = Math.min(CORNER, l1 / 2, l2 / 2);
+        if (rr < 1) { d2 += ' L ' + round(b3.x) + ' ' + round(b3.y); continue; }
+        var a4 = { x: b3.x - (v1x / l1) * rr, y: b3.y - (v1y / l1) * rr };
+        var c4 = { x: b3.x + (v2x / l2) * rr, y: b3.y + (v2y / l2) * rr };
+        d2 += ' L ' + round(a4.x) + ' ' + round(a4.y) + ' Q ' + round(b3.x) + ' ' + round(b3.y) + ' ' + round(c4.x) + ' ' + round(c4.y);
+      }
+      var last2 = clean[clean.length - 1];
+      return d2 + ' L ' + round(last2.x) + ' ' + round(last2.y);
+    }
+    function rectsHit(r2, list2) {
+      for (var q4 = 0; q4 < list2.length; q4++) {
+        var o2 = list2[q4];
+        if (r2.x < o2.x + o2.w && r2.x + r2.w > o2.x && r2.y < o2.y + o2.h && r2.y + r2.h > o2.y) return true;
+      }
+      return false;
+    }
+    //手动布置的卡片走贝塞尔：采样成折线，测试脚本和迷你地图都能直接用
+    function cubicSamples(port, curve, n2) {
+      var pts2 = [];
+      for (var mi = 0; mi <= n2; mi++) {
+        var tt = mi / n2;
+        var mt = 1 - tt;
+        pts2.push({
+          x: mt * mt * mt * port.sx + 3 * mt * mt * tt * curve.c1.x + 3 * mt * tt * tt * curve.c2.x + tt * tt * tt * port.ex,
+          y: mt * mt * mt * port.sy + 3 * mt * mt * tt * curve.c1.y + 3 * mt * tt * tt * curve.c2.y + tt * tt * tt * port.ey
+        });
+      }
+      return pts2;
+    }
+    var avoidRects = [];
+    items.forEach(function (it7) { avoidRects.push({ x: it7.x - 3, y: it7.y - 3, w: it7.w + 6, h: it7.h + 6 }); });
+    ghosts.forEach(function (g3) { avoidRects.push({ x: g3.x - 3, y: g3.y - 3, w: g3.w + 6, h: g3.h + 6 }); });
+    var placedLabels = [];
+
+    //第一步：定走法 + 出口/入口分组（同一出口的多条线要分槽，先按目标位置排队）
+    var plans = [];
+    var exitGroups = {};
+    var entryGroups = {};
+    edges.forEach(function (edge) {
+      var fromBox = items[edge.fromIndex];
+      var toBox;
+      var isGhost = false;
+      if (edge.kind === 'node') {
+        toBox = items[edge.toIndex];
+      } else {
+        var g4 = ghosts[edge.ghostIndex];
+        toBox = { x: g4.x, y: g4.y, w: g4.w, h: g4.h };
+        isGhost = true;
+      }
+      var plan = { edge: edge, fromBox: fromBox, toBox: toBox, ghost: isGhost };
+      if (fromBox.manual || (!isGhost && toBox.manual)) {
+        plan.mode = 'manual';
+        plans.push(plan);
+        return;
+      }
+      if (isGhost) plan.mode = 'ghost';
+      else if (toBox.y > fromBox.y + 2) plan.mode = 'down';
+      else plan.mode = 'back';
+      plan.exitSide = plan.mode === 'back' ? 'right' : 'bottom';
+      plan.entrySide = plan.mode === 'down' ? 'top' : (plan.mode === 'ghost' ? 'left' : 'bottom');
+      plan.exitKey = plan.mode + '|' + edge.fromIndex;
+      plan.entryKey = plan.mode + '|' + (isGhost ? 'g' + edge.ghostIndex : 'n' + edge.toIndex);
+      plan.exitSort = plan.exitSide === 'bottom' ? cxOf(toBox) : cyOf(toBox);
+      plan.entrySort = plan.entrySide === 'left' ? cyOf(fromBox) : cxOf(fromBox);
+      (exitGroups[plan.exitKey] = exitGroups[plan.exitKey] || []).push(plan);
+      (entryGroups[plan.entryKey] = entryGroups[plan.entryKey] || []).push(plan);
+      plans.push(plan);
+    });
+    Object.keys(exitGroups).forEach(function (key) {
+      exitGroups[key].sort(function (a, b) { return a.exitSort - b.exitSort || a.edge.fromIndex - b.edge.fromIndex; });
+      exitGroups[key].forEach(function (p3, idx3) { p3.exitIdx = idx3; p3.exitN = exitGroups[key].length; });
+    });
+    Object.keys(entryGroups).forEach(function (key) {
+      entryGroups[key].sort(function (a, b) { return a.entrySort - b.entrySort || b.edge.fromIndex - a.edge.fromIndex; });
+      entryGroups[key].forEach(function (p4, idx4) { p4.entryIdx = idx4; p4.entryN = entryGroups[key].length; });
+    });
+
+    //第二步：逐条生成路径 + 找标签位置
+    plans.forEach(function (plan) {
+      var edge = plan.edge;
+      var fromBox = plan.fromBox;
+      var toBox = plan.toBox;
+      var labelW = labelWidthOf(edge.label || '');
+      edge.labelW = labelW;
+
+      //手动摆过的卡片：不改用户的布局，连线仍走平滑贝塞尔
+      if (plan.mode === 'manual') {
+        var port = edgePorts(fromBox, toBox);
+        var curve = edgeCurve(port);
+        edge.path = curve.path;
+        edge.startX = port.sx;
+        edge.startY = port.sy;
+        edge.endX = port.ex;
+        edge.endY = port.ey;
+        edge.outward = port.outward;
+        edge.labelX = Math.round(curve.mid.x);
+        edge.labelY = Math.round(curve.mid.y);
+        edge.points = cubicSamples(port, curve, 20);
+        placedLabels.push({ x: edge.labelX - labelW / 2, y: edge.labelY - LABEL_H / 2, w: labelW, h: LABEL_H });
+        return;
+      }
+
+      //出口/入口分槽后的锚点
+      var sx;
+      var sy;
+      var ex;
+      var ey;
+      if (plan.exitSide === 'bottom') {
+        sx = fromBox.x + PORT_INSET + (fromBox.w - PORT_INSET * 2) * fracOf(plan.exitIdx, plan.exitN);
+        sy = fromBox.y + fromBox.h;
+      } else {
+        sx = fromBox.x + fromBox.w;
+        sy = fromBox.y + PORT_INSET + (fromBox.h - PORT_INSET * 2) * fracOf(plan.exitIdx, plan.exitN);
+      }
+      if (plan.entrySide === 'top') {
+        ex = toBox.x + PORT_INSET + (toBox.w - PORT_INSET * 2) * fracOf(plan.entryIdx, plan.entryN);
+        ey = toBox.y;
+      } else if (plan.entrySide === 'bottom') {
+        ex = toBox.x + PORT_INSET + (toBox.w - PORT_INSET * 2) * fracOf(plan.entryIdx, plan.entryN);
+        ey = toBox.y + toBox.h;
+      } else {
+        ex = toBox.x;
+        ey = toBox.y + PORT_INSET + (toBox.h - PORT_INSET * 2) * fracOf(plan.entryIdx, plan.entryN);
+      }
+
+      var points = [];
+      var slotOffset = (plan.exitN > 1) ? (plan.exitIdx - (plan.exitN - 1) / 2) * 3.2 : 0;
+      var rowBot = rowBottomOf(fromBox.y);
+      if (plan.mode === 'down') {
+        //横移只允许走在行间空隙里：先下到本排下方的空隙中线，必要时走目标列的竖直走道，
+        //最后在目标排上方的空隙中线横移到目标正上方再落下——这样不会从任何卡片中间穿过。
+        var trackY1 = rowBot + gapBelow(fromBox.y) / 2 + slotOffset;
+        var trackY2 = toBox.y - gapAbove(toBox.y) / 2 + slotOffset;
+        trackY1 = Math.max(sy + 2, Math.min(ey - 2, trackY1));
+        trackY2 = Math.max(sy + 2, Math.min(ey - 2, trackY2));
+        if (Math.abs(trackY1 - trackY2) < 2) {
+          points = [{ x: sx, y: sy }, { x: sx, y: trackY1 }, { x: ex, y: trackY1 }, { x: ex, y: ey }];
+        } else {
+          var targetLeftGutter = toBox.x - GUTTER / 2;
+          var targetRightGutter = toBox.x + toBox.w + GUTTER / 2;
+          var channelX = Math.abs(sx - targetLeftGutter) <= Math.abs(sx - targetRightGutter) ? targetLeftGutter : targetRightGutter;
+          points = [
+            { x: sx, y: sy }, { x: sx, y: trackY1 }, { x: channelX, y: trackY1 },
+            { x: channelX, y: trackY2 }, { x: ex, y: trackY2 }, { x: ex, y: ey }
+          ];
+        }
+      } else if (plan.mode === 'back') {
+        //回头线：从右边出，走源列右侧的走道下去，横移到目标列走道，再从目标底边进
+        var sourceGutter = fromBox.x + fromBox.w + GUTTER / 2;
+        var backLeftGutter = toBox.x - GUTTER / 2;
+        var backRightGutter = toBox.x + toBox.w + GUTTER / 2;
+        var backChannelX = Math.abs(sourceGutter - backLeftGutter) <= Math.abs(sourceGutter - backRightGutter) ? backLeftGutter : backRightGutter;
+        var belowSource = rowBot + gapBelow(fromBox.y) / 2;
+        var belowTarget = rowBottomOf(toBox.y) + gapBelow(toBox.y) / 2;
+        points = [
+          { x: sx, y: sy }, { x: sourceGutter, y: sy }, { x: sourceGutter, y: belowSource },
+          { x: backChannelX, y: belowSource }, { x: backChannelX, y: belowTarget },
+          { x: ex, y: belowTarget }, { x: ex, y: ey }
+        ];
+      } else {
+        //去右侧外部卡片：底边出，横移到外部卡片左边的通道，再横着进卡片
+        var ghostChannel = toBox.x - LANE_PAD * 2 - 6;
+        var ghostTrackY = rowBot + gapBelow(fromBox.y) / 2;
+        var ghostCY = cyOf(toBox);
+        points = [
+          { x: sx, y: sy }, { x: sx, y: ghostTrackY }, { x: ghostChannel, y: ghostTrackY },
+          { x: ghostChannel, y: ghostCY }, { x: toBox.x, y: ghostCY }
+        ];
+      }
+
+      edge.path = polyPath(points);
+      edge.points = points;
+      edge.startX = sx;
+      edge.startY = sy;
+      edge.endX = ex;
+      edge.endY = ey;
+      edge.outward = plan.exitSide;
+      edge.mode = plan.mode;
+      //标签：沿最长的几段线找空位，优先落在行间空隙 / 列间走道里；
+      //先试线上中点，再试侧向错开（横线上下小错开躲开卡片，竖线左右错开躲开两侧卡片）
+      var cands = [];
+      var segs = [];
+      for (var si = 1; si < points.length; si++) {
+        var aa = points[si - 1];
+        var bb = points[si];
+        var segLen = Math.hypot(bb.x - aa.x, bb.y - aa.y);
+        if (segLen >= 16) segs.push({ a: aa, b: bb, len: segLen });
+      }
+      segs.sort(function (p5, q5) { return q5.len - p5.len; });
+      segs.slice(0, 3).forEach(function (sg) {
+        var dx = sg.b.x - sg.a.x;
+        var dy = sg.b.y - sg.a.y;
+        var len3 = sg.len || 1;
+        var nx = -dy / len3;
+        var ny = dx / len3;
+        var offs;
+        if (Math.abs(dy) < Math.abs(dx)) {
+          offs = [0, 5, -5, 13, -13];
+        } else {
+          offs = [0, labelW / 2 + 7, -(labelW / 2 + 7), labelW / 2 + 25, -(labelW / 2 + 25), labelW / 2 + 43, -(labelW / 2 + 43)];
+        }
+        var ts = [0.5, 0.3, 0.7, 0.15, 0.85];
+        for (var ti = 0; ti < ts.length; ti++) {
+          for (var oi = 0; oi < offs.length; oi++) {
+            var cxp = sg.a.x + dx * ts[ti] + nx * offs[oi];
+            var cyp = sg.a.y + dy * ts[ti] + ny * offs[oi];
+            cands.push({ x: cxp - labelW / 2, y: cyp - LABEL_H / 2, w: labelW, h: LABEL_H });
+          }
+        }
+      });
+      var labelRect = null;
+      var labelScore = 1e9;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cr = cands[ci];
+        var sc = 0;
+        if (cr.x < 4 || cr.y < 4 || cr.x + labelW > width - 4 || cr.y + LABEL_H > height - 4) sc += 3;
+        if (rectsHit(cr, avoidRects)) sc += 60;
+        if (rectsHit(cr, placedLabels)) sc += 60;
+        if (sc < labelScore) { labelScore = sc; labelRect = cr; if (sc === 0) break; }
+      }
+      if (!labelRect) {
+        var mid0 = { x: (points[0].x + points[points.length - 1].x) / 2, y: (points[0].y + points[points.length - 1].y) / 2 };
+        labelRect = { x: Math.max(4, Math.min(width - labelW - 4, mid0.x - labelW / 2)), y: Math.max(4, mid0.y - LABEL_H / 2), w: labelW, h: LABEL_H };
+      }
+      placedLabels.push({ x: labelRect.x, y: labelRect.y, w: labelW, h: LABEL_H });
+      edge.labelX = Math.round(labelRect.x + labelW / 2);
+      edge.labelY = Math.round(labelRect.y + LABEL_H / 2);
+    });
+
+    //扇出括号：一次判定 / 一组选项在图上画一条“括号 + 标题”，分支关系一眼可见
+    var fans = [];
+    for (i = 0; i < count; i++) {
+      var fanBoxes = [];
+      plans.forEach(function (p6) {
+        if (p6.ghost || p6.edge.fromIndex !== i || p6.edge.kind !== 'node') return;
+        fanBoxes.push({ x: p6.toBox.x, y: p6.toBox.y, w: p6.toBox.w, h: p6.toBox.h });
+      });
+      if (fanBoxes.length < 2) continue;
+      var fanLeft = Infinity;
+      var fanRight = -Infinity;
+      var fanTop = Infinity;
+      fanBoxes.forEach(function (fb) {
+        if (fb.x < fanLeft) fanLeft = fb.x;
+        if (fb.x + fb.w > fanRight) fanRight = fb.x + fb.w;
+        if (fb.y < fanTop) fanTop = fb.y;
+      });
+      var fanNode = items[i].node;
+      var fanKind = 'branch';
+      var fanLabel = '分支 ×' + fanBoxes.length;
+      if (fanNode && fanNode.check) {
+        fanKind = 'check';
+        fanLabel = '判定 ' + (text(fanNode.check.against) || '') + ' · ' + fanBoxes.length + ' 档';
+      } else if (Array.isArray(fanNode && fanNode.options)) {
+        fanKind = 'option';
+        fanLabel = '选项 ×' + fanBoxes.length;
+      } else if (Array.isArray(fanNode && fanNode.links)) {
+        fanKind = 'link';
+        fanLabel = '条件分支 ×' + fanBoxes.length;
+      }
+      var fanY = fanTop - 15;
+      var fanPath = 'M ' + round(fanLeft) + ' ' + round(fanY) + ' L ' + round(fanRight) + ' ' + round(fanY);
+      fanBoxes.forEach(function (fb2) {
+        var bxc = fb2.x + fb2.w / 2;
+        fanPath += ' M ' + round(bxc) + ' ' + round(fanY) + ' L ' + round(bxc) + ' ' + round(fanY + 7);
+      });
+      var fanW = labelWidthOf(fanLabel);
+      fans.push({
+        //括号的父节点下标：视图层用来判断“这条分支是不是选中节点所在链条”
+        parent: i,
+        x1: Math.round(fanLeft),
+        x2: Math.round(fanRight),
+        y: Math.round(fanY),
+        kind: fanKind,
+        label: fanLabel,
+        path: fanPath,
+        labelX: Math.round((fanLeft + fanRight) / 2),
+        labelY: Math.round(fanY - 10),
+        labelW: fanW
+      });
+    }
+
+    //默认“适配宽度”：横向能看全主干和分支，纵向滚动（整图 fit 交给「适应」按钮）
+    var autoZoom = Math.min(1, Math.max(0.35, (VIEW_W - 48) / Math.max(1, width)));
     autoZoom = Math.round(autoZoom * 20) / 20;
 
     return {
       items: items,
       edges: edges,
       ghosts: ghosts,
+      fans: fans,
       width: width,
       height: height,
       maxDepth: maxDepth,

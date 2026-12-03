@@ -17,7 +17,9 @@
       nodes: { type: Array, default: function () { return []; } },
       fields: { type: Array, default: function () { return []; } },
       //手动拖动过的节点位置：{ nodeID: {x, y} }，没拖过的节点还是自动排版
-      positions: { type: Object, default: function () { return {}; } }
+      positions: { type: Object, default: function () { return {}; } },
+      //当前打开的 JSON 文件（给每个文件分别记住缩放/平移视口）
+      viewKey: { type: String, default: '' }
     },
     emits: ['remove', 'add-linear', 'disconnect', 'add-condition', 'link', 'add-node', 'move-node', 'reset-layout'],
     //面板根组件 provide 下来的上下文：卡片上的文案规则摘要要用（槽位/装备名字映射）
@@ -109,6 +111,131 @@
         if (h <= 0) return {};
         var height = Math.max(280, Math.round(h - 306));
         return { height: height + 'px' };
+      },
+      //缩得很小时只留卡片头部条（14%~40% 缩放里正文/标签只是噪点，还拖慢渲染）
+      lowZoom: function () {
+        return this.zoom < 0.45;
+      },
+      //右下角迷你地图：整张图的缩略图 + 当前视口框，点一下跳过去
+      minimap: function () {
+        var chart = this.chart || {};
+        var box = this.$refs && this.$refs.scroll ? this.$refs.scroll : null;
+        var bounds = this.contentBounds ? this.contentBounds() : {
+          x: 0, y: 0,
+          w: Number(chart.width) || 0,
+          h: Number(chart.height) || 0
+        };
+        if (!bounds || !bounds.w || !bounds.h) return { width: 0 };
+        var MW = 168, MH = 118, pad = 3;
+        var s = Math.min((MW - pad * 2) / bounds.w, (MH - pad * 2) / bounds.h);
+        var ox = (MW - bounds.w * s) / 2;
+        var oy = (MH - bounds.h * s) / 2;
+        function proj(x, y) {
+          return { x: Math.round(ox + (x - bounds.x) * s), y: Math.round(oy + (y - bounds.y) * s) };
+        }
+        function rectOf(x, y, w, h) {
+          var p = proj(x, y);
+          return {
+            x: p.x, y: p.y,
+            w: Math.max(2, Math.round(w * s)),
+            h: Math.max(2, Math.round(h * s))
+          };
+        }
+        var out = {
+          width: MW,
+          height: MH,
+          bounds: bounds,
+          scale: s,
+          offsetX: ox,
+          offsetY: oy,
+          items: (chart.items || []).map(function (it) {
+            return rectOf(it.x, it.y, it.w || 232, it.h || 96);
+          }),
+          ghosts: (chart.ghosts || []).map(function (g) {
+            return rectOf(g.x, g.y, g.w || 196, g.h || 56);
+          }),
+          view: null
+        };
+        if (box && this.zoom > 0) {
+          out.view = rectOf(-this.pan.x / this.zoom, -this.pan.y / this.zoom,
+            box.clientWidth / this.zoom, box.clientHeight / this.zoom);
+        }
+        return out;
+      },
+      //选中节点所在的“剧情链条”：从故事开头顺着主线走到选中节点，再沿「往下读 / 跳转」
+      //继续到下一个分叉或结束；如果选中节点自己就是分叉点，把它这一排的直接分支也算进来。
+      //返回 { nodes: {index:true}, edges: {edgeIndex:true}, fans: {fanIndex:true}, size }；没选中时 null。
+      chain: function () {
+        var chart = this.chart;
+        var sel = this.selectedIndex;
+        if (!chart || sel === null || sel === undefined || sel < 0) return null;
+        var items = chart.items || [];
+        var edges = chart.edges || [];
+        var fans = chart.fans || [];
+        var known = {};
+        items.forEach(function (it) { known[it.index] = true; });
+        if (!known[sel]) return null;
+        var out = {}, inn = {};
+        edges.forEach(function (e, i) {
+          if (e.kind === 'missing') return;
+          if (e.toIndex === null || e.toIndex === undefined || e.toIndex < 0 || !known[e.toIndex]) return;
+          (out[e.fromIndex] = out[e.fromIndex] || []).push(i);
+          (inn[e.toIndex] = inn[e.toIndex] || []).push(i);
+        });
+        //边的“主线程度”，越小越主线（顺读/跳转 > 选项 > 判定档 > 条件分支）
+        function score(e) {
+          if (e.fallthrough) return 0;
+          var f = String(e.field || '');
+          if (f.indexOf('option:') === 0) return 3;
+          if (e.tier) return 4;
+          if (f.indexOf('link:') === 0) return 5;
+          return 1;
+        }
+        var nodes = {}, edgeSet = {}, fanSet = {};
+        nodes[sel] = true;
+        //① 往回走：从选中节点一路走到开头（每步只取最主线的一条入边）
+        var cur = sel, guard = 0;
+        while (guard++ < 500) {
+          var cand = (inn[cur] || []).slice();
+          if (!cand.length) break;
+          cand.sort(function (a, b) { return score(edges[a]) - score(edges[b]); });
+          var pickIn = cand[0];
+          var from = edges[pickIn].fromIndex;
+          if (from === null || from === undefined || from < 0 || !known[from] || nodes[from]) break;
+          edgeSet[pickIn] = true;
+          nodes[from] = true;
+          cur = from;
+        }
+        //② 往前看：顺着主线继续；遇到多出边的分叉就停（分叉用括号表达）
+        cur = sel; guard = 0;
+        while (guard++ < 500) {
+          var outs = (out[cur] || []).slice();
+          if (!outs.length) break;
+          var best = -1, bestScore = 99;
+          outs.forEach(function (ei) {
+            var s = score(edges[ei]);
+            if (s < bestScore) { bestScore = s; best = ei; }
+          });
+          var pickOut = -1;
+          if (outs.length === 1) pickOut = outs[0];
+          else if (best >= 0 && bestScore <= 2) pickOut = best;
+          if (pickOut < 0) break;
+          var to = edges[pickOut].toIndex;
+          if (to === null || to === undefined || to < 0 || !known[to] || nodes[to]) break;
+          edgeSet[pickOut] = true;
+          nodes[to] = true;
+          cur = to;
+        }
+        //③ 选中节点自己就是分叉点：把它这一排直接分支也算进链条（括号一起高亮）
+        if (out[sel] && out[sel].length >= 2) {
+          out[sel].forEach(function (ei) {
+            edgeSet[ei] = true;
+            var to2 = edges[ei].toIndex;
+            if (to2 >= 0 && known[to2]) nodes[to2] = true;
+          });
+        }
+        fans.forEach(function (f, fi) { if (f && nodes[f.parent]) fanSet[fi] = true; });
+        return { nodes: nodes, edges: edgeSet, fans: fanSet, size: Object.keys(nodes).length };
       }
     },
     watch: {
@@ -122,8 +249,8 @@
           //换了剧情文件（数组是新对象）就把画布位置归零，免得一打开就是空白
           if (list !== this.lastNodes) {
             this.lastNodes = list;
-            //新文件：重新按整张图缩放到刚好放得下（同时居中）；关掉自动缩放时退回原点
-            if (this.autoZoom) this.$nextTick ? this.$nextTick(this.fit) : this.fit();
+            //换文件：恢复这个文件上次看的位置；第一次打开就按宽度适配（保证卡片可读）
+            if (this.autoZoom) this.$nextTick ? this.$nextTick(this.applyAutoView) : this.applyAutoView();
             else this.pan = { x: 0, y: 0 };
           }
           if (this.selectedIndex >= (list || []).length) this.selectedIndex = -1;
@@ -134,10 +261,10 @@
       window.addEventListener('keydown', this.onKeyDown, true);
       window.addEventListener('mousedown', this.onWindowMouseDown, true);
       window.addEventListener('resize', this.onViewportResize);
-      //第一次进来：先量一遍卡片真实高度，再整张图缩放到刚好放得下
+      //第一次进来：先量一遍卡片真实高度，再按宽度适配（长剧情也能读，不压成细线）
       var self = this;
-      if (this.$nextTick) this.$nextTick(function () { self.measureCards(); self.fit(); });
-      else { this.measureCards(); this.fit(); }
+      if (this.$nextTick) this.$nextTick(function () { self.measureCards(); self.applyAutoView(); });
+      else { this.measureCards(); this.applyAutoView(); }
       //等字体加载完再量一次：字体回退时行高/折行会变，卡片高度也会跟着变
       if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {
@@ -147,10 +274,10 @@
       //视口尺寸变了（切到「节点」页签 / 打开抽屉让位 / 拉窗口）就重新适应并居中
       if (typeof ResizeObserver !== 'undefined' && this.$refs && this.$refs.scroll) {
         this.observer = new ResizeObserver(function () {
-          //从隐藏页签切回来时视口才有尺寸：先补量一次卡片高度，再适应
+          //从隐藏页签切回来时视口才有尺寸：先补量一次卡片高度，再按宽度适配
           self.measureDirty = true;
           self.measureCards();
-          if (self.autoZoom) self.fit();
+          if (self.autoZoom) self.applyAutoView();
         });
         this.observer.observe(this.$refs.scroll);
       }
@@ -334,6 +461,7 @@
         this.panning = null;
         window.removeEventListener('pointermove', this.onPanMove, true);
         window.removeEventListener('pointerup', this.onPanUp, true);
+        this.saveViewport();
       },
       onDragUp: function () {
         if (this.drag && this.drag.moved) this.suppressClick = true;
@@ -423,10 +551,12 @@
       zoomIn: function () {
         this.autoZoom = false;
         this.zoom = Math.min(ZOOM_MAX, Math.round((this.zoom + 0.1) * 100) / 100);
+        this.saveViewport();
       },
       zoomOut: function () {
         this.autoZoom = false;
         this.zoom = Math.max(ZOOM_MIN, Math.round((this.zoom - 0.1) * 100) / 100);
+        this.saveViewport();
       },
       resetZoom: function () {
         this.autoZoom = false;
@@ -437,8 +567,7 @@
       fitToView: function () {
         this.autoZoom = true;
         this.fit();
-      },
-      removeSelected: function () {
+      },      removeSelected: function () {
         var node = this.selected;
         if (!node) return;
         this.selectedIndex = -1;
@@ -583,9 +712,91 @@
         this.heights = next;
         var self = this;
         this.$nextTick(function () {
-          //卡片变高后整张图也变高：自动缩放模式下重新适应一次
-          if (self.autoZoom) self.fit();
+          //卡片变高后整张图也变高：自动缩放模式下重新按宽度适配一次
+          if (self.autoZoom) self.applyAutoView();
         });
+      },
+      //读这个文件上次的视口（缩放/平移）；没存过或存坏了返回 null
+      readViewport: function () {
+        try {
+          var raw = window.localStorage.getItem('panel.view.' + (this.viewKey || 'default'));
+          if (!raw) return null;
+          var v = JSON.parse(raw);
+          if (!v || typeof v.zoom !== 'number' || !v.pan || typeof v.pan.x !== 'number' || typeof v.pan.y !== 'number') return null;
+          return v;
+        } catch (err) {
+          return null;
+        }
+      },
+      //把当前视口记下来（150ms 去抖，拖动/缩放时不会写爆 localStorage）
+      saveViewport: function () {
+        var self = this;
+        if (this._viewTimer) window.clearTimeout(this._viewTimer);
+        this._viewTimer = window.setTimeout(function () {
+          self._viewTimer = null;
+          try {
+            window.localStorage.setItem('panel.view.' + (self.viewKey || 'default'), JSON.stringify({
+              zoom: self.zoom,
+              pan: { x: Math.round(self.pan.x), y: Math.round(self.pan.y) }
+            }));
+          } catch (err) { /* 隐私模式/写满：记不住就算了，不影响使用 */ }
+        }, 150);
+      },
+      //打开文件时的默认视图：恢复上次看的位置；第一次打开就按宽度适配（卡片可读，往下滚着读）
+      applyAutoView: function () {
+        var saved = this.readViewport();
+        if (saved) {
+          this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, saved.zoom));
+          this.pan = { x: Math.round(saved.pan.x), y: Math.round(saved.pan.y) };
+          this.autoZoom = false;
+          return;
+        }
+        this.fitWidth();
+      },
+      //按宽度适配：只保证横向刚好放得下（卡片文字可读），纵向交给滚动；
+      //这样 46 个节点、30 多层的剧情也不会一打开就被压成一根 14% 的细线
+      fitWidth: function () {
+        var box = this.$refs && this.$refs.scroll ? this.$refs.scroll : null;
+        var viewW = box ? box.clientWidth : 0;
+        var bounds = this.contentBounds ? this.contentBounds() : {
+          x: 0, y: 0,
+          w: Number(this.chart && this.chart.width) || 0,
+          h: Number(this.chart && this.chart.height) || 0
+        };
+        if (!viewW || !bounds.w) {
+          var chart = this.chart;
+          this.zoom = chart && typeof chart.autoZoom === 'number' ? Math.max(0.35, chart.autoZoom) : 1;
+          this.pan = { x: 0, y: 0 };
+          return;
+        }
+        var pad = 24;
+        var z = (viewW - pad * 2) / bounds.w;
+        //不超过 100%：窄图别为了填满宽度把卡片放得过大；缩到放得下为止
+        this.zoom = Math.max(ZOOM_MIN, Math.min(1, Math.floor(z * 100) / 100));
+        //贴左上角（留 24px），长图往下滚才能顺着读
+        this.pan = {
+          x: Math.round(pad - bounds.x * this.zoom),
+          y: Math.round(pad - bounds.y * this.zoom)
+        };
+        this.saveViewport();
+      },
+      //点迷你地图：把视口中心挪到点击的位置
+      onMinimapClick: function (ev) {
+        var mm = this.minimap;
+        var box = this.$refs && this.$refs.scroll ? this.$refs.scroll : null;
+        if (!mm || !mm.width || !box) return;
+        var rect = ev.currentTarget.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var bounds = mm.bounds;
+        var cx = bounds.x + (mx - mm.offsetX) / mm.scale;
+        var cy = bounds.y + (my - mm.offsetY) / mm.scale;
+        this.autoZoom = false;
+        this.pan = {
+          x: Math.round(box.clientWidth / 2 - cx * this.zoom),
+          y: Math.round(box.clientHeight / 2 - cy * this.zoom)
+        };
+        this.saveViewport();
       },
       //整张图缩放到刚好放进视口：按真实内容边界算（几乎包裹所有元素），
       //图大时能一直缩到 0.05，拖到负坐标的部分也能一起框进来
@@ -615,6 +826,7 @@
           x: Math.round((viewW - bounds.w * this.zoom) / 2 - bounds.x * this.zoom),
           y: Math.round((viewH - bounds.h * this.zoom) / 2 - bounds.y * this.zoom)
         };
+        this.saveViewport();
       },
       //滚轮：直接缩放（默认），不用按住 Ctrl
       onWheel: function (ev) {
@@ -624,6 +836,7 @@
         this.autoZoom = false;
         var step = ev.deltaY > 0 ? -0.1 : 0.1;
         this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((this.zoom + step) * 100) / 100));
+        this.saveViewport();
       },
       //窗口高度变了：先更新画布高度（会带动 ResizeObserver 重新适应），量不到尺寸时手动补一次
       onViewportResize: function () {
@@ -632,8 +845,8 @@
         this.viewportHeight = h;
         var self = this;
         if (typeof ResizeObserver === 'undefined' && this.autoZoom) {
-          if (this.$nextTick) this.$nextTick(function () { self.fit(); });
-          else this.fit();
+          if (this.$nextTick) this.$nextTick(function () { self.applyAutoView(); });
+          else this.applyAutoView();
         }
       },
       //搜索节点：按 nodeID / 说话人 / 正文找，命中了就选中第一条并把它挪到视野里
@@ -688,6 +901,16 @@
       },
       isHit: function (item) {
         return this.hits.indexOf(item.index) !== -1;
+      },
+      //选中节点所在剧情链条上的节点 / 连接线 / 扇出括号（见 computed chain）
+      isChainNode: function (item) {
+        return !!(this.chain && item && this.chain.nodes[item.index]);
+      },
+      isChainEdge: function (index) {
+        return !!(this.chain && this.chain.edges[index]);
+      },
+      isChainFan: function (index) {
+        return !!(this.chain && this.chain.fans[index]);
       },
       //卡片上的正文：整段都画出来（不截断），卡片高度由排版按行数算，长文自己长高
       preview: function (node) {
@@ -749,9 +972,9 @@
       }
     },
     template:
-      '<div class="sg" :class="{ \'has-drawer\': !!selected }">' +
+      '<div class="sg" :class="{ \'has-drawer\': !!selected, \'low-zoom\': lowZoom, \'has-chain\': !!chain }">' +
         '<div class="sg-bar">' +
-          '<span class="muted">点卡片在右边抽屉里编辑，按住卡片能拖动位置，中键拖动画布，滚轮缩放，箭头就是剧情走向（虚线 = 跳去别的剧情文件 / 填错的目标）</span>' +
+          '<span class="muted">点卡片在右边抽屉里编辑，按住卡片能拖动位置，中键拖动画布，滚轮缩放，箭头就是剧情走向（虚线 = 跳去别的剧情文件 / 填错的目标）；选中一张卡会高亮它所在的整条剧情链</span>' +
           '<span class="sg-actions">' +
             '<span class="sg-search">' +
               '<input v-model="search" placeholder="搜索节点 #ID/角色/正文" @input="runSearch" @keydown.enter.prevent="nextHit" @keydown.esc.prevent="clearSearch">' +
@@ -784,11 +1007,13 @@
                     '<path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8a8a"></path>' +
                   '</marker>' +
                 '</defs>' +
-                '<path v-for="(e, i) in chart.edges" :key="i" :d="e.path" class="sg-edge" :class="[\'sg-edge-\' + e.kind, e.fallthrough ? \'sg-edge-fall\' : \'\', e.condition ? \'sg-edge-cond\' : \'\', String(e.field || \'\').indexOf(\'option:\') === 0 ? \'sg-edge-option\' : \'\']" marker-end="url(#sg-arrow)" @contextmenu.prevent.stop="onEdgeMenu(e, $event)"></path>' +
+                '<path v-for="(f, i) in chart.fans" :key="\'fan\' + i" :d="f.path" class="sg-fan" :class="[\'sg-fan-\' + f.kind, isChainFan(i) ? \'chain\' : \'\']"></path>' +
+                '<path v-for="(e, i) in chart.edges" :key="i" :d="e.path" class="sg-edge" :class="[\'sg-edge-\' + e.kind, e.fallthrough ? \'sg-edge-fall\' : \'\', e.condition ? \'sg-edge-cond\' : \'\', String(e.field || \'\').indexOf(\'option:\') === 0 ? \'sg-edge-option\' : \'\', e.tier ? \'sg-edge-tier\' : \'\', String(e.field || \'\').indexOf(\'link:\') === 0 ? \'sg-edge-link\' : \'\', isChainEdge(i) ? \'chain\' : \'\']" marker-end="url(#sg-arrow)" @contextmenu.prevent.stop="onEdgeMenu(e, $event)"></path>' +
               '</svg>' +
-              '<div v-for="(e, i) in chart.edges" :key="\'l\' + i" class="sg-edge-label" :class="[\'sg-label-\' + e.kind, e.condition ? \'sg-label-cond\' : \'\', String(e.field || \'\').indexOf(\'option:\') === 0 ? \'sg-label-option\' : \'\']" :style="{ left: e.labelX + \'px\', top: e.labelY + \'px\' }">{{ e.label }}</div>' +
+              '<div v-for="(e, i) in chart.edges" :key="\'l\' + i" class="sg-edge-label" :class="[\'sg-label-\' + e.kind, e.condition ? \'sg-label-cond\' : \'\', String(e.field || \'\').indexOf(\'option:\') === 0 ? \'sg-label-option\' : \'\', e.tier ? \'sg-label-tier\' : \'\', String(e.field || \'\').indexOf(\'link:\') === 0 ? \'sg-label-link\' : \'\', isChainEdge(i) ? \'chain\' : \'\']" :style="{ left: e.labelX + \'px\', top: e.labelY + \'px\' }">{{ e.label }}</div>' +
+              '<div v-for="(f, i) in chart.fans" :key="\'fl\' + i" class="sg-fan-label" :class="[\'sg-fan-\' + f.kind, isChainFan(i) ? \'chain\' : \'\']" :style="{ left: f.labelX + \'px\', top: f.labelY + \'px\' }">{{ f.label }}</div>' +
               '<template v-for="it in chart.items" :key="\'grp\' + it.index">' +
-                '<div v-if="it.group" class="sg-group" :class="{ sel: selectedIndex === it.index }" :style="groupStyle(it)" :data-count="it.ruleCount">' +
+                '<div v-if="it.group" class="sg-group" :class="{ sel: selectedIndex === it.index, chain: isChainNode(it) }" :style="groupStyle(it)" :data-count="it.ruleCount">' +
                   '<div v-for="(rb, ri) in it.rules" :key="ri" class="sg-rule" :style="ruleBoxStyle(it, rb)" :title="ruleTitleOf(it.node, ri)" @click.stop="onCardClick(it)" @pointerdown.stop>' +
                     '<span class="sg-rule-order">{{ ri + 1 }}</span>' +
                     '<span class="sg-rule-chips">{{ ruleChips(it.node, ri) }}</span>' +
@@ -796,7 +1021,7 @@
                   '</div>' +
                 '</div>' +
               '</template>' +
-              '<div v-for="it in chart.items" :key="it.index" class="sg-card" :title="cardTitle(it.node)" :class="{ sel: selectedIndex === it.index, encounter: !!(it.node && it.node.check), orphan: it.orphan, linkable: !!linkingFrom, linking: !!linkingFrom && linkingFrom === it.node, manual: it.manual, dragging: !!drag && drag.nodeID === it.nodeID && drag.moved, hit: isHit(it) }" :style="cardStyle(it)" :data-index="it.index" @click="onCardClick(it)" @pointerdown="onCardDown(it, $event)" @contextmenu.prevent.stop="onNodeMenu(it, $event)">' +
+              '<div v-for="it in chart.items" :key="it.index" class="sg-card" :title="cardTitle(it.node)" :class="{ sel: selectedIndex === it.index, chain: isChainNode(it), encounter: !!(it.node && it.node.check), orphan: it.orphan, linkable: !!linkingFrom, linking: !!linkingFrom && linkingFrom === it.node, manual: it.manual, dragging: !!drag && drag.nodeID === it.nodeID && drag.moved, hit: isHit(it) }" :style="cardStyle(it)" :data-index="it.index" @click="onCardClick(it)" @pointerdown="onCardDown(it, $event)" @contextmenu.prevent.stop="onNodeMenu(it, $event)">' +
                 '<div class="sg-card-head">' +
                   '<span class="sg-id">#{{ it.nodeID === null ? \'?\' : it.nodeID }}</span>' +
                   '<span class="sg-name">{{ (it.node && it.node.characterName) || \'旁白\' }}</span>' +
@@ -809,6 +1034,13 @@
               '<div v-for="(g, gi) in chart.ghosts" :key="\'g\' + gi" class="sg-ghost" :class="\'sg-ghost-\' + g.kind" :style="{ left: g.x + \'px\', top: g.y + \'px\' }" @contextmenu.prevent.stop>{{ g.label }}</div>' +
             '</div>' +
           '</div>' +
+        '</div>' +
+        '<div v-if="minimap && minimap.width" class="sg-minimap" @click="onMinimapClick" title="迷你地图：点一下把视口挪过去">' +
+          '<svg :width="minimap.width" :height="minimap.height">' +
+            '<rect v-for="(r, i) in minimap.items" :key="\'mm\' + i" class="mm-item" :x="r.x" :y="r.y" :width="r.w" :height="r.h"></rect>' +
+            '<rect v-for="(r, i) in minimap.ghosts" :key="\'mg\' + i" class="mm-ghost" :x="r.x" :y="r.y" :width="r.w" :height="r.h"></rect>' +
+            '<rect v-if="minimap.view" class="mm-view" :x="minimap.view.x" :y="minimap.view.y" :width="minimap.view.w" :height="minimap.view.h"></rect>' +
+          '</svg>' +
         '</div>' +
         '<div v-if="selected" class="sg-drawer">' +
           '<div class="sg-drawer-head">' +
