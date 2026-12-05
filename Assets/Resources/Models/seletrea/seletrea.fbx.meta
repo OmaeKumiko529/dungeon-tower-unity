@@ -1,0 +1,1224 @@
+fileFormatVersion: 2
+guid: c1051073f0adafb4b80f4470a826cb60
+ModelImporter:
+  serializedVersion: 24501
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_100_material
+    second: {fileID: 2100000, guid: 43a81ebf68861d2418893b2c40fb3c4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_101_material
+    second: {fileID: 2100000, guid: ff7652579a717d44aa2909427fa45b5a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_104_material
+    second: {fileID: 2100000, guid: 42379240fe96b41479c37ad0b1277cca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_105_material
+    second: {fileID: 2100000, guid: 1b81804556e7dce489efc71bc7ca6a84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_106_material
+    second: {fileID: 2100000, guid: 93cdbe37644ee1d469cbb0ba4c463912, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_107_material
+    second: {fileID: 2100000, guid: c6df4dc5ab76cfc4c8228e65d3b1dab9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_109_material
+    second: {fileID: 2100000, guid: 3600c0307fcfeca4a838ab5a30da9b3f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_110_material
+    second: {fileID: 2100000, guid: 3f827c96bb63b5e41b4d75d08b5b029e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_111_material
+    second: {fileID: 2100000, guid: 3720ced3a6273af438cf11c26fad5ffa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_112_material
+    second: {fileID: 2100000, guid: d826a870f5cae5540aad809c1c89e0ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_114_material
+    second: {fileID: 2100000, guid: da72eeb10b6c4f0459f9018bf78f32cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_115_material
+    second: {fileID: 2100000, guid: 3731bca9ecbd22e47aa1138401581aad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_116_material
+    second: {fileID: 2100000, guid: 6a7ad437ddc5e2d4eabcb8287fe9c125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_117_material
+    second: {fileID: 2100000, guid: ba87cf8a1c2231c47b5d71863de1869f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_118_material
+    second: {fileID: 2100000, guid: 7410bd574e3334245a88d4a39f949f53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_119_material
+    second: {fileID: 2100000, guid: 10d7045a5e107154ca55f5f56188761a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_11_material
+    second: {fileID: 2100000, guid: a2c6580b7573cfa42962c6494391b398, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_120_material
+    second: {fileID: 2100000, guid: bc482b3526832444099dac7fc2cb56ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_122_material
+    second: {fileID: 2100000, guid: f3f0e1903369e444cbdac2734eec544e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_123_material
+    second: {fileID: 2100000, guid: bb879f8ef87047d4490aa83f43fb5baf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_125_material
+    second: {fileID: 2100000, guid: a3f9b6777f780ee44a9e76a2c5102c16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_126_material
+    second: {fileID: 2100000, guid: 29f46a1de76f43646afb2b8871a4ece1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_127_material
+    second: {fileID: 2100000, guid: 8389c7aa125d7d04ca58cbbe9081c375, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_128_material
+    second: {fileID: 2100000, guid: 5c2ca3a437e67844a8580cef6d39478e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_129_material
+    second: {fileID: 2100000, guid: 97f9f895eddaa57439ba03e336b98af2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_130_material
+    second: {fileID: 2100000, guid: 06722a90fed10c64f97b1f98b88baf10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_131_material
+    second: {fileID: 2100000, guid: fa7ad9c5a705e8744b2611dd5a8f76f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_132_material
+    second: {fileID: 2100000, guid: d07e2721cf54d7e4e8203f3136b5bec4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_133_material
+    second: {fileID: 2100000, guid: ab3f120677dfc144d8fb76432070a113, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_134_material
+    second: {fileID: 2100000, guid: 857366b4673bcec4d851f0f678fd5ef3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_135_material
+    second: {fileID: 2100000, guid: 43056e98e44507a44b299b29182ac947, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_137_material
+    second: {fileID: 2100000, guid: 627d15d99e7e8d640857b935d21be517, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_138_material
+    second: {fileID: 2100000, guid: 2f8111229326f184bb90698ee91f8491, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_139_material
+    second: {fileID: 2100000, guid: 54641230cc2f1bc4ca9472954eb1c264, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_140_material
+    second: {fileID: 2100000, guid: dc03f20f455a34643a7e23f6e12fbaaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_141_material
+    second: {fileID: 2100000, guid: 34277ae2657ca734ab9efee8937164a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_142_material
+    second: {fileID: 2100000, guid: 0d2b86e3106baad4996fbb551148da65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_143_material
+    second: {fileID: 2100000, guid: aed44814b8f984e44ad56a2e63b779cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_144_material
+    second: {fileID: 2100000, guid: d7cee9d6dabbeba42a220d6f4a0c3fd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_145_material
+    second: {fileID: 2100000, guid: 2338d4df628883743a6d9142159c31ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_146_material
+    second: {fileID: 2100000, guid: eb6b4aba5a2e7de479015e970bca48d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_147_material
+    second: {fileID: 2100000, guid: d36aa5c3ae3a065498f75f1679e9771d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_148_material
+    second: {fileID: 2100000, guid: 731905f2265eb5c42b7e985fc4a4f129, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_150_material
+    second: {fileID: 2100000, guid: 6b15730cfeef9de4999734b98e8aa5ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_151_material
+    second: {fileID: 2100000, guid: 6e4747c4e37034840aed241c2ea3dc08, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_152_material
+    second: {fileID: 2100000, guid: 81ab00a5a2eb6674291c80460117fc24, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_154_material
+    second: {fileID: 2100000, guid: 1f205aeeda21da5409a2dce35c220d1f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_155_material
+    second: {fileID: 2100000, guid: 5b811064c792c6e419dc042c4f6563c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_156_material
+    second: {fileID: 2100000, guid: 992435cfb6e62be448c285d3aa0626ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_157_material
+    second: {fileID: 2100000, guid: 8cf54b92a32bbe74a97ba82946a222ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_158_material
+    second: {fileID: 2100000, guid: da31602424e2d1a48b108729fa6af39b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_159_material
+    second: {fileID: 2100000, guid: 7aa2025f4e30f1941807ff01145de42c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_15_material
+    second: {fileID: 2100000, guid: 651f92c4a66846a4c9ad4149f86863f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_161_material
+    second: {fileID: 2100000, guid: 20e47b43102b0f6499ffa69e3ddeb19e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_162_material
+    second: {fileID: 2100000, guid: 65be09f22805d8c45a00f6f5f12cab94, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_164_material
+    second: {fileID: 2100000, guid: dcc92ca156749c245a16e3ac0b84993f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_165_material
+    second: {fileID: 2100000, guid: f7445205eace88845bd7e5d139a70d20, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_166_material
+    second: {fileID: 2100000, guid: 1c55e2d280cc1074290f4f494f02110d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_167_material
+    second: {fileID: 2100000, guid: ccaeb31669e8c1a48a619f99badf46a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_168_material
+    second: {fileID: 2100000, guid: d13d93036e57a2f479574eec6aaa3bdc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_169_material
+    second: {fileID: 2100000, guid: 1adb770fea3e94d41bde956631900218, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_170_material
+    second: {fileID: 2100000, guid: 73f87654d946bf142a32d8b3730a2bf3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_171_material
+    second: {fileID: 2100000, guid: e83aed678ba2f164394f28415a980213, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_174_material
+    second: {fileID: 2100000, guid: 332018bc1f074e04e858c9ce2e2078b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_175_material
+    second: {fileID: 2100000, guid: 331b8950f1ab85e48bec3d65fc9d65fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_176_material
+    second: {fileID: 2100000, guid: c0540e1e5bcc2f9409ab03259625730d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_177_material
+    second: {fileID: 2100000, guid: c469d584aca652344bdd4d062fafd385, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_178_material
+    second: {fileID: 2100000, guid: fdc4dd10d16894c43bda216215a67da5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_17_material
+    second: {fileID: 2100000, guid: f5d1e77643a63084aa211115904cf976, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_182_material
+    second: {fileID: 2100000, guid: d140dc3b7fa9d4d4b8ec59e7c4609f31, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_186_material
+    second: {fileID: 2100000, guid: 6c6586e1defbe964d912fd41e5dad237, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_187_material
+    second: {fileID: 2100000, guid: 29d9a12c17fcfbf4fbcfe326fdc99de8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_188_material
+    second: {fileID: 2100000, guid: e6e4542abec6c4b4eac2dad25ea43efc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_189_material
+    second: {fileID: 2100000, guid: 6344449b97fa0654fb5d0cf477e9c9d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_190_material
+    second: {fileID: 2100000, guid: d6f3d2f3eebba7345aa371e8701eeb30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_192_material
+    second: {fileID: 2100000, guid: faf81f3407dd689459425be0ef6e514a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_193_material
+    second: {fileID: 2100000, guid: 1d344bca81b609342ac6a0adcef6fadc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_194_material
+    second: {fileID: 2100000, guid: 77048b6587b94634d8ae893c21f03b38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_195_material
+    second: {fileID: 2100000, guid: 832885e59894f1d4d8b504aa6f0a4165, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_196_material
+    second: {fileID: 2100000, guid: 405272c236a32d44a8e18e755b570ed8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_20_material
+    second: {fileID: 2100000, guid: cf98e5d66363af94d917879f0b017127, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_23_material
+    second: {fileID: 2100000, guid: c7944788d5f4532409e6ef1fcdae87ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_34_material
+    second: {fileID: 2100000, guid: 22d5938f7008ab04383af6078408a934, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_36_material
+    second: {fileID: 2100000, guid: c80231dce0cd3de48aada8a911441424, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_38_material
+    second: {fileID: 2100000, guid: 0ac8da9abd5fcc8428fdd4c6c9308cbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_3_material
+    second: {fileID: 2100000, guid: 2ca82d63591bf8a488604ac227ef2976, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_41_material
+    second: {fileID: 2100000, guid: 893fbc815141a7d41bc174740b2ce69f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_43_material
+    second: {fileID: 2100000, guid: 035bdc68e6b79504ea06c40437fd52dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_44_material
+    second: {fileID: 2100000, guid: 9a94fb23b67371e44ba5c4308548c87b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_45_material
+    second: {fileID: 2100000, guid: f2d829ee6374605488c5764250104b13, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_48_material
+    second: {fileID: 2100000, guid: 5561e280267be7f44bfcb827d6993873, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_54_material
+    second: {fileID: 2100000, guid: a1c7fb53548fe3f4dbfb63b00209e700, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_56_material
+    second: {fileID: 2100000, guid: ade140b37e3900048a56a6ec113457f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_60_material
+    second: {fileID: 2100000, guid: 25cdc70e1c589fc40aa8830e72825884, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_62_material
+    second: {fileID: 2100000, guid: b197acac1055a0242987c9036cff2e53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_64_material
+    second: {fileID: 2100000, guid: 1ae9062833710a545b492ca79682a7a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_70_material
+    second: {fileID: 2100000, guid: 1a204fc65dcd24843839ebe3c38f0d0f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_71_material
+    second: {fileID: 2100000, guid: 2da644e886d518b4a91e5a7479ba4f1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_73_material
+    second: {fileID: 2100000, guid: fc816b6c3413c114caf8aa84851de8de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_75_material
+    second: {fileID: 2100000, guid: 62d25c47172fd1245955cfb752fd8707, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_80_material
+    second: {fileID: 2100000, guid: 88fb904706870a64491821387bf88a72, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_82_material
+    second: {fileID: 2100000, guid: 4279ae6e09515e143bf46ada533de51a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_85_material
+    second: {fileID: 2100000, guid: b8e67239bb981874fac0690cd5e3af6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_88_material
+    second: {fileID: 2100000, guid: 833da39c37b558743aa680c1c8049a02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_89_material
+    second: {fileID: 2100000, guid: 01b2bfe910f6520489ef4f62c10300db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_90_material
+    second: {fileID: 2100000, guid: 2aff42221ed3ce040b2a0630aab05dee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_91_material
+    second: {fileID: 2100000, guid: e36328e9babd1a7449b96cf90cf94c1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_93_material
+    second: {fileID: 2100000, guid: 112e0c12c628fdc4493dcded1f0e4b69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_96_material
+    second: {fileID: 2100000, guid: 5411665c714426b4f990c36b76f5d169, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_97_material
+    second: {fileID: 2100000, guid: 326b24e91825ba547a1dad8fe3219f71, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_part_98_material
+    second: {fileID: 2100000, guid: 17f611f8517a0fa49bcd42e9e920cc0e, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_100_basecolor
+    second: {fileID: 2800000, guid: fb00e9fb90207594aa7a29be79defd5e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_101_basecolor
+    second: {fileID: 2800000, guid: 94d3883e2e8c6e8419a2080a31104c44, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_104_basecolor
+    second: {fileID: 2800000, guid: a135be017d6083e4b8de22e3d04839a6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_105_basecolor
+    second: {fileID: 2800000, guid: 29491fd5f90f8d146b16511a4effe51c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_106_basecolor
+    second: {fileID: 2800000, guid: 6f374dffb88675a41bb199210365547a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_107_basecolor
+    second: {fileID: 2800000, guid: a870ac46d0fac594cab1840fad9cf397, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_109_basecolor
+    second: {fileID: 2800000, guid: 741b284a0b5510946a2f4eba17ba7531, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_110_basecolor
+    second: {fileID: 2800000, guid: 2e991dd700f34474a9e57921c3f79a78, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_111_basecolor
+    second: {fileID: 2800000, guid: 9c7d916204455564889021e2bb1322bf, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_112_basecolor
+    second: {fileID: 2800000, guid: 24a4f3b1738251c40bab920262e7ab7a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_114_basecolor
+    second: {fileID: 2800000, guid: ad83c611a1a0ae9459b79a9fc7ccfe3d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_115_basecolor
+    second: {fileID: 2800000, guid: ea57cc7f47534f647937a3ecb110cf25, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_116_basecolor
+    second: {fileID: 2800000, guid: 700d1e6ae2dd2c34e9af0632bb877fdc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_117_basecolor
+    second: {fileID: 2800000, guid: daa942c7cab205046923b16f376da4cc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_118_basecolor
+    second: {fileID: 2800000, guid: 2a473fd9b516fe44f9645c6de32e5de5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_119_basecolor
+    second: {fileID: 2800000, guid: 73993a2caedf0474b823374c3c794779, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_11_basecolor
+    second: {fileID: 2800000, guid: a029f0de98517364fbd8b5c9433a8aef, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_120_basecolor
+    second: {fileID: 2800000, guid: c685522a5c69c9e40b7b997a86257cc5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_122_basecolor
+    second: {fileID: 2800000, guid: dacdd0ed0ae7df64589a218f511215bb, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_123_basecolor
+    second: {fileID: 2800000, guid: 236b0b4c9814f3241a84d933928a16b6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_125_basecolor
+    second: {fileID: 2800000, guid: fb23350aa298fd643a611231101562be, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_126_basecolor
+    second: {fileID: 2800000, guid: ec0cb60eee9de5440aebc3a5b19a5b81, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_127_basecolor
+    second: {fileID: 2800000, guid: 5c73592af0771c54eb4f3aff8f427df7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_128_basecolor
+    second: {fileID: 2800000, guid: 0cc79ed416b076f4998c98c8a44d1019, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_129_basecolor
+    second: {fileID: 2800000, guid: d7804e17047ba9b429c39b45a645f9d4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_130_basecolor
+    second: {fileID: 2800000, guid: 18d12949f50148148989b18284c33827, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_131_basecolor
+    second: {fileID: 2800000, guid: fb446b1782bbdcb45b8ab6d1690922f8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_132_basecolor
+    second: {fileID: 2800000, guid: 6333d98364eef824bba34b0738b6238d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_133_basecolor
+    second: {fileID: 2800000, guid: 3462f9d5aee6e6b469e5afd79ad2e262, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_134_basecolor
+    second: {fileID: 2800000, guid: 7ceba9d7c20b3b14fa56aa2d0eaa2de4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_135_basecolor
+    second: {fileID: 2800000, guid: c8ed535dd668e4641953cea770cfbb6d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_137_basecolor
+    second: {fileID: 2800000, guid: 59bc70c5bd5bc52418391cff313d9e77, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_138_basecolor
+    second: {fileID: 2800000, guid: 067e2814f1489a747b759b2b01b1dd5e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_139_basecolor
+    second: {fileID: 2800000, guid: dbaa1b4892df97246af218f73fbf34d6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_140_basecolor
+    second: {fileID: 2800000, guid: 63011e79b7ec65c479fe3236b596db97, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_141_basecolor
+    second: {fileID: 2800000, guid: 96a86e55d10269a4c94858ba2626fdfb, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_142_basecolor
+    second: {fileID: 2800000, guid: 711437e1c42bc9c46b8988601c0ce78d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_143_basecolor
+    second: {fileID: 2800000, guid: b32d62df6d92d7540bbb228f14cd957b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_144_basecolor
+    second: {fileID: 2800000, guid: 7b0528b0c93f06049b9535c9a644c6b1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_145_basecolor
+    second: {fileID: 2800000, guid: 63de31f26ee360a4d958f648836bbbe5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_146_basecolor
+    second: {fileID: 2800000, guid: decea1cdb4f860a45bf1e4d9f7cb8d49, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_147_basecolor
+    second: {fileID: 2800000, guid: 476d9cf42bac87349934c69d3ea9ec20, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_148_basecolor
+    second: {fileID: 2800000, guid: 2af15ca7ecec16249a9f55d5fd61c2e3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_150_basecolor
+    second: {fileID: 2800000, guid: 7fa2337dc37998e45b285a011710f7bb, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_151_basecolor
+    second: {fileID: 2800000, guid: 772315cb41a45c4478d69f7404c6337d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_152_basecolor
+    second: {fileID: 2800000, guid: c096bf5b54445a84093937c98ba255a2, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_154_basecolor
+    second: {fileID: 2800000, guid: a1d3d687a1d465c40becf03f0b13766a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_155_basecolor
+    second: {fileID: 2800000, guid: d46270f6ff06fc74f8ea1ce54e34abdc, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_156_basecolor
+    second: {fileID: 2800000, guid: ed416c23e8604024a88abf85b6340a03, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_157_basecolor
+    second: {fileID: 2800000, guid: 7e878bc47d93f3043834825c8b378ebf, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_158_basecolor
+    second: {fileID: 2800000, guid: ace9e58bec746bb4bae9084279ecd32a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_159_basecolor
+    second: {fileID: 2800000, guid: 09ae0dbbbae4f124ba64912bec1fcbd0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_15_basecolor
+    second: {fileID: 2800000, guid: 06e0288c11fe38846ad9e79a88440773, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_161_basecolor
+    second: {fileID: 2800000, guid: 43d646c8fd098024c80d6966ef2aa3d5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_162_basecolor
+    second: {fileID: 2800000, guid: aa928ad6f8b727549913b3f9e5fcc49a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_164_basecolor
+    second: {fileID: 2800000, guid: 620e86799cf746a4c99e45e6bccf353a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_165_basecolor
+    second: {fileID: 2800000, guid: 6bcd7302dfbb424468dcaee5528ba5ac, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_166_basecolor
+    second: {fileID: 2800000, guid: 5c957f2db244a4646974b404929b5d93, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_167_basecolor
+    second: {fileID: 2800000, guid: 4e7d7c1c634a2814a97a84d80a5b99ad, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_168_basecolor
+    second: {fileID: 2800000, guid: b21f4693f411c7f438eb66f106dd2f36, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_169_basecolor
+    second: {fileID: 2800000, guid: 6168cb70ad24eca408f2659e1582c71d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_170_basecolor
+    second: {fileID: 2800000, guid: c502122a68a896d4ab4872f69d8c47ee, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_171_basecolor
+    second: {fileID: 2800000, guid: c51eaa4af14ae9946a1fb3ac5d685194, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_174_basecolor
+    second: {fileID: 2800000, guid: 38e582e8340cc4a4dbccebbb2af5d72e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_175_basecolor
+    second: {fileID: 2800000, guid: db3c087dd54bca144ab77f43f98a29d0, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_176_basecolor
+    second: {fileID: 2800000, guid: 54c3287a6d1068d4ca4cc389064a45e7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_177_basecolor
+    second: {fileID: 2800000, guid: 9fc171688c03cfb419efb49cd01df6c3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_178_basecolor
+    second: {fileID: 2800000, guid: c7729bcb94e09954aa80915ff78ae1a9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_17_basecolor
+    second: {fileID: 2800000, guid: f05ea98e4c4b3bd439ad508ac1634c20, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_182_basecolor
+    second: {fileID: 2800000, guid: a05316fa87fc7b941a21144d15efc87f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_186_basecolor
+    second: {fileID: 2800000, guid: 318051486b012ed46a133440682d6633, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_187_basecolor
+    second: {fileID: 2800000, guid: 9b93823ea1f206d44b4560beb7752f85, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_188_basecolor
+    second: {fileID: 2800000, guid: ac8441d4b2b67a6408111b9cb0086203, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_189_basecolor
+    second: {fileID: 2800000, guid: bdeea1de2f77cb24fa75aa29c06f9e5e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_190_basecolor
+    second: {fileID: 2800000, guid: 9232968de4418e1469c7c769457e73b6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_192_basecolor
+    second: {fileID: 2800000, guid: fb52597578549744184ee245223dd662, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_193_basecolor
+    second: {fileID: 2800000, guid: 48fd277bd7d32d84385eada984ca352f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_194_basecolor
+    second: {fileID: 2800000, guid: 9c16e5dc94d1b3947ad8d21aa3640108, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_195_basecolor
+    second: {fileID: 2800000, guid: ec6ac25e08493664e9c255bec4312918, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_196_basecolor
+    second: {fileID: 2800000, guid: e29087771febf5d49940037b03589d44, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_20_basecolor
+    second: {fileID: 2800000, guid: 734754baa68134f44937ee1582a5f617, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_23_basecolor
+    second: {fileID: 2800000, guid: e6636b8f76bd0154e88f3d3b70c939e4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_34_basecolor
+    second: {fileID: 2800000, guid: d3ec78d9dfd330c4c89e34e8f26e24c9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_36_basecolor
+    second: {fileID: 2800000, guid: 9d0f90ba04718dd4cb117f88db14422a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_38_basecolor
+    second: {fileID: 2800000, guid: 8c6d88216b23b664cabcbc1a666f8937, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_3_basecolor
+    second: {fileID: 2800000, guid: 0e23a7584d77cee4aba2760009f21c8e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_41_basecolor
+    second: {fileID: 2800000, guid: c8f6a16275eff074699fd317861a844f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_43_basecolor
+    second: {fileID: 2800000, guid: 880e766683810a84a9649cdec2af316c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_44_basecolor
+    second: {fileID: 2800000, guid: 6dfb8cc25c44e104994dbdb335fbc7f8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_45_basecolor
+    second: {fileID: 2800000, guid: 20b837adc50e1bc40a00f230b276d86e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_48_basecolor
+    second: {fileID: 2800000, guid: 34ea99ae9d8b4044abd573cf47fb5fc8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_54_basecolor
+    second: {fileID: 2800000, guid: 91531e852b0e35b478bf64b5c6e86a18, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_56_basecolor
+    second: {fileID: 2800000, guid: a92b8b8b893169745886d5bdcbe61dab, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_60_basecolor
+    second: {fileID: 2800000, guid: 5a4b6d5b2b3a43540b7f4aa522a038da, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_62_basecolor
+    second: {fileID: 2800000, guid: be44dc44d7809984586f6fe53aa9be27, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_64_basecolor
+    second: {fileID: 2800000, guid: 4e31b8b698a24304aaf4fba33a1c5fc4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_70_basecolor
+    second: {fileID: 2800000, guid: 785fca733936e7b49a266d3010fc7812, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_71_basecolor
+    second: {fileID: 2800000, guid: 6ef0d1cc7c31c6b4cadfe59ac662ed54, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_73_basecolor
+    second: {fileID: 2800000, guid: 1a976f71bed136648ad6bff978b6373e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_75_basecolor
+    second: {fileID: 2800000, guid: 1df467503e4d41040b428bb2be08644c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_80_basecolor
+    second: {fileID: 2800000, guid: 243f5a6ef5589034a8e980c1ad110302, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_82_basecolor
+    second: {fileID: 2800000, guid: 1effd099c23d9d448969d25ff7b049ba, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_85_basecolor
+    second: {fileID: 2800000, guid: a4f46c74269b39649abd8d2cc36099f9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_88_basecolor
+    second: {fileID: 2800000, guid: f955ad49478d222498ea5114bca03b62, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_89_basecolor
+    second: {fileID: 2800000, guid: bc807d3c1ab6ae74c9d1da5193bd9b6d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_90_basecolor
+    second: {fileID: 2800000, guid: 522ee392c42eff04f8346258372bcea9, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_91_basecolor
+    second: {fileID: 2800000, guid: 1f51ba0ecd831ff4a8ce9c02607a0b48, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_93_basecolor
+    second: {fileID: 2800000, guid: 97c509e3112328445b7fe38085ca4b1f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_96_basecolor
+    second: {fileID: 2800000, guid: a0bb2c8c290bea4478878b8293eb52a6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_97_basecolor
+    second: {fileID: 2800000, guid: d799204a3abffb3409f9b412690bfcba, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: seletrea_remake_tripo_part_98_basecolor
+    second: {fileID: 2800000, guid: 88718d40fc5ec5f418f9c28f9a558de8, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 2
+    materialSearch: 2
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,85 +1,120 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-//摄像机跟随：保持起始的相对位置，平滑跟在目标后面；滚轮沿视线推近/拉远视角
-//（测试场景用，正式场景可以换成 Cinemachine 之类的方案）
+/// <summary>
+/// 摄像机跟随：保持固定的视角方向，平滑跟随角色。
+/// 鼠标滚轮 / 手柄左右扳机可以拉近拉远，中键（或手柄右摇杆按下）恢复默认距离。
+/// </summary>
+[RequireComponent(typeof(Camera))]
 public class cameraFollow : MonoBehaviour
 {
-    [SerializeField] private Transform target;        //跟随目标，留空则自动找场景里的 playerController
-    [SerializeField] private float smoothTime = 0.15f; //跟随平滑时间，0 为瞬间跟随
+    [Header("跟随目标")]
+    [SerializeField] private Transform target;
+    [Tooltip("注视点在角色位置上的偏移，用于抬高镜头对准上半身")]
+    [SerializeField] private Vector3 targetOffset = new Vector3(0f, 0.55f, 0f);
+    [SerializeField] private float smoothTime = 0.15f;
 
-    [Header("滚轮缩放")]
-    [SerializeField] private float zoomStep = 0.6f;    //滚轮每一格拉近/推远的距离（想要更灵敏就调大）
-    [SerializeField] private float zoomSmoothSpeed = 10f; //缩放过渡速度，越大越跟手
-    [SerializeField] private float minDistance = 5f;   //最近能推到多近（太小会穿进模型）
-    [SerializeField] private float maxDistance = 20f;  //最远能拉到多远
-    [SerializeField] private float lastScroll;         //调试用：最近一次读到的滚轮原始值
+    [Header("缩放")]
+    [Tooltip("默认观察距离（进入播放模式时的镜头距离）")]
+    [SerializeField] private float defaultDistance = 5.5f;
+    [SerializeField] private float minDistance = 3.5f;
+    [SerializeField] private float maxDistance = 12f;
+    [Tooltip("鼠标滚轮每一格的缩放距离")]
+    [SerializeField] private float zoomStep = 0.6f;
+    [SerializeField] private float zoomSmoothSpeed = 10f;
+    [Tooltip("手柄扳机每秒缩放距离")]
+    [SerializeField] private float triggerZoomSpeed = 6f;
+    [SerializeField] private float triggerDeadzone = 0.08f;
+    [SerializeField] private float lastScroll;
 
-    [Header("手柄扳机缩放")]
-    [SerializeField] private float triggerZoomSpeed = 6f;  //扳机按到底时每秒拉近/推远的距离
-    [SerializeField] private float triggerDeadzone = 0.08f; //扳机死区，防止没按到底时镜头自己慢慢移动
-
-    private Vector3 offset;
+    private Vector3 viewDirection = Vector3.back;
     private Vector3 velocity;
-    private Vector3 viewDirection;   //从目标指向摄像机的方向，缩放就沿这条线前后走
-    private float distance;          //当前距离
-    private float targetDistance;    //滚轮想要的距离
+    private float distance = 5.5f;
+    private float targetDistance = 5.5f;
+    private bool initialized;
 
-    private void Start()
+    void Start()
+    {
+        Initialize();
+    }
+
+    /// <summary>初始化跟随参数（把镜头放到默认距离上）。</summary>
+    public void Initialize()
     {
         if (target == null)
         {
-            playerController player = FindAnyObjectByType<playerController>();
+            var player = FindAnyObjectByType<playerController>();
             if (player != null) target = player.transform;
         }
 
-        if (target != null)
-            offset = transform.position - target.position;
+        if (target == null)
+        {
+            Debug.LogWarning("[cameraFollow] 没有找到跟随目标", this);
+            enabled = false;
+            return;
+        }
 
-        distance = offset.magnitude;
-        viewDirection = distance > 0.001f ? offset / distance : Vector3.back;
-        targetDistance = distance;
+        Vector3 focus = target.position + targetOffset;
+        // 视角方向取自摄像机自身的朝向（-forward），与摄像机当前所在位置无关，保证重新初始化时构图一致
+        viewDirection = -transform.forward;
+        if (viewDirection.sqrMagnitude < 0.0001f) viewDirection = Vector3.back;
+        viewDirection.Normalize();
+
+        targetDistance = Mathf.Clamp(defaultDistance, minDistance, maxDistance);
+        distance = targetDistance;
+        transform.position = focus + viewDirection * distance;
+        transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
+        velocity = Vector3.zero;
+        initialized = true;
     }
 
-    private void LateUpdate()
+    /// <summary>把镜头恢复成默认距离。</summary>
+    public void ResetZoom()
     {
-        if (target == null) return;
+        targetDistance = Mathf.Clamp(defaultDistance, minDistance, maxDistance);
+    }
+
+    void LateUpdate()
+    {
+        if (!initialized || target == null) return;
 
         ReadZoomInput();
 
-        //平滑地靠近滚轮给的目标距离
+        // 距离平滑过渡，再用 SmoothDamp 让镜头跟随
         distance = Mathf.Lerp(distance, targetDistance, 1f - Mathf.Exp(-zoomSmoothSpeed * Time.deltaTime));
-
-        Vector3 desired = target.position + viewDirection * distance;
+        Vector3 focus = target.position + targetOffset;
+        Vector3 desired = focus + viewDirection * distance;
         transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, smoothTime);
     }
 
-    //读缩放输入：滚轮一格一格地走，手柄扳机是按住连续推拉
+    /// <summary>读取滚轮 / 扳机 / 中键的缩放输入。</summary>
     private void ReadZoomInput()
     {
-        Mouse mouse = Mouse.current;
+        var mouse = Mouse.current;
         if (mouse != null)
         {
             float scroll = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(scroll) >= 0.01f)
+            if (Mathf.Abs(scroll) > 0.01f)
             {
                 lastScroll = scroll;
-
-                //不同平台一格滚轮的数值差得很多：Windows 滚轮一格通常是 120，触控板/部分驱动只有 ±1
-                //这里统一折算成“格”，两种设备的手感才一致
+                // Windows 鼠标滚轮一格是 120；触摸板 / 部分驱动是 ±1
                 float notches = Mathf.Abs(scroll) >= 10f ? scroll / 120f : scroll;
-
                 targetDistance = Mathf.Clamp(targetDistance - notches * zoomStep, minDistance, maxDistance);
             }
+
+            if (mouse.middleButton.wasPressedThisFrame) ResetZoom();
         }
 
-        Gamepad gamepad = Gamepad.current;
+        var gamepad = Gamepad.current;
         if (gamepad != null)
         {
-            //左扳机拉远（视野变小），右扳机拉近（视野放大），扳机是 0~1 的模拟量
             float trigger = gamepad.rightTrigger.ReadValue() - gamepad.leftTrigger.ReadValue();
             if (Mathf.Abs(trigger) > triggerDeadzone)
+            {
                 targetDistance = Mathf.Clamp(targetDistance - trigger * triggerZoomSpeed * Time.deltaTime, minDistance, maxDistance);
+            }
+
+            if (gamepad.rightStickButton.wasPressedThisFrame) ResetZoom();
         }
     }
 }
