@@ -4,7 +4,7 @@ description: Unity 视觉验收标准流程：锁协议、安全截图、read_im
 whenToUse: 当需要验证 Unity 画面（场景、角色、UI、HUD、动画帧）或产出「视觉通过/不通过」结论时，必须加载本 skill。
 metadata:
   owner: ops-lead
-  version: v0.2
+  version: v0.3
 ---
 
 # Unity 视觉验收（unity-visual-verify）
@@ -75,6 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File docs\ops\tools\dt-unity.ps1 
 - `editor_play` **进入当前 active scene、不读 Build Settings**（此前「会切到 gameplay」系并发误判，engine-lead/art-lead 13:59 复核更正）；Play 前先 eval 复核 `EditorSceneManager.GetActiveScene().name` 与 `isDirty`，不要假定 Play 会切场景。
 - 键鼠注入态会被帧循环沿用，直到下一次真实硬件输入事件覆盖（engine-lead 端到端验证）；`key` 适合验「注入链路/HUD 状态」，不要用于「长按时长」类验收。
 - 截图产物写入 `Assets/.tmp/`（Phase 0 唯一允许的 Assets 写路径），归档到 `.analysis/shots/`。
+- **临时验证目录**：`Assets/_M1Verify_temp/` 为 lead 一次性授权给 art-2 的验证目录（仅此目录、12-12 前清理、只放验证物、截图后立即删除、不保存场景、不改既有资产）。验收必须核对「清理后 `git status --short` 无残留 + `Test-Path` 为 False」，详见 `docs/ops/templates/交付验收清单.md` §G。
 
 ## 6. 失败与升级
 
