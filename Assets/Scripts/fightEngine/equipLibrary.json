@@ -191,7 +191,8 @@
                     "damageType": "",
                     "level": 0
                 }
-            ]
+            ],
+            "weaponType": "one_hand_sword"
         },
         {
             "equipID": "white-knight-armor",

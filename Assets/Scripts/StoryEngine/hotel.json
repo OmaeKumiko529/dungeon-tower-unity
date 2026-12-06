@@ -4,7 +4,7 @@
         {
             "nodeID": 0,
             "characterName": "旁白",
-            "text": "你站在客栈的走廊里。这是一条装修朴素但干净的长廊，左右两边是客房。沿着走廊一直走到末尾，就是客栈的酒馆。{Beauty>=rollAns}[\"{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}从你身边走过，眼神瞟过你{equip.chest.shirt}[\"的{equip.chest.shirt}和\"]{!equip.chest.shirt}[\"{equip.chest.underwear}[\"的{equip.chest.underwear}和\"]\"]{body.chest}胸部。\"]\n{corpus.roomEnvDescrip}",
+            "text": "你站在客栈的走廊里。这是一条装修朴素但干净的长廊，左右两边是客房。沿着走廊一直走到末尾，就是客栈的酒馆。{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}从你身边走过，眼神瞟过你{equip.chest.shirt}[\"的{equip.chest.shirt}和\"]{!equip.chest.shirt}[\"{equip.chest.underwear}[\"的{equip.chest.underwear}和\"]\"]{body.chest}胸部。\n{corpus.roomEnvDescrip}",
             "artChanges": "seletrea_normal",
             "roll": {
                 "q": 2,
@@ -581,7 +581,7 @@
                         {
                             "stat": "Lust",
                             "op": "gte",
-                            "value": 40,
+                            "value": 4,
                             "percent": false,
                             "useMax": false,
                             "equipID": ""
@@ -687,7 +687,7 @@
         {
             "nodeID": 45,
             "characterName": "莫蕾蒂",
-            "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当镇定剂用，效果比不纯的吗啡好太多了。",
+            "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当安神剂用，效果比不纯的镇痛草好太多了。",
             "artChanges": "",
             "nextNodeID": "50",
             "isEnd": false,
@@ -732,7 +732,7 @@
                         }
                     ],
                     "characterName": "莫蕾蒂",
-                    "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当镇定剂用，效果比不纯的吗啡好太多了。苦艾酒适合想保持清醒的人。虽然刚才你好像已经不太清醒了呢。还是说，你是故意为之呢？"
+                    "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当安神剂用，效果比不纯的镇痛草好太多了。苦艾酒适合想保持清醒的人。虽然刚才你好像已经不太清醒了呢。还是说，你是故意为之呢？"
                 }
             ],
             "setFlags": [],
@@ -759,7 +759,7 @@
         {
             "nodeID": 46,
             "characterName": "莫蕾蒂",
-            "text": "曼陀罗，也是这家店的畅销。据说当年店老板花了很多钱才搞来萃取曼陀罗汁液的方法呢。{Lust>=30}[\"据说曼陀罗有些致幻成分...呵呵，小心不要陷入幻觉了哦？\"]",
+            "text": "曼陀罗，也是这家店的畅销。据说当年店老板花了很多钱才搞来萃取曼陀罗汁液的方法呢。{Lust>=4}[\"据说曼陀罗有些致幻成分...呵呵，小心不要陷入幻觉了哦？\"]",
             "artChanges": "",
             "nextNodeID": "50",
             "isEnd": false,
@@ -879,7 +879,7 @@
                         {
                             "stat": "Lust",
                             "op": "gte",
-                            "value": 45,
+                            "value": 5,
                             "percent": false,
                             "useMax": false,
                             "equipID": ""

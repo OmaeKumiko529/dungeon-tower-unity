@@ -94,6 +94,19 @@
                     "value": 5
                 }
             ]
+        },
+        {
+            "npcID": "guard",
+            "npcName": "卫兵",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "favor",
+                    "valueName": "好感",
+                    "value": 0
+                }
+            ]
         }
     ]
 }

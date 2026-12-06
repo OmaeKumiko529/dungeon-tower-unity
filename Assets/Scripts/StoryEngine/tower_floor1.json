@@ -1,0 +1,32 @@
+{
+    "storyID": "tower_floor1",
+    "nodes": [
+        {
+            "nodeID": 0,
+            "characterName": "旁白",
+            "text": "（塔之试炼 · 第一层）",
+            "options": [
+                {
+                    "optionText": "（暂时退回小镇）",
+                    "jumpStoryID": "town:23"
+                }
+            ],
+            "isEnd": false
+        },
+        {
+            "nodeID": 90,
+            "jumpStoryID": "town:29",
+            "isEnd": false
+        },
+        {
+            "nodeID": 91,
+            "jumpStoryID": "town:42",
+            "isEnd": false
+        },
+        {
+            "nodeID": 92,
+            "jumpStoryID": "town:30",
+            "isEnd": false
+        }
+    ]
+}

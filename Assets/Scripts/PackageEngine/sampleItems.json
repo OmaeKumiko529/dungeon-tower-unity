@@ -131,6 +131,10 @@
         {
             "type": "Quest",
             "id": "moretti-card"
+        },
+        {
+            "type": "Quest",
+            "id": "tower-shard"
         }
     ],
     "items": [
@@ -256,9 +260,16 @@
         {
             "itemID": "moretti-card",
             "itemName": "莫蕾蒂的名片",
-            "itemDescription": "莫蕾蒂递来的名片。正面印着「放课后TEATIME咖啡厅」，背面标着地下酒吧的位置。",
+            "itemDescription": "莫蕾蒂递给你的名片。上面印着「放课后TEATIME」咖啡厅的店名和地址，纸面带着淡淡的咖啡香气。",
             "maxStack": 1,
             "icon": 0
+        },
+        {
+            "itemID": "tower-shard",
+            "itemName": "塔尘结晶",
+            "itemDescription": "塔层深处凝结的微光结晶，中央残留着一缕未散的嗡鸣。",
+            "maxStack": 5,
+            "icon": 60
         }
     ]
 }

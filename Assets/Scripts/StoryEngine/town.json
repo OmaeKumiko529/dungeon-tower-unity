@@ -14,6 +14,10 @@
                     "jumpNodeID": "1"
                 },
                 {
+                    "optionText": "柑橘巷",
+                    "jumpNodeID": "3"
+                },
+                {
                     "optionText": "城门",
                     "jumpNodeID": "2"
                 }
@@ -32,20 +36,19 @@
             "characterName": "",
             "text": "你现在正在河岸街上。这里人来人往，治安局坐落在此。",
             "artChanges": "",
-            "nextNodeID": "16",
             "isEnd": false,
             "links": [],
             "options": [
                 {
-                    "optionText": "走进街道看看",
+                    "optionText": "走进旅店",
+                    "jumpStoryID": "hotel"
+                },
+                {
+                    "optionText": "往深处走",
                     "jumpNodeID": "17"
                 },
                 {
-                    "optionText": "港口",
-                    "jumpNodeID": "15"
-                },
-                {
-                    "optionText": "广场",
+                    "optionText": "回广场",
                     "jumpNodeID": "0"
                 }
             ],
@@ -59,30 +62,26 @@
             "clearFlags": []
         },
         {
-            "nodeID": 16,
-            "characterName": "",
-            "text": "",
+            "nodeID": 2,
+            "characterName": "旁白",
+            "text": "你现在在城门内。",
             "artChanges": "",
             "isEnd": false,
             "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 15,
-            "characterName": "",
-            "text": "",
-            "artChanges": "",
-            "isEnd": true,
-            "links": [],
-            "options": [],
+            "options": [
+                {
+                    "optionText": "回广场",
+                    "jumpNodeID": "0"
+                },
+                {
+                    "optionText": "走向城门南段",
+                    "jumpNodeID": "21"
+                },
+                {
+                    "optionText": "去酒馆街",
+                    "jumpNodeID": "32"
+                }
+            ],
             "adjust": [],
             "money": 0,
             "addItem": [],
@@ -101,31 +100,18 @@
             "links": [],
             "options": [
                 {
-                    "optionText": "回到河岸街",
-                    "jumpNodeID": "17"
+                    "optionText": "去占卜摊",
+                    "jumpNodeID": "4"
                 },
                 {
-                    "optionText": "去占卜摊看看",
-                    "jumpNodeID": "4"
+                    "optionText": "回到河岸街",
+                    "jumpNodeID": "1"
+                },
+                {
+                    "optionText": "回广场",
+                    "jumpNodeID": "0"
                 }
             ],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 2,
-            "characterName": "旁白",
-            "text": "你现在在城门内。",
-            "artChanges": "",
-            "isEnd": true,
-            "links": [],
-            "options": [],
             "adjust": [],
             "money": 0,
             "addItem": [],
@@ -149,6 +135,9 @@
                         "right": "0"
                     },
                     "jumpNodeID": "5"
+                },
+                {
+                    "jumpNodeID": "24"
                 }
             ],
             "options": [],
@@ -157,22 +146,7 @@
             "addItem": [],
             "npcAdjust": [],
             "isMask": false,
-            "textRules": [
-                {
-                    "conditions": [
-                        {
-                            "stat": "flag.met_sigrika",
-                            "op": "eq",
-                            "value": 0,
-                            "percent": false,
-                            "useMax": false,
-                            "equipID": ""
-                        }
-                    ],
-                    "characterName": "橘色头发的少女",
-                    "text": "欢迎光临哦客人，今天要占卜什么呢？"
-                }
-            ],
+            "textRules": [],
             "setFlags": [],
             "clearFlags": []
         },
@@ -191,7 +165,9 @@
             "npcAdjust": [],
             "isMask": false,
             "textRules": [],
-            "setFlags": [],
+            "setFlags": [
+                "met_sigrika"
+            ],
             "clearFlags": []
         },
         {
@@ -358,11 +334,40 @@
         {
             "nodeID": 14,
             "characterName": "橘色头发的少女",
-            "text": "如果抽到{card}的话，一般就代表着纯净、无暇和美满的爱呢。说不定你今天缔结了一段无暇的因缘？",
+            "text": "如果抽到{card}的话，一般就代表着纯净、无暇和美满的爱呢。说不定你今天缔结了一段无暇的因缘？\n塔的方向传来一阵低沉的嗡鸣，像是在回应这枚牌。你忽然觉得，那扇门也许不会再拒绝了。",
             "artChanges": "",
-            "isEnd": true,
+            "isEnd": false,
             "links": [],
-            "options": [],
+            "options": [
+                {
+                    "optionText": "回柑橘巷",
+                    "jumpNodeID": "3"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [
+                "tower_floor1_unlocked"
+            ],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 15,
+            "characterName": "旁白",
+            "text": "你沿着石阶走到河岸的尽头。港口的水面泛着灰蓝的光，几条空船被缆绳拴在木桩上，风一吹，船身便轻轻相撞。更远的地方，塔的影子沉在水里，像一根扎进河底的钉子。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回河岸街深处",
+                    "jumpNodeID": "17"
+                }
+            ],
             "adjust": [],
             "money": 0,
             "addItem": [],
@@ -379,6 +384,207 @@
             "artChanges": "",
             "isEnd": false,
             "links": [],
+            "options": [
+                {
+                    "optionText": "回河岸街",
+                    "jumpNodeID": "1"
+                },
+                {
+                    "optionText": "去柑橘巷",
+                    "jumpNodeID": "3"
+                },
+                {
+                    "optionText": "去港口",
+                    "jumpNodeID": "15"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 18,
+            "characterName": "旁白",
+            "text": "你从旅店侧门走出来，河岸街的喧闹扑面而来。石板路上积着浅浅的水光，摊贩的吆喝声顺着风飘过来，旅店门上的铜铃还在你身后轻轻晃响。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": [],
+            "nextNodeID": "1"
+        },
+        {
+            "nodeID": 21,
+            "characterName": "旁白",
+            "text": "城门街向南延伸，脚下的石板被踩得发亮，两侧的行人渐渐少了。远处能看见塔尖刺破低云，投下一道细长的影子。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回城门街",
+                    "jumpNodeID": "2"
+                },
+                {
+                    "optionText": "走向塔前广场",
+                    "jumpNodeID": "22"
+                },
+                {
+                    "optionText": "进冒险者公会",
+                    "jumpNodeID": "39"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 22,
+            "characterName": "旁白",
+            "text": "街道尽头豁然开朗。一座被石墙围起的广场铺在塔前，砖缝里长着细碎的青苔。塔身安静地立在广场尽头，仿佛有人在黑暗里屏住了呼吸。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": [],
+            "nextNodeID": "41"
+        },
+        {
+            "nodeID": 23,
+            "characterName": "旁白",
+            "text": "你站在塔前广场中央。塔门就在前方，厚重的门板上刻着一圈看不清的古老纹路。风从塔身上方压下来，带着一点金属的凉味。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "走向塔门",
+                    "jumpNodeID": "25"
+                },
+                {
+                    "optionText": "回城门街",
+                    "jumpNodeID": "21"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 24,
+            "characterName": "西格莉卡",
+            "text": "西格莉卡把纸牌在指尖洗了一遍，抬眼看向你：「又见面了，圣女小姐。塔的门，还是打不开吗？」",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "再抽一次牌",
+                    "jumpNodeID": "5"
+                },
+                {
+                    "optionText": "离开",
+                    "jumpNodeID": "3"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 25,
+            "characterName": "旁白",
+            "text": "你走到塔门前。门缝里透出一线灰白的光，门板上的纹路在你靠近时微微亮了起来。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "尝试推开塔门",
+                    "jumpNodeID": "26"
+                },
+                {
+                    "optionText": "回塔前广场",
+                    "jumpNodeID": "23"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "flag.tower_floor1_cleared",
+                            "op": "eq",
+                            "value": 1,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "塔门周围的纹路已经彻底沉寂，那道嗡鸣不再回应你。看来这一层的试炼，已经结束了。"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 26,
+            "characterName": "旁白",
+            "text": "你伸手按住门板，纹路在掌心下亮起又暗下去。木门纹丝不动。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [
+                {
+                    "condition": {
+                        "left": "flag.tower_floor1_unlocked",
+                        "op": "eq",
+                        "right": "1"
+                    },
+                    "jumpNodeID": "27"
+                },
+                {
+                    "jumpNodeID": "28"
+                }
+            ],
             "options": [],
             "adjust": [],
             "money": 0,
@@ -388,6 +594,366 @@
             "textRules": [],
             "setFlags": [],
             "clearFlags": []
+        },
+        {
+            "nodeID": 27,
+            "characterName": "旁白",
+            "text": "门上的纹路缓缓向内合拢，变成一道向下的漩涡。塔里传来低沉的嗡鸣，像是在回应你。你听见自己的心跳，和那嗡鸣慢慢叠在了一起。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [
+                {
+                    "condition": {
+                        "left": "flag.tower_floor1_unlocked",
+                        "op": "eq",
+                        "right": "1"
+                    },
+                    "jumpStoryID": "tower_floor1",
+                    "jumpNodeID": "0"
+                },
+                {
+                    "condition": {
+                        "left": "",
+                        "op": "eq",
+                        "right": ""
+                    },
+                    "jumpNodeID": "28"
+                }
+            ],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 28,
+            "characterName": "旁白",
+            "text": "纹路沉寂下去，塔门没有任何回应。也许该先去找占卜师，问清楚这扇门到底在等什么。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回塔前广场",
+                    "jumpNodeID": "23"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 29,
+            "characterName": "旁白",
+            "text": "塔层深处的守卫化作光尘散去，通往更深的门扉仍紧闭着。你拾起一块落在地上的塔尘结晶——冰冷的触感里，混着石阶尽头未曾燃尽的余温。（首通奖励：40 金币 · 塔尘结晶 ×1）",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回城门街",
+                    "jumpNodeID": "21"
+                },
+                {
+                    "optionText": "回旅店",
+                    "jumpStoryID": "hotel"
+                }
+            ],
+            "adjust": [],
+            "money": 40,
+            "addItem": [
+                {
+                    "id": "tower-shard",
+                    "count": 1
+                }
+            ],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [
+                "tower_floor1_cleared"
+            ],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 30,
+            "characterName": "旁白",
+            "text": "你从塔里退了出来。塔门在身后缓缓合拢，留下一线灰白的光。你深吸一口气，把发颤的手按在胸口。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回塔前广场",
+                    "jumpNodeID": "23"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 31,
+            "characterName": "旁白",
+            "text": "你从酒馆后门钻出来。后巷窄得只容一人通过，青苔顺着砖缝爬了一地，空气里混着酒气和潮湿的木头味。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [
+                "visited_tavern_street"
+            ],
+            "clearFlags": [],
+            "nextNodeID": "32"
+        },
+        {
+            "nodeID": 32,
+            "characterName": "旁白",
+            "text": "后巷的尽头是一条更窄的街。墙上挂着几盏昏黄的旧灯，远处有一扇写着「放课后 TEATIME」的木门，灯影在门板上晃来晃去。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回河岸街",
+                    "jumpNodeID": "1"
+                },
+                {
+                    "optionText": "去城门街",
+                    "jumpNodeID": "2"
+                },
+                {
+                    "optionText": "推门进咖啡厅",
+                    "jumpNodeID": "33"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [
+                {
+                    "conditions": [
+                        {
+                            "stat": "flag.visited_tavern_street",
+                            "op": "eq",
+                            "value": 1,
+                            "percent": false,
+                            "useMax": false,
+                            "equipID": ""
+                        }
+                    ],
+                    "characterName": "旁白",
+                    "text": "你再次拐进酒馆后巷。旧灯还亮着，「放课后TEATIME」的木门半掩，门缝里飘出咖啡与酒的混合气味。"
+                }
+            ],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 33,
+            "characterName": "旁白",
+            "text": "「放课后 TEATIME」的招牌在风里轻轻摇晃。门内飘出咖啡和旧纸页混在一起的味道。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "进店看看",
+                    "jumpNodeID": "34"
+                },
+                {
+                    "optionText": "回酒馆街",
+                    "jumpNodeID": "32"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 34,
+            "characterName": "旁白",
+            "text": "店里只摆着几张旧桌子，柜台后的墙上挂着一幅看不清面孔的画像。空气安静得不太像一家咖啡厅。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "摸向柜台侧的暗门",
+                    "jumpNodeID": "35"
+                },
+                {
+                    "optionText": "回酒馆街",
+                    "jumpNodeID": "32"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 35,
+            "characterName": "旁白",
+            "text": "柜台侧面的木板后藏着一道窄门，门缝里透出一点橙色的光。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "推门进去",
+                    "jumpNodeID": "36"
+                },
+                {
+                    "optionText": "回咖啡厅",
+                    "jumpNodeID": "34"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 36,
+            "characterName": "旁白",
+            "text": "门后是通往地下的石阶。底下人声低低的，像水面下翻滚的气泡。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回暗门",
+                    "jumpNodeID": "35"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 39,
+            "characterName": "旁白",
+            "text": "公会的木门半开着，墙上贴着几张褪色的委托单。里面有人低声交谈，偶尔传来骰子落桌的声响。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "看委托板",
+                    "jumpNodeID": "40"
+                },
+                {
+                    "optionText": "回城门街南段",
+                    "jumpNodeID": "21"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 40,
+            "characterName": "旁白",
+            "text": "委托板上钉着几张写着报酬的纸，最上面那张被风掀起一角，露出下面一行小字。",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [
+                {
+                    "optionText": "回公会",
+                    "jumpNodeID": "39"
+                }
+            ],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": []
+        },
+        {
+            "nodeID": 41,
+            "characterName": "卫兵",
+            "text": "广场一角站着一名披甲的卫兵。听见脚步声，他抬眼看了看你：「塔门有封印，没通过试炼的人推不开。想知道门后是什么，先去柑橘巷问问那位占卜师吧。」",
+            "artChanges": "",
+            "isEnd": false,
+            "links": [],
+            "options": [],
+            "adjust": [],
+            "money": 0,
+            "addItem": [],
+            "npcAdjust": [],
+            "isMask": false,
+            "textRules": [],
+            "setFlags": [],
+            "clearFlags": [],
+            "nextNodeID": "23"
+        },
+        {
+            "nodeID": 42,
+            "characterName": "旁白",
+            "text": "塔层的最深处再次归于沉寂。你沿着石阶回到塔前广场，掌心的塔尘还带着余温。（重复挑战：获得 5 金币）",
+            "money": 5,
+            "options": [
+                {
+                    "optionText": "回城门街",
+                    "jumpNodeID": "21"
+                },
+                {
+                    "optionText": "回旅店",
+                    "jumpStoryID": "hotel"
+                }
+            ],
+            "isEnd": false
         }
     ]
 }
