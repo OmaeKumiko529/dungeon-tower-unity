@@ -41,6 +41,11 @@ public class statSheetUI : MonoBehaviour
     private bool isBuilt;
     private TMP_FontAsset font;
 
+    //依赖 playerStats 时的惰性重试（防止 Awake 时序早于 playerStats 就绪）
+    private const int MAX_BIND_ATTEMPTS = 10;
+    private int bindAttempts;
+    private float nextBindTime;
+
     //每行一个：数值ID + 数值文字 + 填充条
     private class rowView
     {
@@ -58,6 +63,11 @@ public class statSheetUI : MonoBehaviour
     private static void autoCreate()
     {
         if (FindFirstObjectByType<statSheetUI>() != null) return;
+
+        //属性页依赖 playerStats：test3D 这类没有玩家数值的场景不创建，
+        //避免 play 时刷出「statSheetUI 找不到 playerStats」的误报错误日志
+        if (FindFirstObjectByType<playerStats>() == null) return;
+
         GameObject go = new GameObject("statSheetUI");
         go.AddComponent<statSheetUI>();
     }
@@ -66,16 +76,51 @@ public class statSheetUI : MonoBehaviour
     {
         //没在 Inspector 里连就直接找场上唯一的那份
         if (stats == null) stats = FindFirstObjectByType<playerStats>();
+
+        //场景依赖还没就绪时不要永久放弃：交给 Update 里限次惰性重试
         if (stats == null)
         {
-            Debug.LogError("statSheetUI 找不到 playerStats，属性页不会显示");
+            Debug.LogWarning("statSheetUI 暂时找不到 playerStats，稍后自动重试绑定");
             return;
         }
+
+        bindStats();
+    }
+
+    //依赖就绪后建面板并订阅数值变化
+    private void bindStats()
+    {
+        if (isBuilt || stats == null) return;
 
         buildPanel();
         stats.StatsChanged += refreshRows;
         refreshRows();
         setOpen(false);
+    }
+
+    //限次惰性绑定：每秒重试一次，最多 10 次，避免每帧 Find 造成卡顿
+    private void tryBindStats()
+    {
+        if (stats != null)
+        {
+            bindStats();
+            return;
+        }
+
+        if (bindAttempts >= MAX_BIND_ATTEMPTS) return;
+        if (Time.unscaledTime < nextBindTime) return;
+
+        bindAttempts++;
+        nextBindTime = Time.unscaledTime + 1f;
+        stats = FindFirstObjectByType<playerStats>();
+        if (stats == null)
+        {
+            if (bindAttempts >= MAX_BIND_ATTEMPTS) Debug.LogWarning("statSheetUI 始终找不到 playerStats，本次运行属性页不显示");
+            return;
+        }
+
+        Debug.Log("statSheetUI 已延迟绑定 playerStats，属性页可用（C 键）");
+        bindStats();
     }
 
     private void OnDestroy()
@@ -85,7 +130,13 @@ public class statSheetUI : MonoBehaviour
 
     private void Update()
     {
-        if (!isBuilt) return;
+        //依赖还没绑上就限次重试，绑上后正常响应 C 键
+        if (!isBuilt)
+        {
+            tryBindStats();
+            return;
+        }
+
         if (Keyboard.current == null) return;
         if (Keyboard.current[toggleKey].wasPressedThisFrame) setOpen(!isOpen);
     }

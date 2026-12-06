@@ -111,6 +111,26 @@ public class storyEngine : MonoBehaviour
     private int debugHistoryIndex = -1;
     private bool debugHistoryNavigating;
 
+    //读档恢复节点/flag时压住节点副作用（调整、金钱、物品、立绘、遮罩），避免重复结算
+    private bool suppressNodeSideEffects;
+
+    //节点真正显示后触发（存档用）：参数为 storyID、nodeID
+    public event Action<string, int> NodeShown;
+
+    //当前剧情ID（存档用；未开始时为空）
+    public string CurrentStoryID => currentStory != null ? currentStory.storyID : null;
+
+    //当前显示节点ID（存档用；越界返回-1）
+    public int CurrentNodeID
+    {
+        get
+        {
+            if (currentStory == null || currentStory.nodes == null) return -1;
+            if (currentNodeIndex < 0 || currentNodeIndex >= currentStory.nodes.Length) return -1;
+            return currentStory.nodes[currentNodeIndex].nodeID;
+        }
+    }
+
     public void startStory()
     {
         //检查索引文件
@@ -367,33 +387,50 @@ public class storyEngine : MonoBehaviour
 
             //正文里的{变量名}必须在显示前就有值，所以节点配了可用roll就先投骰；
             //本节点的判定复用这一次骰值（判定要等玩家按回车才结算，不能等到那时才投）
-            if (isRollUsable(node.roll)) rollDice(node.roll);
+            if (isRollUsable(node.roll))
+            {
+                //读档恢复时复用存档里的骰值，保证正文数字和判定结果不变
+                if (!suppressNodeSideEffects || !rollTable.ContainsKey(node.roll.ans))
+                {
+                    int rollValue = rollDice(node.roll);
+                    //纯投骰节点（没有五档判定）也把骰值亮给玩家，避免正文里的数字来得没头没脑
+                    if (!isCheckUsable(node.check)) checkFeedbackUI.ShowRoll(node.roll, rollValue);
+                }
+            }
 
             //正常写剧情，正文里可以写{变量名}取投骰结果
             string speaker;
             string displayText = resolveNodeText(node, out speaker);
 
             conversationWrite.WriteConv(speaker, resolvePlaceholders(displayText));
-            //没有立绘改动就不切换
-            if (!string.IsNullOrWhiteSpace(node.artChanges)) heroChanges.heroChange(node.artChanges);
 
-            //结算调整：配了调整条件时全部满足才结算，否则数值/金钱/物品/NPC 一起跳过
-            if (isAdjustConditionMatched(node))
+            //读档恢复节点时只把正文切回来，不重复触发立绘/数值/物品/遮罩结算
+            if (!suppressNodeSideEffects)
             {
-                //结算数值变化
-                applyAdjust(node.adjust);
+                //没有立绘改动就不切换
+                if (!string.IsNullOrWhiteSpace(node.artChanges)) heroChanges.heroChange(node.artChanges);
 
-                //结算金钱增减、物品发放、NPC数值变化：要提示的条目合并进同一个获得弹窗
-                List<string> gotLines = new List<string>();
-                string moneyLine = applyMoney(node.money);
-                if (!string.IsNullOrWhiteSpace(moneyLine)) gotLines.Add(moneyLine);
-                applyAddItem(node.addItem, gotLines);
-                applyNpcAdjust(node.npcAdjust, gotLines);
-                showGotLines(gotLines);
+                //结算调整：配了调整条件时全部满足才结算，否则数值/金钱/物品/NPC 一起跳过
+                if (isAdjustConditionMatched(node))
+                {
+                    //结算数值变化
+                    applyAdjust(node.adjust);
+
+                    //结算金钱增减、物品发放、NPC数值变化：要提示的条目合并进同一个获得弹窗
+                    List<string> gotLines = new List<string>();
+                    string moneyLine = applyMoney(node.money);
+                    if (!string.IsNullOrWhiteSpace(moneyLine)) gotLines.Add(moneyLine);
+                    applyAddItem(node.addItem, gotLines);
+                    applyNpcAdjust(node.npcAdjust, gotLines);
+                    showGotLines(gotLines);
+                }
+
+                //最后结算遮罩
+                applyMask(node.isMask);
             }
 
-            //最后结算遮罩
-            applyMask(node.isMask);
+            //节点已真正显示：通知存档模块（跳转节点不会记进度）
+            NodeShown?.Invoke(currentStory.storyID, node.nodeID);
 
             //抽牌节点：正文播完后等回车触发抽牌动画
             //抽牌优先级高于选项/判定/条件出边/isEnd，抽完由finishPendingDraw决定停不停
@@ -1062,26 +1099,19 @@ public class storyEngine : MonoBehaviour
         }
     }
 
-    //flag登记表的路径：编辑器里读源文件，打包后读持久化目录
+    //flag登记表的路径：编辑器里读源文件；打包后从 StreamingAssets 解包/直读
     private string flagLibraryPath()
     {
-        //打包后 Assets 里的 json 不在 StreamingAssets 里，只能读玩家目录
-        if (!Application.isEditor) return $"{persistentDataPath()}/flagLibrary.json";
-
-        //编辑器里源文件优先，改了 F5 就能读到
-        if (File.Exists($"{STORY_DIR}/flagLibrary.json")) return $"{STORY_DIR}/flagLibrary.json";
-        return $"{persistentDataPath()}/flagLibrary.json";
+        return StoryDataBootstrap.ResolveFlagLibraryPath();
     }
 
-    //语料目录：编辑器里读源目录，打包后读持久化目录
+    //剧情/语料目录：编辑器里读源目录；打包后从 StreamingAssets 解包到持久化目录再读
     private string corpusDirPath()
     {
-        if (!Application.isEditor) return persistentDataPath();
-        if (Directory.Exists(STORY_DIR)) return STORY_DIR;
-        return persistentDataPath();
+        return StoryDataBootstrap.ResolveStoryDir();
     }
 
-    //打包后的热更目录，重载会先看这里
+    //打包后的运行时数据目录（解包后的剧情 json 落在这里）
     private string persistentDataPath()
     {
         return $"{Application.persistentDataPath}{Path.DirectorySeparatorChar}StoryEngine";
@@ -1458,13 +1488,16 @@ public class storyEngine : MonoBehaviour
             if (!rollTable.TryGetValue(node.roll.ans, out rollValue)) rollValue = rollDice(node.roll);
         }
 
-        //按固定比例分档，取这一档要跳的目标
-        string checkTarget = pickCheckStoryID(node.check, rollValue);
+        //按固定比例分档，同时拿到命中的档位/被比较值，用于玩家可见反馈
+        string checkTarget = pickCheckStoryID(node.check, rollValue, out int tierIndex, out int tierTarget);
         if (string.IsNullOrWhiteSpace(checkTarget))
         {
             Debug.LogWarning($"节点{node.nodeID}的判定命中了空档位，剧情停在这里");
             return;
         }
+
+        //判定可见反馈：骰值 vs 被比较值 → 命中档位
+        checkFeedbackUI.ShowCheckResult(node.roll, rollValue, resolveValueLabel(node.check.against), tierTarget, tierIndex);
 
         if (!jumpToCheckTarget(checkTarget)) return;
         writeStory();
@@ -1691,8 +1724,17 @@ public class storyEngine : MonoBehaviour
     //按比例把投骰结果分五档，返回这一档要跳的storyID
     private string pickCheckStoryID(StoryCheck check, int rollValue)
     {
+        return pickCheckStoryID(check, rollValue, out _, out _);
+    }
+
+    //重载：同时吐出命中的档位序号（0大成功/1成功/2艰难/3失败/4大失败）和被比较值，供玩家可见反馈
+    private string pickCheckStoryID(StoryCheck check, int rollValue, out int tierIndex, out int target)
+    {
+        tierIndex = -1;
+        target = 0;
+
         //被比较的值取玩家「当前」数值（残血时更容易失败），取不到就没法判定
-        if (!resolveValue(check.against, false, out int target) || target <= 0)
+        if (!resolveValue(check.against, false, out target) || target <= 0)
         {
             Debug.LogError($"判定的被比较值不合法:{check.against}");
             return null;
@@ -1700,10 +1742,11 @@ public class storyEngine : MonoBehaviour
 
         float ratio = (float)rollValue / target;
 
-        if (ratio <= TIER_CRIT_SUCCESS) return check.critSuccess;
-        if (ratio <= TIER_SUCCESS) return check.success;
-        if (ratio <= TIER_HARD) return check.hard;
-        if (ratio <= TIER_FAIL) return check.fail;
+        if (ratio <= TIER_CRIT_SUCCESS) { tierIndex = 0; return check.critSuccess; }
+        if (ratio <= TIER_SUCCESS) { tierIndex = 1; return check.success; }
+        if (ratio <= TIER_HARD) { tierIndex = 2; return check.hard; }
+        if (ratio <= TIER_FAIL) { tierIndex = 3; return check.fail; }
+        tierIndex = 4;
         return check.critFail;
     }
 
@@ -1788,6 +1831,13 @@ public class storyEngine : MonoBehaviour
         }
 
         string statName = name.Trim();
+
+        //task-23：分支/判定里写 stats.X 也按 statTable 的 ID 取（与正文 {stats.X} 显示一致）
+        if (statName.StartsWith("stats.", StringComparison.OrdinalIgnoreCase))
+        {
+            statName = statName.Substring(6).Trim();
+        }
+
         bool percent = false;
         if (statName.EndsWith(".max", StringComparison.OrdinalIgnoreCase))
         {
@@ -2165,6 +2215,14 @@ public class storyEngine : MonoBehaviour
 
             string key = name.Trim();
 
+            //task-23：条件里允许写 stats.X（和正文显示 token {stats.X} 一致），剥掉前缀再按 statTable 的 ID 查。
+            //裸名（HP/SD/Beauty 等）继续保持兼容；stats.X.max 与 stats.X% 也能走后面的后缀逻辑。
+            if (key.StartsWith("stats.", StringComparison.OrdinalIgnoreCase))
+            {
+                key = key.Substring(6).Trim();
+                if (key.Length == 0) return false;
+            }
+
             //布尔字面量：条件里写 true / false 按 1 / 0 处理（和分支条件、adjustConditions 一致）
             if (string.Equals(key, "true", StringComparison.OrdinalIgnoreCase))
             {
@@ -2245,6 +2303,133 @@ public class storyEngine : MonoBehaviour
         }
     }
 
+    //================== 存档（SaveSystem 用） ==================
+
+    //抓当前剧情进度：当前节点 + 已投出的骰值 + 已开启的flag
+    public StoryProgressSave CaptureProgress()
+    {
+        if (currentStory == null) return null;
+
+        StoryProgressSave save = new StoryProgressSave();
+        save.storyID = currentStory.storyID;
+        save.nodeID = CurrentNodeID;
+
+        foreach (var pair in rollTable)
+        {
+            if (string.IsNullOrWhiteSpace(pair.Key)) continue;
+            save.rolls.Add(new RollValueSave { name = pair.Key, value = pair.Value });
+        }
+
+        foreach (var pair in flagTable)
+        {
+            if (pair.Value && !string.IsNullOrWhiteSpace(pair.Key)) save.trueFlags.Add(pair.Key);
+        }
+
+        return save;
+    }
+
+    //恢复剧情进度：回到存档节点、恢复骰值/flag，并重新显示该节点正文
+    //恢复时压住节点副作用，避免重复加数值/发物品/切立绘
+    public bool RestoreProgress(StoryProgressSave save)
+    {
+        if (save == null || string.IsNullOrWhiteSpace(save.storyID))
+        {
+            Debug.LogWarning("[save] 存档里没有剧情进度，跳过恢复");
+            return false;
+        }
+
+        loadRuntimeTables();
+
+        if (!storyFileTable.TryGetValue(save.storyID, out string fileName))
+        {
+            Debug.LogError($"[save] 读档失败：找不到剧情 {save.storyID}");
+            return false;
+        }
+
+        currentStory = jsonReader.ReadStoryJSON($"{corpusDirPath()}/{fileName}");
+        if (currentStory == null)
+        {
+            Debug.LogError($"[save] 读档失败：剧情文件解析失败 {fileName}");
+            return false;
+        }
+
+        rollTable.Clear();
+        if (save.rolls != null)
+        {
+            foreach (RollValueSave entry in save.rolls)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.name)) continue;
+                rollTable[entry.name] = entry.value;
+            }
+        }
+
+        //loadRuntimeTables 已把登记过的flag全部复位成false，这里只把存档里的true打开
+        if (save.trueFlags != null)
+        {
+            foreach (string flagID in save.trueFlags)
+            {
+                if (string.IsNullOrWhiteSpace(flagID)) continue;
+                flagTable[flagID] = true;
+            }
+        }
+
+        //直接定位到存档节点
+        int index = findNodeIndex(save.nodeID);
+        if (index < 0)
+        {
+            Debug.LogWarning($"[save] 存档节点 {save.nodeID} 在当前剧情里不存在，回到第一个节点");
+            index = Mathf.Max(0, findNodeIndex(0));
+        }
+        currentNodeIndex = index;
+
+        condExprCache.Clear();
+        badCondExpr.Clear();
+        pendingCheckNode = null;
+        pendingLinksNode = null;
+        pendingOptionsNode = null;
+        pendingDrawNode = null;
+        drawStarted = false;
+        lastDrawResult = null;
+
+        debugHistory.Clear();
+        debugHistoryIndex = -1;
+        debugHistoryNavigating = false;
+
+        isStoryStarted = true;
+
+        //重新显示存档节点的正文：副作用由 suppress 压住，骰值优先复用存档
+        suppressNodeSideEffects = true;
+        try
+        {
+            writeStory();
+        }
+        finally
+        {
+            suppressNodeSideEffects = false;
+        }
+
+        Debug.Log($"[save] 剧情进度已恢复：{save.storyID}:{save.nodeID}" +
+                  $"（flag {(save.trueFlags != null ? save.trueFlags.Count : 0)} 个，骰值 {(save.rolls != null ? save.rolls.Count : 0)} 个）");
+        return true;
+    }
+
+    //判定的被比较值展示名：数值名取显示名，数字/投骰变量原样显示
+    private string resolveValueLabel(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+
+        if (rollTable.ContainsKey(name)) return name;
+        if (int.TryParse(name, out _)) return name;
+
+        if (playerStats != null && playerStats.TryGetStatDefinition(name, out statDefinition def) && def != null)
+        {
+            string label = playerStats.GetStatLabel(name);
+            if (!string.IsNullOrWhiteSpace(label)) return label;
+        }
+
+        return name;
+    }
+
     void Start()
     {
         //Inspector 里漏连引用时先兜底找一遍：否则正文里的数值/装备条件会全部求值失败
@@ -2273,7 +2458,13 @@ public class storyEngine : MonoBehaviour
         }
 #endif
 
+        //自动存档：开局前建好并存档判定（没有存档就走正常新游戏）
+        SaveSystem.PrepareBeforeStart(this);
+
         startStory();
+
+        //有存档则在开局流程之后恢复进度与数值（顺序不能反，否则会被 startStory 的清空逻辑覆盖）
+        SaveSystem.AfterStoryStarted(this);
     }
 
     void Update()

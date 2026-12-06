@@ -1,0 +1,76 @@
+{
+    "flags": [
+        {
+            "flagID": "met_basil",
+            "desc": "见过巴兹尔"
+        },
+        {
+            "flagID": "met_morgan",
+            "desc": "见过摩根"
+        },
+        {
+            "flagID": "is_frist_inter_room",
+            "desc": "第一次进房间"
+        },
+        {
+            "flagID": "is_first_open_closet",
+            "desc": "第一次打开衣柜"
+        },
+        {
+            "flagID": "is_closet_cleared",
+            "desc": "衣柜是否已经清理"
+        },
+        {
+            "flagID": "met_sigrika",
+            "desc": "见过占卜师西格莉卡"
+        },
+        {
+            "flagID": "is_first_mirror_today",
+            "desc": "一天内第一次照镜子"
+        },
+        {
+            "flagID": "do_sth_at_desk",
+            "desc": "是否有需要在书桌做的事情"
+        },
+        {
+            "flagID": "is_first_inter_bar",
+            "desc": "第一次进酒馆"
+        },
+        {
+            "flagID": "bar_harass_passive",
+            "desc": "酒馆骚扰事件中选择被动承受"
+        },
+        {
+            "flagID": "bar_harass_pressed",
+            "desc": "酒馆骚扰事件中被压制后停止挣扎"
+        },
+        {
+            "flagID": "bar_harass_resist_success",
+            "desc": "酒馆骚扰事件中成功反抗"
+        },
+        {
+            "flagID": "bar_harass_resist_fail",
+            "desc": "酒馆骚扰事件中反抗失败"
+        },
+        {
+            "flagID": "met_moretti",
+            "desc": "见过莫蕾蒂"
+        },
+        {
+            "flagID": "got_moretti_card",
+            "desc": "获得了莫蕾蒂的名片"
+        },
+        {
+            "flagID": "tower_floor1_unlocked",
+            "desc": "魔塔第一层试炼已解锁（占卜后开启）"
+        },
+        {
+            "flagID": "tower_floor1_cleared",
+            "desc": "魔塔第一层试炼已通关"
+        },
+        {
+            "flagID": "visited_tavern_street",
+            "desc": "到过酒馆街/后巷"
+        }
+    ]
+}

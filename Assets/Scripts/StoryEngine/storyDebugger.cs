@@ -14,7 +14,7 @@ public class storyDebugger : MonoBehaviour
     [SerializeField] private Key toggleKey = Key.F6;
 
     [Header("启动时显示")]
-    [SerializeField] private bool showOnStart = true;
+    [SerializeField] private bool showOnStart = false; //默认隐藏，按 F6 才展开
 
     [Header("引用（留空会自动查找）")]
     [SerializeField] private storyEngine engine;

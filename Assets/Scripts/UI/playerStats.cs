@@ -522,4 +522,68 @@ public class playerStats : MonoBehaviour
 
         return value.ToString();
     }
+
+    //================== 存档（SaveSystem 用） ==================
+
+    //抓玩家数值当前状态：金钱、诱惑临时修正、全部数值、装备槽
+    public PlayerSave CaptureSave()
+    {
+        PlayerSave save = new PlayerSave();
+        save.money = money;
+        save.temptationExtra = temptationExtra;
+
+        foreach (var pair in Stats)
+        {
+            if (pair.Value == null || string.IsNullOrWhiteSpace(pair.Key)) continue;
+            save.stats.Add(new StatValueSave { id = pair.Key, current = pair.Value.current, max = pair.Value.max });
+        }
+
+        foreach (var pair in equippedBySlot)
+        {
+            if (string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value)) continue;
+            save.equipped.Add(new EquipSlotSave { slot = pair.Key, equipID = pair.Value });
+        }
+
+        return save;
+    }
+
+    //恢复玩家数值：先恢复金钱/装备/诱惑临时修正并重算上限，再把存档里的当前值盖回去
+    //注意诱惑值的当前值由 RefreshStats 统一算（初始+装备加成+临时修正），这里不直接覆盖
+    public void RestoreSave(PlayerSave save)
+    {
+        if (save == null) return;
+
+        money = Mathf.Max(0, save.money);
+        MoneyChanged?.Invoke(money);
+
+        temptationExtra = save.temptationExtra;
+
+        equippedBySlot.Clear();
+        if (save.equipped != null)
+        {
+            foreach (EquipSlotSave entry in save.equipped)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.slot) || string.IsNullOrWhiteSpace(entry.equipID)) continue;
+                equippedBySlot[entry.slot] = entry.equipID;
+            }
+        }
+
+        //先按定义+装备重算，再把存档里的当前值盖回去（残血/半蓝要保真）
+        RefreshStats();
+        if (save.stats != null)
+        {
+            foreach (StatValueSave entry in save.stats)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.id)) continue;
+                if (!Stats.TryGetValue(entry.id, out var data)) continue;
+                if (isTemptation(entry.id)) continue;
+                data.current = Mathf.Clamp(entry.current, 0, data.max);
+                StatChanged?.Invoke(entry.id, data.current, data.max);
+            }
+        }
+
+        RefreshBars();
+        StatsChanged?.Invoke();
+        Debug.Log($"[save] 玩家数值已恢复：金钱={money} 数值条目={(save.stats != null ? save.stats.Count : 0)} 装备槽={equippedBySlot.Count}");
+    }
 }
