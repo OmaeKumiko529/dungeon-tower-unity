@@ -129,3 +129,9 @@ InitTestScene*.unity*
 
 # Obsidian 窗口/标签状态，只跟本机有关
 dt-archives/.obsidian/workspace.json
+# ---- Agent internal process files (lead decision 2026-12-06 14:48) ----
+/.analysis/
+/.whiteboards/
+/.dsh/*
+!/.dsh/skills/
+!/.dsh/skills/**
