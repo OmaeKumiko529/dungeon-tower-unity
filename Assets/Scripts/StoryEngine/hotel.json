@@ -1,570 +1,1024 @@
 {
-    "storyID": "hotel",
-    "nodes": [
+  "storyID": "hotel",
+  "nodes": [
+    {
+      "nodeID": 0,
+      "characterName": "旁白",
+      "text": "你站在客栈的走廊里。这是一条装修朴素但干净的长廊，左右两边是客房。沿着走廊一直走到末尾，就是客栈的酒馆。{Beauty>=rollAns}[\"{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}从你身边走过，眼神瞟过你{equip.chest.shirt}[\"的{equip.chest.shirt}和\"]{!equip.chest.shirt}[\"{equip.chest.underwear}[\"的{equip.chest.underwear}和\"]\"]{body.chest}胸部。\"]\n{corpus.roomEnvDescrip}",
+      "artChanges": "seletrea_normal",
+      "roll": {
+        "q": 2,
+        "d": 10,
+        "ans": "rollAns"
+      },
+      "isEnd": false,
+      "links": [],
+      "options": [
         {
-            "nodeID": 0,
-            "characterName": "旁白",
-            "text": "你站在客栈的走廊里。这是一条装修的朴素但干净的长廊，左右两边是客房。沿着走廊一直走到末尾，就是客栈的酒馆。{Beauty>=rollAns}[\"{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}从你身边走过，眼神瞟过你{equip.chest.shirt}[\"的{equip.chest.shirt}和\"]{!equip.chest.shirt}[\"{equip.chest.underwear}[\"的{equip.chest.underwear}和\"]\"]{body.chest}胸部。\"]\n{corpus.roomEnvDescrip}",
-            "artChanges": "seletrea_normal",
-            "roll": {
-                "q": 2,
-                "d": 10,
-                "ans": "rollAns"
-            },
-            "isEnd": false,
-            "links": [],
-            "options": [
-                {
-                    "optionText": "向大厅走",
-                    "jumpNodeID": "1"
-                },
-                {
-                    "optionText": "向酒馆走",
-                    "jumpNodeID": "2"
-                }
-            ],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
+          "optionText": "向大厅走",
+          "jumpNodeID": "1"
         },
         {
-            "nodeID": 1,
-            "characterName": "旁白",
-            "text": "你向着大厅的方向走去。{effect.feet.shoes.high-heel && ans >= stats.Dexterity}[\"一个{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}把你粗鲁地撞倒在地。\\n你拍了拍{equip.chest.shirt}[\"{equip.chest.shirt}和{equip.chest.underwear}上的灰尘\"]{!equip.chest.shirt}[\"身上的灰尘\"]，站起身来继续走路。\"]",
-            "artChanges": "",
-            "roll": {
-                "q": 2,
-                "d": 20,
-                "ans": "ans"
-            },
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
+          "optionText": "向酒馆走",
+          "jumpNodeID": "2"
         },
         {
-            "nodeID": 2,
-            "characterName": "",
-            "text": "你向着酒馆的方向走去。{effect.feet.shoes.high-heel && ans >= stats.Dexterity}[\"一个{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}把你粗鲁地撞倒在地。\\n你拍了拍{equip.chest.shirt}[\"{equip.chest.shirt}和{equip.chest.underwear}上的灰尘\"]{!equip.chest.shirt}[\"身上的灰尘\"]\"]，站起身来继续走路。",
-            "artChanges": "",
-            "nextNodeID": "3",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 3,
-            "characterName": "旁白",
-            "text": "你正身处酒馆里。这是一个价格亲民的小酒馆，提供热食和酒饮。{is_first_inter_bar}[\"你站在门口端详的时候，渐渐觉得周围嘈杂的声音安静了下来。你抬头向周围看去，发现半个酒馆的人都在看你。一个绿色眼睛的魁梧男人正摇晃地地走向你。\"]{!is_first_inter_bar}[\"酒馆里嘈杂的声音络绎不绝，虽然大家已经习惯了你的存在，但还是有一些愣头青惊讶于你。\"]",
-            "artChanges": "",
-            "isEnd": false,
-            "links": [
-                {
-                    "condition": {
-                        "left": "flag.is_first_inter_bar",
-                        "op": "eq",
-                        "right": "true"
-                    },
-                    "jumpNodeID": "4"
-                }
-            ],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 4,
-            "characterName": "魁梧的男人",
-            "text": "喂！你是不是就是那个圣女！",
-            "artChanges": "",
-            "nextNodeID": "5",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 5,
-            "characterName": "旁白",
-            "text": "魁梧的男人走上前来，打量着你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{equip.head.hat}[\"{equip.chest.shirt}[\"和\"]{!equip.chest.shirt}[\"的\"]{equip.head.hat}\"]。随后他的目光落在你{body.chest}乳房和腰肢上。正当你疑惑的时候，他突然扑哧一声地笑了。",
-            "artChanges": "",
-            "nextNodeID": "6",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [
-                {
-                    "stat": "SD",
-                    "value": 5,
-                    "min": 0,
-                    "equipID": ""
-                }
-            ],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 6,
-            "characterName": "魁梧的男人",
-            "text": "我看圣女也没比妓女好多少嘛！",
-            "artChanges": "",
-            "nextNodeID": "7",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 7,
-            "characterName": "旁白",
-            "text": "酒馆的众人都哈哈大笑。当你感觉有点恼怒地时候，魁梧的男人正准备把手伸近你{body.butt}臀部。",
-            "artChanges": "",
-            "isEnd": false,
-            "links": [],
-            "options": [
-                {
-                    "optionText": "呆着不动",
-                    "jumpNodeID": "8"
-                },
-                {
-                    "optionText": "把男人的手拍开",
-                    "jumpNodeID": "9"
-                }
-            ],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 8,
-            "characterName": "旁白",
-            "text": "你站着不动。魁梧男人的手紧贴着你{body.chest}的屁股摩挲，手指微微深入你的大腿根部，但又慢慢地缩回来，只在你最羞耻的表面打转。",
-            "artChanges": "",
-            "nextNodeID": "10",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [
-                {
-                    "stat": "Lust",
-                    "value": 2,
-                    "min": 0,
-                    "equipID": ""
-                },
-                {
-                    "stat": "SD",
-                    "value": 5,
-                    "min": 0,
-                    "equipID": ""
-                }
-            ],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 10,
-            "characterName": "魁梧的男人",
-            "text": "真是淫荡的母狗呢。",
-            "artChanges": "",
-            "nextNodeID": "12",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 12,
-            "characterName": "旁白",
-            "text": "你被抚摸得掌心发热，内心浮现出一阵羞耻。围观的酒鬼都哈哈大笑。",
-            "artChanges": "",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 9,
-            "characterName": "旁白",
-            "text": "你后退半步，和魁梧的男人拉开距离。魁梧的男人的手扑了个空，但脸上的轻浮不减。",
-            "artChanges": "",
-            "roll": {
-                "q": 2,
-                "d": 10,
-                "ans": "ans"
-            },
-            "check": {
-                "against": "Strength",
-                "critSuccess": "11",
-                "success": "15",
-                "hard": "13",
-                "fail": "",
-                "critFail": "14"
-            },
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 11,
-            "characterName": "塞莱特蕾雅",
-            "text": "请你停下，先生。",
-            "artChanges": "",
-            "isEnd": true,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 13,
-            "characterName": "魁梧的男人",
-            "text": "小妹妹别走啊？要不要哥哥给你按摩一下呀？",
-            "artChanges": "",
-            "nextNodeID": "18",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 14,
-            "characterName": "魁梧的男人",
-            "text": "你这个臭婊子，居然敢反抗我，你知道我是谁吗？",
-            "artChanges": "",
-            "roll": {
-                "q": 2,
-                "d": 10,
-                "ans": ""
-            },
-            "check": {
-                "against": "Strength",
-                "critSuccess": "17",
-                "success": "17",
-                "hard": "19",
-                "fail": "19",
-                "critFail": "19"
-            },
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 18,
-            "characterName": "",
-            "text": "",
-            "artChanges": "",
-            "isEnd": true,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 17,
-            "characterName": "旁白",
-            "text": "你爆发出惊人的力量推开魁梧的男人。魁梧的男人被推倒在地，额外恼怒。\n魁梧的男人发疯似地扑向你，双手死死攥住你的脚踝。周围的人都仿佛被吓到了一样。",
-            "artChanges": "",
-            "nextNodeID": "23",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [
-                {
-                    "stat": "HP",
-                    "value": -5,
-                    "min": 0,
-                    "equipID": ""
-                }
-            ],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 23,
-            "characterName": "塞莱特蕾雅",
-            "text": "好讨厌...快放开——",
-            "artChanges": "",
-            "nextNodeID": "24",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 24,
-            "characterName": "旁白",
-            "text": "你用另一只脚狠狠踹向魁梧男人的手。魁梧男人大叫着松开。在场的观众都哈哈大笑。就在你猛踹一次以后，魁梧男人终于松开了他的手，并在一阵窘迫后再次站起身来。",
-            "artChanges": "",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 15,
-            "characterName": "魁梧的男人",
-            "text": "切，没意思。圣女也没什么大不了的。",
-            "artChanges": "",
-            "nextNodeID": "16",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 16,
-            "characterName": "旁白",
-            "text": "魁梧男人回到自己的桌子边，继续和同伴喝闷酒。酒馆里看热闹的众人一哄而散。",
-            "artChanges": "",
-            "isEnd": true,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 19,
-            "characterName": "旁白",
-            "text": "魁梧男子把你撞倒在墙面上，恶狠狠地盯着你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。他的一只手攀上了你{body.chest}胸部，试图撕扯你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。\n{equip.chest.shirt||equip.chest.underwear}[\"你挣扎着击打他的头部，可是无济于事，你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]被猛烈地撕扯{!equip.chest.shirt&&equip.chest.underwear||equip.chest.shirt&&!equip.chest.underwear}[\"，即将要露出{body.chest}诱人软肉\"]{equip.chest.shirt&&equip.chest.underwear}[\"，即将要露出{equip.chest.underwear}\"]。\"]{stats.SD>=30}[\"你{stats.Beauty}的潮红面容出卖了你的身体，下体变得越发燥热。\"]被不断地压迫与撕扯，你感觉很糟糕。",
-            "artChanges": "",
-            "nextNodeID": "20",
-            "isEnd": false,
-            "links": [],
-            "options": [
-                {
-                    "optionText": "停止挣扎",
-                    "jumpNodeID": "20"
-                }
-            ],
-            "adjust": [
-                {
-                    "stat": "SD",
-                    "value": 5,
-                    "min": 0,
-                    "equipID": ""
-                },
-                {
-                    "stat": "HP",
-                    "value": -2,
-                    "min": 0,
-                    "equipID": ""
-                }
-            ],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": true,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 20,
-            "characterName": "",
-            "text": "你没有再用力挣扎。身体在魁梧男子的压制下微微发颤，却强迫自己放松下来。他察觉到你的态度变化，低笑了一声，原本扣着衣物边缘的手指松开，转而隔着{equip.chest.shirt}[\"{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"{equip.chest.underwear}\"]用力揉捏你的{body.chest}。掌心的热度和力道毫不掩饰，像是在当众确认一件属于他的东西。",
-            "artChanges": "",
-            "nextNodeID": "21",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 21,
-            "characterName": "魁梧的男人",
-            "text": "这就乖了？早这样不就没事了。",
-            "artChanges": "",
-            "nextNodeID": "22",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 22,
-            "characterName": "旁白",
-            "text": "他用拇指故意碾过你{body.chest}最敏感的位置，力道不轻。酒馆里有人吹了声口哨，另一些人则低声笑着交换着眼神。你能感觉到那些视线落在自己被按在墙上的身体上，比他手上的动作更让人脸热。{stats.SD>=30&&stats.SD<50}[\"你的呼吸已经有些乱了，下腹隐隐发热。\"]{stats.SD>=50&&stats.SD<70}[\"\"]",
-            "artChanges": "",
-            "nextNodeID": "25",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
-        },
-        {
-            "nodeID": 25,
-            "characterName": "旁白",
-            "text": "似乎是摸够了，魁梧男人拍了拍你{body.butt}臀部，示意你走开。",
-            "artChanges": "",
-            "nextNodeID": "15",
-            "isEnd": false,
-            "links": [],
-            "options": [],
-            "adjust": [],
-            "money": 0,
-            "addItem": [],
-            "npcAdjust": [],
-            "isMask": false,
-            "textRules": [],
-            "setFlags": [],
-            "clearFlags": []
+          "optionText": "走出旅店",
+          "jumpStoryID": "town"
         }
-    ]
+      ],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 1,
+      "characterName": "旁白",
+      "text": "你向着大厅的方向走去。{effect.feet.shoes.high-heel && ans >= stats.Dexterity}[\"一个{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}把你粗鲁地撞倒在地。\\n你拍了拍{equip.chest.shirt}[\"{equip.chest.shirt}和{equip.chest.underwear}上的灰尘\"]{!equip.chest.shirt}[\"身上的灰尘\"]，站起身来继续走路。\"]",
+      "artChanges": "",
+      "roll": {
+        "q": 2,
+        "d": 20,
+        "ans": "ans"
+      },
+      "nextNodeID": "0",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 2,
+      "characterName": "旁白",
+      "text": "你向着酒馆的方向走去。{effect.feet.shoes.high-heel && ans >= stats.Dexterity}[\"一个{corpus.corpus_adj_npc}的{corpus.corpus_sex_npc}把你粗鲁地撞倒在地。\\n你拍了拍{equip.chest.shirt}[\"{equip.chest.shirt}和{equip.chest.underwear}上的灰尘\"]{!equip.chest.shirt}[\"身上的灰尘\"]，站起身来继续走路。\"]",
+      "artChanges": "",
+      "roll": {
+        "q": 2,
+        "d": 20,
+        "ans": "ans"
+      },
+      "nextNodeID": "3",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 3,
+      "characterName": "旁白",
+      "text": "你正身处酒馆里。这是一个价格亲民的小酒馆，提供热食和酒饮。{flag.is_first_inter_bar}[\"你站在门口端详的时候，渐渐觉得周围嘈杂的声音安静了下来。你抬头向周围看去，发现半个酒馆的人都在看你。一个魁梧男人正摇晃着走向你。\"]{!flag.is_first_inter_bar}[\"酒馆里嘈杂的声音络绎不绝。虽然大家已经习惯了你的存在，但还是有一些愣头青惊讶于你。\"]",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [
+        {
+          "condition": {
+            "left": "flag.is_first_inter_bar",
+            "op": "eq",
+            "right": "1"
+          },
+          "jumpNodeID": "4"
+        },
+        {
+          "condition": {
+            "left": "",
+            "op": "gte",
+            "right": ""
+          },
+          "jumpNodeID": "100"
+        }
+      ],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 4,
+      "characterName": "魁梧的男人",
+      "text": "喂！你是不是就是那个圣女！",
+      "artChanges": "",
+      "nextNodeID": "5",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 5,
+      "characterName": "旁白",
+      "text": "魁梧的男人走上前来，打量着你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{equip.head.hat}[\"{equip.chest.shirt}[\"和\"]{!equip.chest.shirt}[\"的\"]{equip.head.hat}\"]。随后他的目光落在你{body.chest}乳房和腰肢上。正当你疑惑的时候，他突然扑哧一声笑了。",
+      "artChanges": "",
+      "nextNodeID": "6",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [
+        {
+          "stat": "SD",
+          "value": 3,
+          "min": 0,
+          "equipID": ""
+        }
+      ],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 6,
+      "characterName": "魁梧的男人",
+      "text": "我看圣女也没比妓女好多少嘛！",
+      "artChanges": "",
+      "nextNodeID": "7",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 7,
+      "characterName": "旁白",
+      "text": "酒馆的众人都哈哈大笑。当你感觉有点恼怒的时候，魁梧的男人正准备把手伸向你{body.butt}臀部。",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [],
+      "options": [
+        {
+          "optionText": "呆着不动",
+          "jumpNodeID": "8"
+        },
+        {
+          "optionText": "把男人的手拍开",
+          "jumpNodeID": "9"
+        }
+      ],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 8,
+      "characterName": "旁白",
+      "text": "你站着不动。魁梧男人的手紧贴着你{body.butt}的屁股摩挲，手指微微深入你的大腿根部，但又慢慢地缩回来，只在你最羞耻的表面打转。",
+      "artChanges": "",
+      "nextNodeID": "10",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [
+        {
+          "stat": "Lust",
+          "value": 2,
+          "min": 0,
+          "equipID": ""
+        },
+        {
+          "stat": "SD",
+          "value": 4,
+          "min": 0,
+          "equipID": ""
+        }
+      ],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [
+        "bar_harass_passive"
+      ],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 10,
+      "characterName": "魁梧的男人",
+      "text": "真是淫荡的母狗呢。",
+      "artChanges": "",
+      "nextNodeID": "12",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 12,
+      "characterName": "旁白",
+      "text": "你被抚摸得掌心发热，内心浮现出一阵羞耻。围观的酒鬼都哈哈大笑。",
+      "artChanges": "",
+      "nextNodeID": "30",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 9,
+      "characterName": "旁白",
+      "text": "你后退半步，和魁梧的男人拉开距离。魁梧的男人的手扑了个空，但脸上的轻浮不减。",
+      "artChanges": "",
+      "roll": {
+        "q": 2,
+        "d": 10,
+        "ans": "ans"
+      },
+      "check": {
+        "against": "Strength",
+        "critSuccess": "11",
+        "success": "15",
+        "hard": "13",
+        "fail": "19",
+        "critFail": "19"
+      },
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 11,
+      "characterName": "塞莱特蕾雅",
+      "text": "请你停下，先生。",
+      "artChanges": "",
+      "nextNodeID": "104",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [
+        "bar_harass_resist_success"
+      ],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 104,
+      "characterName": "旁白",
+      "text": "魁梧男人又扑向你，你用剑柄狠狠地敲了一下魁梧男人的下腹。魁梧男人捂着肚子嗷嗷大叫，倒下去的时候脑袋撞到墙壁，彻底晕过去了。几个酒馆的伙计默默跑过来把昏死的男人抬出酒馆的大门。",
+      "artChanges": "",
+      "nextNodeID": "30",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 15,
+      "characterName": "魁梧的男人",
+      "text": "切，没意思。圣女也没什么大不了的。",
+      "artChanges": "",
+      "nextNodeID": "16",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [
+        "bar_harass_resist_success"
+      ],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 16,
+      "characterName": "旁白",
+      "text": "魁梧男人回到自己的桌子边，继续和同伴喝闷酒。酒馆里看热闹的众人一哄而散。",
+      "artChanges": "",
+      "nextNodeID": "30",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 13,
+      "characterName": "魁梧的男人",
+      "text": "小妹妹别走啊？要不要哥哥给你按摩一下呀？",
+      "artChanges": "",
+      "nextNodeID": "19",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [
+        "bar_harass_resist_fail"
+      ],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 19,
+      "characterName": "旁白",
+      "text": "魁梧男子把你撞倒在墙面上，恶狠狠地盯着你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。他的一只手攀上了你{body.chest}胸部，试图撕扯你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]。\n{equip.chest.shirt||equip.chest.underwear}[\"你挣扎着击打他的头部，可是无济于事，你{equip.chest.shirt}[\"的{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"的{equip.chest.underwear}\"]被猛烈地撕扯{!equip.chest.shirt&&equip.chest.underwear||equip.chest.shirt&&!equip.chest.underwear}[\"，即将要露出{body.chest}诱人软肉\"]{equip.chest.shirt&&equip.chest.underwear}[\"，即将要露出{equip.chest.underwear}\"]。\"]{stats.SD>=30}[\"你{stats.Beauty}的潮红面容出卖了你的身体，下体变得越发燥热。\"]被不断地压迫与撕扯，你感觉很糟糕。",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [],
+      "options": [
+        {
+          "optionText": "停止挣扎",
+          "jumpNodeID": "20"
+        }
+      ],
+      "adjust": [
+        {
+          "stat": "SD",
+          "value": 4,
+          "min": 0,
+          "equipID": ""
+        },
+        {
+          "stat": "HP",
+          "value": -2,
+          "min": 0,
+          "equipID": ""
+        }
+      ],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [
+        "bar_harass_pressed"
+      ],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 20,
+      "characterName": "旁白",
+      "text": "你没有再用力挣扎。身体在魁梧男子的压制下微微发颤，却强迫自己放松下来。他察觉到你的态度变化，低笑了一声，原本扣着衣物边缘的手指松开，转而隔着{equip.chest.shirt}[\"{equip.chest.shirt}\"]{!equip.chest.shirt&&equip.chest.underwear}[\"{equip.chest.underwear}\"]用力揉捏你的{body.chest}。掌心的热度和力道毫不掩饰，像是在当众确认一件属于他的东西。",
+      "artChanges": "",
+      "nextNodeID": "21",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 21,
+      "characterName": "魁梧的男人",
+      "text": "这就乖了？早这样不就没事了。",
+      "artChanges": "",
+      "nextNodeID": "22",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 22,
+      "characterName": "旁白",
+      "text": "他用拇指故意碾过你{body.chest}最敏感的位置，力道不轻。酒馆里有人吹了声口哨，另一些人则低声笑着交换着眼神。你能感觉到那些视线落在自己被按在墙上的身体上，比他手上的动作更让人脸热。{stats.SD>=30&&stats.SD<50}[\"你的呼吸已经有些乱了，下腹隐隐发热。\"]{stats.SD>=50}[\"你几乎能感觉到自己的身体在发烫。\"]",
+      "artChanges": "",
+      "nextNodeID": "25",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 25,
+      "characterName": "旁白",
+      "text": "似乎是摸够了，魁梧男人拍了拍你{body.butt}臀部，示意你走开。",
+      "artChanges": "",
+      "nextNodeID": "30",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 30,
+      "characterName": "旁白",
+      "text": "喧闹渐渐平息。就在你准备整理一下衣物的时候，一个雪白头发、黄色眼瞳、步态从容的女人从角落的座位上站了起来，向你走来。",
+      "artChanges": "",
+      "nextNodeID": "31",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 31,
+      "characterName": "莫蕾蒂",
+      "text": "真热闹啊。我想，你就是我亲爱的圣女小姐，对吗？",
+      "artChanges": "",
+      "nextNodeID": "32",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 32,
+      "characterName": "旁白",
+      "text": "女人在你面前停下，微微侧头打量着你。她的目光并不带有那些醉汉的轻浮，却带着一种像是在评估一件有趣藏品的好奇。",
+      "artChanges": "",
+      "nextNodeID": "33",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 33,
+      "characterName": "莫蕾蒂",
+      "text": "{flag.bar_harass_passive}[\"刚才那只手摸上去的时候，你连躲都不躲。圣女大人倒是很单纯呢。\"]{flag.bar_harass_resist_success}[\"刚才那一下，力气倒是不小，好像很疼呢。\"]{flag.bar_harass_pressed}[\"刚刚你的表情很精彩呢。\"]{!flag.bar_harass_passive&&!flag.bar_harass_resist_success&&!flag.bar_harass_pressed}[\"在这种地方历练，很辛苦吧？\"]",
+      "artChanges": "",
+      "nextNodeID": "34",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [
+        {
+          "conditions": [
+            {
+              "stat": "Lust",
+              "op": "gte",
+              "value": 40,
+              "percent": false,
+              "useMax": false,
+              "equipID": ""
+            }
+          ],
+          "characterName": "莫蕾蒂",
+          "text": "{flag.bar_harass_passive}[\"刚才那只手摸上去的时候，你连躲都不躲。圣女大人倒是很单纯呢。\"]{flag.bar_harass_resist_success}[\"刚才那一下，力气倒是不小，好像很疼呢。\"]{flag.bar_harass_pressed}[\"你的表情很精彩呢。\"]{!flag.bar_harass_passive&&!flag.bar_harass_resist_success&&!flag.bar_harass_pressed}[\"在这种地方历练，很辛苦吧？\"]你现在的表情也很有意思呢。"
+        }
+      ],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 34,
+      "characterName": "莫蕾蒂",
+      "text": "我请你喝一杯吧。当作见面礼。",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [],
+      "options": [
+        {
+          "optionText": "还是算了",
+          "jumpNodeID": "40"
+        },
+        {
+          "optionText": "苦艾酒",
+          "jumpNodeID": "41"
+        },
+        {
+          "optionText": "曼陀罗酒",
+          "jumpNodeID": "42"
+        }
+      ],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 40,
+      "characterName": "塞莱特蕾雅",
+      "text": "不用了，谢谢。",
+      "artChanges": "",
+      "nextNodeID": "44",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 44,
+      "characterName": "莫蕾蒂",
+      "text": "有个性。也好。",
+      "artChanges": "",
+      "nextNodeID": "50",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [
+        {
+          "npcID": "moretti",
+          "valueID": "interested",
+          "value": 2
+        }
+      ],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 41,
+      "characterName": "旁白",
+      "text": "你选择了苦艾酒。莫蕾蒂打了个响指，服务生很快端来一杯泛着淡绿色的液体，草本的清苦气息扑面而来。",
+      "artChanges": "",
+      "nextNodeID": "45",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 45,
+      "characterName": "莫蕾蒂",
+      "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当镇定剂用，效果比不纯的吗啡好太多了。",
+      "artChanges": "",
+      "nextNodeID": "50",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [
+        {
+          "npcID": "moretti",
+          "valueID": "interested",
+          "value": 3
+        },
+        {
+          "npcID": "moretti",
+          "valueID": "favor",
+          "value": 1
+        }
+      ],
+      "isMask": false,
+      "textRules": [
+        {
+          "conditions": [
+            {
+              "stat": "flag.bar_harass_pressed",
+              "op": "eq",
+              "value": 1,
+              "percent": false,
+              "useMax": false,
+              "equipID": ""
+            }
+          ],
+          "characterName": "莫蕾蒂",
+          "text": "苦艾是很有意思的酒呢。据说有些医生会拿它当镇定剂用，效果比不纯的吗啡好太多了。苦艾酒适合想保持清醒的人。虽然刚才你好像已经不太清醒了呢。还是说，你是故意为之呢？"
+        }
+      ],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 42,
+      "characterName": "旁白",
+      "text": "你选择了曼陀罗酒。莫蕾蒂打了个响指，服务生端来了一杯微微浑浊的淡金色液体，带着甜腻得近乎危险的花香。",
+      "artChanges": "",
+      "nextNodeID": "46",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 46,
+      "characterName": "莫蕾蒂",
+      "text": "曼陀罗，也是这家店的畅销。据说当年店老板花了很多钱才搞来萃取曼陀罗汁液的方法呢。{Lust>=30}[\"据说曼陀罗有些致幻成分...呵呵，小心不要陷入幻觉了哦？\"]",
+      "artChanges": "",
+      "nextNodeID": "50",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [
+        {
+          "npcID": "moretti",
+          "valueID": "interested",
+          "value": 4
+        },
+        {
+          "npcID": "moretti",
+          "valueID": "favor",
+          "value": 2
+        }
+      ],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 43,
+      "characterName": "旁白",
+      "text": "你选择了迷迭香烈酒。莫蕾蒂打了个响指，服务生拿着一大瓶深琥珀色的酒液过来，然后把酒液倒在了一个典雅的小杯子里，带着浓烈的草本与酒精气息，辛辣中透着一丝清冽。",
+      "artChanges": "",
+      "nextNodeID": "47",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 47,
+      "characterName": "莫蕾蒂",
+      "text": "迷迭香，非常传统的选择。你和那些贵族老爷的品味很像呢，是因为以前住在王都吗？",
+      "artChanges": "",
+      "nextNodeID": "50",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [
+        {
+          "npcID": "moretti",
+          "valueID": "interested",
+          "value": 3
+        },
+        {
+          "npcID": "moretti",
+          "valueID": "obstinate",
+          "value": 1
+        }
+      ],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 50,
+      "characterName": "旁白",
+      "text": "莫蕾蒂没有再多说什么。她从袖中取出一张名片，轻轻推到你面前。",
+      "artChanges": "",
+      "nextNodeID": "51",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 51,
+      "characterName": "莫蕾蒂",
+      "text": "有空的话，可以来这里找我。",
+      "artChanges": "",
+      "nextNodeID": "52",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 52,
+      "characterName": "旁白",
+      "text": "名片上没有她的名字，只有一个地址以及一行手写的、你看不懂的外文。最下方，用钢笔工整地写着「塞莱特蕾雅」。",
+      "artChanges": "",
+      "nextNodeID": "53",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [
+        {
+          "id": "moretti-card",
+          "count": 1
+        }
+      ],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [
+        "met_moretti",
+        "got_moretti_card"
+      ],
+      "clearFlags": [
+        "is_first_inter_bar"
+      ]
+    },
+    {
+      "nodeID": 53,
+      "characterName": "莫蕾蒂",
+      "text": "{flag.bar_harass_pressed}[\"刚才那种表情……我很期待下次见面。\"]{flag.bar_harass_resist_success}[\"那么，祝你一路顺遂。\"]{flag.bar_harass_passive}[\"下次见面的时候，希望你还是这么……配合。\"]{!flag.bar_harass_passive&&!flag.bar_harass_resist_success&&!flag.bar_harass_pressed}[\"期待我们下次的见面。\"]",
+      "artChanges": "",
+      "nextNodeID": "54",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [
+        {
+          "conditions": [
+            {
+              "stat": "Lust",
+              "op": "gte",
+              "value": 45,
+              "percent": false,
+              "useMax": false,
+              "equipID": ""
+            }
+          ],
+          "characterName": "莫蕾蒂",
+          "text": "{flag.bar_harass_pressed}[\"刚才那种表情……我很期待下次见面。\"]{flag.bar_harass_resist_success}[\"有骨气的圣女，比顺从的更有意思一点。\"]{flag.bar_harass_passive}[\"下次见面的时候，希望你还是这么……配合。\"]{!flag.bar_harass_passive&&!flag.bar_harass_resist_success&&!flag.bar_harass_pressed}[\"期待我们下次的见面。\"]\n你现在的样子，已经让我有点舍不得让你走了。"
+        }
+      ],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 54,
+      "characterName": "旁白",
+      "text": "莫蕾蒂微微颔首，站起身来径直向门口走去。酒馆里的嘈杂声重新涌了上来，仿佛刚才的一切只是一场短暂的插曲。",
+      "artChanges": "",
+      "nextNodeID": "100",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 100,
+      "characterName": "旁白",
+      "text": "你正身处酒馆里。这是一个价格亲民的小酒馆，提供热食和酒饮。嘈杂的声音络绎不绝，偶尔有人的目光在你身上停留片刻，又很快移开。",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [],
+      "options": [
+        {
+          "optionText": "在吧台坐下",
+          "jumpNodeID": "101"
+        },
+        {
+          "optionText": "找个角落观察",
+          "jumpNodeID": "102"
+        },
+        {
+          "optionText": "离开酒馆",
+          "jumpStoryID": "town"
+        }
+      ],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 101,
+      "characterName": "旁白",
+      "text": "你在吧台边找了个位置坐下。酒保看了你一眼，没有多问。",
+      "artChanges": "",
+      "nextNodeID": "100",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 102,
+      "characterName": "旁白",
+      "text": "你找了个相对安静的角落坐下，观察着酒馆里来来往往的人。",
+      "artChanges": "",
+      "nextNodeID": "100",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": true,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    },
+    {
+      "nodeID": 103,
+      "characterName": "",
+      "text": "",
+      "artChanges": "",
+      "isEnd": false,
+      "links": [],
+      "options": [],
+      "adjust": [],
+      "money": 0,
+      "addItem": [],
+      "npcAdjust": [],
+      "isMask": false,
+      "textRules": [],
+      "setFlags": [],
+      "clearFlags": []
+    }
+  ]
 }

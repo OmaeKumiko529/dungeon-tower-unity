@@ -42,6 +42,8 @@ dungeon-tower-unity/
 
 ## II.剧情 JSON
 
+> 写剧情 JSON 的完整约定（字段白名单、结算顺序、关键字、面板校验、模板与自检清单）见 [`STORY_JSON_CONVENTION.md`](STORY_JSON_CONVENTION.md)。本章是速查；若本文与代码冲突，以代码为准（差异见该文档 §20）。
+
 ### 2.1 索引与文件表
 
 开局只读一份索引 `Assets/Scripts/StoryEngine/sampleIndex.json`，它指向第一份剧情文件：

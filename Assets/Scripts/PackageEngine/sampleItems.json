@@ -127,6 +127,10 @@
         {
             "type": "Quest",
             "id": "room-key"
+        },
+        {
+            "type": "Quest",
+            "id": "moretti-card"
         }
     ],
     "items": [
@@ -247,6 +251,13 @@
             "itemName": "客栈钥匙",
             "itemDescription": "客栈房间的钥匙，要是丢了可就麻烦了。",
             "maxStack": 0,
+            "icon": 0
+        },
+        {
+            "itemID": "moretti-card",
+            "itemName": "莫蕾蒂的名片",
+            "itemDescription": "莫蕾蒂递来的名片。正面印着「放课后TEATIME咖啡厅」，背面标着地下酒吧的位置。",
+            "maxStack": 1,
             "icon": 0
         }
     ]

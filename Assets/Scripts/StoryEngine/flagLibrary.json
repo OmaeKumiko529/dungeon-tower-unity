@@ -35,6 +35,30 @@
         {
             "flagID": "is_first_inter_bar",
             "desc": "第一次进酒馆"
+        },
+        {
+            "flagID": "bar_harass_passive",
+            "desc": "酒馆骚扰事件中选择被动承受"
+        },
+        {
+            "flagID": "bar_harass_pressed",
+            "desc": "酒馆骚扰事件中被压制后停止挣扎"
+        },
+        {
+            "flagID": "bar_harass_resist_success",
+            "desc": "酒馆骚扰事件中成功反抗"
+        },
+        {
+            "flagID": "bar_harass_resist_fail",
+            "desc": "酒馆骚扰事件中反抗失败"
+        },
+        {
+            "flagID": "met_moretti",
+            "desc": "见过莫蕾蒂"
+        },
+        {
+            "flagID": "got_moretti_card",
+            "desc": "获得了莫蕾蒂的名片"
         }
     ]
 }

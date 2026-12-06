@@ -71,6 +71,29 @@
                     "value": 100
                 }
             ]
+        },
+        {
+            "npcID": "moretti",
+            "npcName": "莫蕾蒂",
+            "impression": "",
+            "relationship": "",
+            "values": [
+                {
+                    "valueID": "obstinate",
+                    "valueName": "刚戾",
+                    "value": 50
+                },
+                {
+                    "valueID": "favor",
+                    "valueName": "好感",
+                    "value": 0
+                },
+                {
+                    "valueID": "interested",
+                    "valueName": "兴趣",
+                    "value": 5
+                }
+            ]
         }
     ]
 }
