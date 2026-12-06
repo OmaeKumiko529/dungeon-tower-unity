@@ -119,4 +119,51 @@ public class npcSystem : MonoBehaviour
 
     //整张表的引用（存档或其它界面读取用）
     public npcLibraryFile Library => library;
+
+    //================== 存档（SaveSystem 用） ==================
+
+    //抓全部NPC下属数值
+    public NpcSave CaptureSave()
+    {
+        NpcSave save = new NpcSave();
+        foreach (var pair in valueTable)
+        {
+            npcValueData value = pair.Value;
+            if (value == null) continue;
+
+            int split = pair.Key.IndexOf('/');
+            if (split <= 0) continue;
+
+            save.values.Add(new NpcValueSave
+            {
+                npcID = pair.Key.Substring(0, split),
+                valueID = pair.Key.Substring(split + 1),
+                value = value.value,
+            });
+        }
+
+        return save;
+    }
+
+    //恢复NPC数值：只恢复字典里本来就有的条目（NPC表刷新后多出来的值保持默认）
+    public void RestoreSave(NpcSave save)
+    {
+        if (save == null || save.values == null) return;
+
+        int restored = 0;
+        foreach (NpcValueSave entry in save.values)
+        {
+            if (entry == null || string.IsNullOrWhiteSpace(entry.npcID) || string.IsNullOrWhiteSpace(entry.valueID)) continue;
+
+            string key = entry.npcID + "/" + entry.valueID;
+            if (!valueTable.TryGetValue(key, out npcValueData data)) continue;
+
+            int before = data.value;
+            data.value = Mathf.Clamp(entry.value, 0, 100);
+            restored++;
+            if (data.value != before) NpcValueChanged?.Invoke(entry.npcID, entry.valueID, before, data.value);
+        }
+
+        Debug.Log($"[save] NPC 数值已恢复：{restored} 条");
+    }
 }

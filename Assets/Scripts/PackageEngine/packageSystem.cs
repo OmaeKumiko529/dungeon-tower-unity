@@ -233,6 +233,39 @@ public class packageSystem : MonoBehaviour
         return new List<packageSlot>(bag);
     }
 
+    //================== 存档（SaveSystem 用） ==================
+
+    //抓背包全部条目（道具+装备），装备 count 固定 1
+    public PackageSave CaptureSave()
+    {
+        PackageSave save = new PackageSave();
+        foreach (packageSlot slot in bag)
+        {
+            if (slot == null || string.IsNullOrWhiteSpace(slot.id) || slot.count <= 0) continue;
+            save.bag.Add(new ItemStackSave { id = slot.id, count = slot.count });
+        }
+
+        return save;
+    }
+
+    //恢复背包：清空后按存档条目重建（保留原有叠放数量），非法条目跳过
+    public void RestoreSave(PackageSave save)
+    {
+        if (save == null) return;
+
+        bag.Clear();
+        if (save.bag != null)
+        {
+            foreach (ItemStackSave entry in save.bag)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.id) || entry.count <= 0) continue;
+                bag.Add(new packageSlot { id = entry.id, count = entry.count });
+            }
+        }
+
+        Debug.Log($"[save] 背包已恢复：{bag.Count} 条");
+    }
+
     //面板取图标序号：道具查itemTable，装备查equipLibrary；没配图标的返回-1
     public int GetIconIndex(string id)
     {

@@ -945,7 +945,8 @@
             "isMask": false,
             "textRules": [],
             "setFlags": [
-                "is_first_open_closet"
+                "is_first_open_closet",
+                "is_first_inter_bar"
             ],
             "clearFlags": [
                 "is_closet_cleared",
