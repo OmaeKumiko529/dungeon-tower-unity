@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -86,6 +86,10 @@ public class playerController : MonoBehaviour
     [Header("剑")]
     [Tooltip("挂在右手骨骼下的剑（未拔剑时隐藏）")]
     [SerializeField] private GameObject swordInHand;
+    [Tooltip("拔剑动画第几帧剑出现（按剪辑自身帧率换算成时间）")]
+    [SerializeField] private float drawSwordShowFrame = 35f;
+    [Tooltip("收剑动画第几帧剑消失（按剪辑自身帧率换算成时间）")]
+    [SerializeField] private float sheatheSwordHideFrame = 40f;
 
     private static readonly int SpeedParam = Animator.StringToHash("Speed");
     private static readonly int DiveParam = Animator.StringToHash("Dive");
@@ -128,12 +132,22 @@ public class playerController : MonoBehaviour
     // 收剑专用：是否真正进入过 Sheathe 状态，用于等动画播完再隐藏剑
     private bool sheatheStateReached;
     private const string SheatheStateName = "Sheathe";
+    private const string DrawStateName = "Draw";
+
+    // 拔剑专用：是否已经进入过 Draw 状态（进入后才按"第 N 帧"显示剑）
+    private bool drawStateReached;
 
     private float diveClipLength = 2.708f;
     private float kickClipLength = 1.375f;
     private float drawClipLength = 1.483f;
     private float sheatheClipLength = 1.483f;
     private float swordAttackClipLength = 2.792f;
+
+    // 剪辑自身帧率（拔剑/收剑是 60fps），用于把"第 N 帧"换算成归一化时间
+    private float drawClipFrameRate = 60f;
+    private float sheatheClipFrameRate = 60f;
+    private float drawShowNormalized = 0.39f;
+    private float sheatheHideNormalized = 0.45f;
 
     // 剑是否已经拔出（决定左键是拔剑还是收剑）
     private bool swordArmed;
@@ -232,17 +246,28 @@ public class playerController : MonoBehaviour
             }
             else if (clip.name == "SeletreaDraw")
             {
-                drawClipLength = clip.length;
+                drawClipLength = Mathf.Max(0.01f, clip.length);
+                drawClipFrameRate = Mathf.Max(1f, clip.frameRate);
             }
             else if (clip.name == "SeletreaSheathe")
             {
-                sheatheClipLength = clip.length;
+                sheatheClipLength = Mathf.Max(0.01f, clip.length);
+                sheatheClipFrameRate = Mathf.Max(1f, clip.frameRate);
             }
             else if (clip.name == "SeletreaPunch")
             {
                 swordAttackClipLength = clip.length;
             }
         }
+
+        RecalculateSwordFrameThresholds();
+    }
+
+    // 把"第 N 帧"换算成 0~1 的剪辑归一化时间
+    private void RecalculateSwordFrameThresholds()
+    {
+        drawShowNormalized = Mathf.Clamp01(drawSwordShowFrame / (drawClipLength * drawClipFrameRate));
+        sheatheHideNormalized = Mathf.Clamp01(sheatheSwordHideFrame / (sheatheClipLength * sheatheClipFrameRate));
     }
 
     private void TryStartAction()
@@ -278,11 +303,12 @@ public class playerController : MonoBehaviour
         }
         else if (swordPressed)
         {
-            // 未拔剑：剑出现 + 正放拔剑动画；已拔剑：用剑挥砍
+            // 未拔剑：播放拔剑动画，剑在动画第 drawSwordShowFrame 帧才出现；已拔剑：用剑挥砍
             if (!swordArmed)
             {
                 swordArmed = true;
-                SetSwordVisible(true);
+                drawStateReached = false;
+                SetSwordVisible(false);
                 BeginAction(ActionKind.Draw, drawClipLength, DrawSwordParam);
             }
             else
@@ -297,6 +323,7 @@ public class playerController : MonoBehaviour
         activeAction = kind;
         actionElapsed = 0f;
         sheatheStateReached = false;
+        drawStateReached = false;
         actionClipLength = Mathf.Max(0.05f, clipLength);
 
         if (kind == ActionKind.Dive)
@@ -367,8 +394,14 @@ public class playerController : MonoBehaviour
 
         actionElapsed += Time.deltaTime;
 
-        // 收剑：以"动画状态"为准，只有 Sheathe 状态真正播完才把剑收掉。
-        // 动作计时从按下按键那一刻开始算，比状态真正开始要早 0.1~0.3 秒，不能用它判断。
+        // 拔剑：动画播到第 drawSwordShowFrame 帧时剑才出现
+        if (activeAction == ActionKind.Draw)
+        {
+            UpdateDrawSwordVisibility();
+        }
+
+        // 收剑：由动画事件 OnSwordHideEvent（收剑动画第 sheatheSwordHideFrame 帧）触发隐藏；
+        // 这里只做兜底——状态已经离开却还没收到事件时，也要把剑收掉
         if (activeAction == ActionKind.Sheathe)
         {
             bool inSheatheState = animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName(SheatheStateName);
@@ -377,18 +410,17 @@ public class playerController : MonoBehaviour
                 sheatheStateReached = true;
             }
 
-            bool sheatheFinished = sheatheStateReached && !inSheatheState;
-            if (!sheatheFinished && animator == null)
+            bool hideNow = false;
+            if (animator == null)
             {
-                sheatheFinished = actionElapsed >= actionLength;
+                hideNow = actionElapsed >= actionLength * sheatheHideNormalized;
+            }
+            else if (sheatheStateReached && !inSheatheState)
+            {
+                hideNow = true;
             }
 
-            if (!sheatheFinished && actionElapsed >= actionLength + 1f)
-            {
-                sheatheFinished = true; // 兜底：状态机异常时也不至于让剑永远收不掉
-            }
-
-            if (sheatheFinished)
+            if (hideNow)
             {
                 swordArmed = false;
                 SetSwordVisible(false);
@@ -409,7 +441,64 @@ public class playerController : MonoBehaviour
 
         if (actionElapsed >= actionLength)
         {
+            if (activeAction == ActionKind.Draw)
+            {
+                UpdateDrawSwordVisibility(true); // 收尾兜底：拔剑结束时剑一定是显示状态
+            }
+
             activeAction = ActionKind.None;
+        }
+    }
+
+    // 拔剑动画事件：第 drawSwordShowFrame 帧剑出现
+    public void OnSwordShowEvent()
+    {
+        if (activeAction == ActionKind.Draw || swordArmed)
+        {
+            drawStateReached = true;
+            SetSwordVisible(true);
+        }
+    }
+
+    // 收剑动画事件：第 sheatheSwordHideFrame 帧剑消失
+    public void OnSwordHideEvent()
+    {
+        if (activeAction != ActionKind.Sheathe)
+        {
+            return;
+        }
+
+        swordArmed = false;
+        SetSwordVisible(false);
+        activeAction = ActionKind.None;
+    }
+
+    // 拔剑动画到达指定帧后显示剑；force 用于动作收尾时兜底
+    private void UpdateDrawSwordVisibility(bool force = false)
+    {
+        if (swordInHand == null || swordInHand.activeSelf)
+        {
+            return;
+        }
+
+        if (animator == null)
+        {
+            if (force || actionElapsed >= actionLength * drawShowNormalized)
+            {
+                SetSwordVisible(true);
+            }
+            return;
+        }
+
+        var stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        if (stateInfo.IsName(DrawStateName))
+        {
+            drawStateReached = true;
+        }
+
+        if (force || (drawStateReached && stateInfo.normalizedTime >= drawShowNormalized))
+        {
+            SetSwordVisible(true);
         }
     }
 
@@ -577,6 +666,7 @@ public class playerController : MonoBehaviour
         if (walkSpeed <= 0f) walkSpeed = 0.624f;
         if (runSpeed <= walkSpeed) runSpeed = walkSpeed + 0.1f;
         if (turnSpeed <= 0f) turnSpeed = 720f;
+        RecalculateSwordFrameThresholds();
     }
 #endif
 }

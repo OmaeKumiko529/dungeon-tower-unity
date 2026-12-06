@@ -1770,7 +1770,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: da92898e90d6bb44c86546b13ff3bbde, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.498001
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: da92898e90d6bb44c86546b13ff3bbde, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2057,7 +2057,7 @@ Camera:
   m_ShutterSpeed: 0.005
   m_Aperture: 16
   m_FocusDistance: 10
-  m_FocalLength: 50
+  m_FocalLength: 50.00282
   m_BladeCount: 5
   m_Curvature: {x: 2, y: 11}
   m_BarrelClipping: 0.25
@@ -2072,7 +2072,7 @@ Camera:
     height: 1
   near clip plane: 0.099999994
   far clip plane: 100
-  field of view: 26.991467
+  field of view: 26.99
   orthographic: 0
   orthographic size: 0.0023999608
   m_Depth: 0
@@ -2256,6 +2256,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   swordInHand: {fileID: 1522271303}
+  drawSwordShowFrame: 35
+  sheatheSwordHideFrame: 40
 --- !u!1 &2144758919
 GameObject:
   m_ObjectHideFlags: 0
