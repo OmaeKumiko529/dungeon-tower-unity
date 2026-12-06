@@ -4,7 +4,7 @@
         {
             "nodeID": 0,
             "characterName": "旁白",
-            "text": "（塔之试炼 · 第一层）",
+            "text": "塔门在你身后合拢。石阶向下延伸，塔灵的低语贴着墙壁爬过来：「第一层，三波试炼。活着走到尽头，门就会开。」",
             "options": [
                 {
                     "optionText": "（暂时退回小镇）",
@@ -16,17 +16,23 @@
         {
             "nodeID": 90,
             "jumpStoryID": "town:29",
-            "isEnd": false
+            "isEnd": false,
+            "characterName": "旁白",
+            "text": "塔灵沉默了。第一层的封印在你面前碎裂。"
         },
         {
             "nodeID": 91,
             "jumpStoryID": "town:42",
-            "isEnd": false
+            "isEnd": false,
+            "characterName": "旁白",
+            "text": "第一层的灯火重新亮起。塔灵认得你，没有再出声。"
         },
         {
             "nodeID": 92,
             "jumpStoryID": "town:30",
-            "isEnd": false
+            "isEnd": false,
+            "characterName": "旁白",
+            "text": "你退出了试炼。塔门在身后缓缓合拢，像一声很轻的叹息。"
         }
     ]
 }
