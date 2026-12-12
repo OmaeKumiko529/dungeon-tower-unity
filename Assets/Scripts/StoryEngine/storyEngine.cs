@@ -1901,9 +1901,9 @@ public class storyEngine : MonoBehaviour
                 string equipID = playerStats.GetEquipped(slotID);
                 if (string.IsNullOrEmpty(equipID))
                 {
-                    //空槽位不猜，把关键字原样留着，方便作者发现写错或没穿
-                    Debug.LogWarning($"正文关键字{ match.Value }对应的槽位没有穿装备，已原样保留");
-                    return match.Value;
+                    //空槽位展开为空串，绝不把 {equip.x} 花括号暴露给玩家；warning 方便作者发现写错或没穿
+                    Debug.LogWarning($"正文关键字{ match.Value }对应的槽位没有穿装备，已按空串处理");
+                    return string.Empty;
                 }
 
                 string displayName = packageSystem.GetDisplayName(equipID);

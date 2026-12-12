@@ -74,6 +74,16 @@ namespace TowerCombat
         {
             var mouse = Mouse.current;
             if (mouse == null) return;
+
+            // 关键：先强制清空全部按钮状态，避免上一次 press 的释放事件丢失导致按钮卡在按下态，
+            // 从而 wasPressedThisFrame 永远为 false。
+            var reset = new MouseState();
+            reset.WithButton(MouseButton.Left, false);
+            reset.WithButton(MouseButton.Right, false);
+            reset.WithButton(MouseButton.Middle, false);
+            InputSystem.QueueStateEvent(mouse, reset);
+            InputSystem.Update();
+
             var state = new MouseState();
             state.WithButton(button, true);
             InputSystem.QueueStateEvent(mouse, state);
@@ -97,6 +107,13 @@ namespace TowerCombat
         {
             var kb = Keyboard.current;
             if (kb == null) return;
+
+            // 同上：先清空该键，防止卡在按下态
+            var reset = new KeyboardState();
+            reset.Set(key, false);
+            InputSystem.QueueStateEvent(kb, reset);
+            InputSystem.Update();
+
             var state = new KeyboardState();
             state.Set(key, true);
             InputSystem.QueueStateEvent(kb, state);

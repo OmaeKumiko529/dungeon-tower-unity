@@ -103,6 +103,7 @@ public class TowerEnemy : MonoBehaviour, ICombatEnemy
     private Material m_GrayMaterial;
     private Quaternion m_DeathStartRotation;
     private Vector3 m_DeathStartPosition;
+    private bool m_DemoDummy;
 
     // ================================================================
     // 生命周期
@@ -173,10 +174,33 @@ public class TowerEnemy : MonoBehaviour, ICombatEnemy
     // 主循环
     // ================================================================
 
+    /// <summary>演示假人模式：静止、不追击/不攻击，仅保留受击红闪与头顶血条（G1 可视化录屏用）。</summary>
+    public void SetDemoDummy(bool dummy, int hp = -1)
+    {
+        m_DemoDummy = dummy;
+        if (!dummy) return;
+        CurrentState = EnemyState.Chasing;
+        m_StateTimer = 0f;
+        if (hp > 0)
+        {
+            MaxHp = hp;
+            CurrentHp = hp;
+        }
+        RefreshHealthBar();
+    }
+
     private void Update()
     {
         float dt = Time.deltaTime;
         UpdateHealthBar();
+
+        if (m_DemoDummy)
+        {
+            // 假人：保持静止，只推进受击闪红与视觉刷新。
+            if (m_FlashTimer > 0f) m_FlashTimer = Mathf.Max(0f, m_FlashTimer - dt);
+            UpdateVisual();
+            return;
+        }
 
         if (m_Dead)
         {

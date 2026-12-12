@@ -276,6 +276,16 @@ namespace TowerCombat
         public const float LookAtHeight = 1.05f;
         private const float PlayerLookupInterval = 0.5f;
 
+        // ---- 演示取景（G1 可视化证据用，默认关闭，不影响正常战斗视角）----
+        /// <summary>true 时使用侧向近景机位（角色占屏约 50%），供录屏/截图取证。</summary>
+        public static bool DemoFraming;
+        /// <summary>演示机位：相对玩家的世界偏移（玩家默认朝 +X 时为正侧视角）。</summary>
+        public static Vector3 DemoCameraOffset = new Vector3(0.90f, 1.60f, -3.00f);
+        /// <summary>演示机位看向点高度（米）。</summary>
+        public static float DemoLookAtHeight = 1.05f;
+        /// <summary>演示机位看向点水平偏移（用于把玩家与正前方敌人同时纳入画面）。</summary>
+        public static Vector3 DemoLookAtOffset = new Vector3(1.00f, 0f, 0.15f);
+
         private playerController m_Player;
         private Camera m_Camera;
         private bool m_CameraFollowDisabled;
@@ -307,11 +317,24 @@ namespace TowerCombat
             float horizontalDistance = CameraDistance * Mathf.Cos(CameraPitchDegrees * Mathf.Deg2Rad);
             // 固定第三人称：相机始终位于房间 -Z 方向后方（不随玩家转身摆动，避免镜头贴墙/甩动）；
             // 并把机位夹在房间内部（房间 12.66 x 16.66，中心原点），避免穿出南墙。
-            Vector3 desired = playerPosition + Vector3.up * CameraHeight - Vector3.forward * horizontalDistance;
+            Vector3 desired;
+            float lookHeight;
+            if (DemoFraming)
+            {
+                // 演示取景：固定世界侧向机位（不随玩家转身），角色占屏约 50%。
+                desired = playerPosition + DemoCameraOffset;
+                lookHeight = DemoLookAtHeight;
+            }
+            else
+            {
+                desired = playerPosition + Vector3.up * CameraHeight - Vector3.forward * horizontalDistance;
+                lookHeight = LookAtHeight;
+            }
             desired.x = Mathf.Clamp(desired.x, -5.2f, 5.2f);
             desired.z = Mathf.Clamp(desired.z, -7.8f, 7.8f);
             m_Camera.transform.position = desired;
-            m_Camera.transform.LookAt(playerPosition + Vector3.up * LookAtHeight);
+            m_Camera.transform.LookAt(playerPosition + Vector3.up * lookHeight
+                + (DemoFraming ? DemoLookAtOffset : Vector3.zero));
 
             m_Camera.fieldOfView = CameraFov;
             m_Camera.clearFlags = CameraClearFlags.Skybox;

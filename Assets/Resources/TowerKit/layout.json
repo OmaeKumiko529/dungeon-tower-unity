@@ -1,0 +1,1971 @@
+{
+  "coordinate_system": "Unity 左手系: +X 右 / +Y 上 / +Z 前(房间内); 单位米",
+  "blender_note": "Blender Z-up; 导出 -Z forward/Y up, Blender -Y = Unity +Z",
+  "fbx_export_note": "v1.2: FBX 导出前几何做 X 镜像补偿(Unity 导入 U(v)=(-x,z,-y) 实测), 本文件坐标/旋转均为 Unity 设计坐标, 放置时直接用 rotY 绕 Y 轴旋转即可",
+  "room": {
+    "id": "tower_floor_1_room",
+    "inner_size_m": [
+      12.0,
+      4.2,
+      16.0
+    ],
+    "inner_size_note": "面宽 12m(x) × 进深 16m(z) × 高 4.2m; 面积 192m²",
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "entrance": {
+      "pos": [
+        0,
+        0,
+        -8.0
+      ],
+      "facing": "+Z",
+      "note": "入口, 入场淡入后关门"
+    },
+    "exit": {
+      "pos": [
+        0,
+        0,
+        8.0
+      ],
+      "facing": "-Z",
+      "note": "出口, W3 清完后开启"
+    },
+    "ceiling_y": 4.2,
+    "modular_note": "1m 网格 / 2m 模数; 短墙 1+2+2+门2+2+2+1; 长墙 8x2m"
+  },
+  "player_spawn": {
+    "pos": [
+      0,
+      0,
+      -6.6
+    ],
+    "facing": "+Z"
+  },
+  "camera": {
+    "mode": "fixed third-person, no free orbit",
+    "fov": 58,
+    "distance": 5.5,
+    "height": 2.34,
+    "pitch_deg": "18~20",
+    "spherecast_radius": 0.25,
+    "note": "玩家相机高 2.34m / 俯角 18~20° / FOV58 / 距离 5.5m; 墙柱 SphereCast 0.25m 碰撞(engine 必做)"
+  },
+  "enemy_activity": {
+    "bounds_min": [
+      -4.5,
+      0,
+      -6.0
+    ],
+    "bounds_max": [
+      4.5,
+      0,
+      6.5
+    ],
+    "peak_simultaneous": 3,
+    "w1": {
+      "pos": [
+        0,
+        0,
+        2.5
+      ],
+      "facing": "-Z",
+      "count": 1,
+      "note": "教学: 1 只普通守卫"
+    },
+    "w2": [
+      {
+        "pos": [
+          5.2,
+          0,
+          4.5
+        ],
+        "facing": "-X",
+        "count": 1,
+        "note": "东侧暗影结界出生"
+      },
+      {
+        "pos": [
+          -5.2,
+          0,
+          4.5
+        ],
+        "facing": "+X",
+        "count": 1,
+        "note": "西侧暗影结界出生"
+      }
+    ],
+    "w3": {
+      "pos": [
+        0,
+        0,
+        5.2
+      ],
+      "facing": "-Z",
+      "count": 1,
+      "note": "精英; 同模型 scale 1.1 + 角饰/发光"
+    },
+    "avoidance_note": "立柱/墙碰撞由 engine 处理; 美术不提供寻路; 建议 0.5m 半径 + 简单避障"
+  },
+  "colliders": {
+    "walls": "按模块 collider_local 添加到实例根节点(BoxCollider)",
+    "pillars": [
+      {
+        "pos": [
+          -3.2,
+          0,
+          0
+        ],
+        "size": [
+          0.6,
+          3.8,
+          0.6
+        ]
+      },
+      {
+        "pos": [
+          3.2,
+          0,
+          0
+        ],
+        "size": [
+          0.6,
+          3.8,
+          0.6
+        ]
+      }
+    ],
+    "arches": [
+      {
+        "pos": [
+          0,
+          0,
+          -7.8
+        ],
+        "size": [
+          2.0,
+          3.2,
+          0.4
+        ]
+      },
+      {
+        "pos": [
+          0,
+          0,
+          7.8
+        ],
+        "size": [
+          2.0,
+          3.2,
+          0.4
+        ]
+      }
+    ],
+    "trigger_exit": {
+      "pos": [
+        0,
+        0,
+        7.6
+      ],
+      "size": [
+        1.6,
+        2.2,
+        1.2
+      ]
+    },
+    "note": "地板 engine 用平面碰撞; 道具 BoxCollider(可选仅桌/箱)"
+  },
+  "free_center_zone": {
+    "min": [
+      -3.0,
+      0,
+      -4.0
+    ],
+    "max": [
+      3.0,
+      0,
+      4.0
+    ],
+    "note": "中央 6x8m 留空(战斗区); 仅地毯等贴地装饰允许"
+  },
+  "instances": [
+    {
+      "id": "floor_0_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_0_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_1_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -3.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_2_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        -1.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_3_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        1.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_4_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        3.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_0",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_1",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_2",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_3",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_4",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_5",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_6",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "floor_5_7",
+      "module": "E01",
+      "file": "env/env_floor_tile_2m.fbx",
+      "pos": [
+        5.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_0",
+      "module": "E05",
+      "file": "env/env_wall_straight_1m.fbx",
+      "pos": [
+        -5.5,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_1",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -4.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_2",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -2.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_3",
+      "module": "E07",
+      "file": "env/env_wall_door_2m.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_4",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        2.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_5",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        4.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_s_6",
+      "module": "E05",
+      "file": "env/env_wall_straight_1m.fbx",
+      "pos": [
+        5.5,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_0",
+      "module": "E05",
+      "file": "env/env_wall_straight_1m.fbx",
+      "pos": [
+        -5.5,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_1",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -4.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_2",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -2.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_3",
+      "module": "E07",
+      "file": "env/env_wall_door_2m.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_4",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        2.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_5",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        4.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_n_6",
+      "module": "E05",
+      "file": "env/env_wall_straight_1m.fbx",
+      "pos": [
+        5.5,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_0",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_0",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        -7.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_1",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_1",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        -5.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_2",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_2",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        -3.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_3",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_3",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        -1.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_4",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        1.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_4",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        1.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_5",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        3.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_5",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        3.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_6",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        5.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_6",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        5.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_e_7",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        7.0
+      ],
+      "rotY": -90.0,
+      "tag": null
+    },
+    {
+      "id": "wall_w_7",
+      "module": "E04",
+      "file": "env/env_wall_straight_2m.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        7.0
+      ],
+      "rotY": 90.0,
+      "tag": null
+    },
+    {
+      "id": "corner_NE",
+      "module": "E06",
+      "file": "env/env_wall_corner_NE.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "corner_SW",
+      "module": "E06",
+      "file": "env/env_wall_corner_NE.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "corner_NW",
+      "module": "E06N",
+      "file": "env/env_wall_corner_NW.fbx",
+      "pos": [
+        -6.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "corner_SE",
+      "module": "E06N",
+      "file": "env/env_wall_corner_NW.fbx",
+      "pos": [
+        6.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "ceil_0_0",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        -4.0,
+        4.2,
+        -6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_0_1",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        -4.0,
+        4.2,
+        -2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_0_2",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        -4.0,
+        4.2,
+        2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_0_3",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        -4.0,
+        4.2,
+        6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_1_0",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        0.0,
+        4.2,
+        -6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_1_1",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        0.0,
+        4.2,
+        -2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_1_2",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        0.0,
+        4.2,
+        2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_1_3",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        0.0,
+        4.2,
+        6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_2_0",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        4.0,
+        4.2,
+        -6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_2_1",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        4.0,
+        4.2,
+        -2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_2_2",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        4.0,
+        4.2,
+        2.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "ceil_2_3",
+      "module": "E10",
+      "file": "env/env_ceiling_4m.fbx",
+      "pos": [
+        4.0,
+        4.2,
+        6.0
+      ],
+      "rotY": 0.0,
+      "tag": "ceiling"
+    },
+    {
+      "id": "arch_entrance",
+      "module": "E13",
+      "file": "env/env_arch_door_2m.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        -7.8
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "arch_exit",
+      "module": "E13",
+      "file": "env/env_arch_door_2m.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        7.8
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "doorframe_entrance",
+      "module": "E14",
+      "file": "env/env_door_frame_1m2.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "doorframe_exit",
+      "module": "E14",
+      "file": "env/env_door_frame_1m2.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    },
+    {
+      "id": "pillar_w",
+      "module": "E15",
+      "file": "env/env_pillar.fbx",
+      "pos": [
+        -3.2,
+        0.0,
+        0.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "pillar_e",
+      "module": "E15",
+      "file": "env/env_pillar.fbx",
+      "pos": [
+        3.2,
+        0.0,
+        0.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "P11_00",
+      "module": "P11",
+      "file": "props/prop_wall_candelabra.fbx",
+      "pos": [
+        -3.0,
+        2.2,
+        -7.85
+      ],
+      "rotY": 0.0,
+      "tag": "wall_candle_sw"
+    },
+    {
+      "id": "P11_01",
+      "module": "P11",
+      "file": "props/prop_wall_candelabra.fbx",
+      "pos": [
+        3.0,
+        2.2,
+        -7.85
+      ],
+      "rotY": 0.0,
+      "tag": "wall_candle_se"
+    },
+    {
+      "id": "P07_02",
+      "module": "P07",
+      "file": "props/prop_crate.fbx",
+      "pos": [
+        -3.8,
+        0.0,
+        -6.2
+      ],
+      "rotY": 18.0,
+      "tag": "crate_a"
+    },
+    {
+      "id": "P07_03",
+      "module": "P07",
+      "file": "props/prop_crate.fbx",
+      "pos": [
+        3.8,
+        0.0,
+        -6.2
+      ],
+      "rotY": -12.0,
+      "tag": "crate_b"
+    },
+    {
+      "id": "P21_04",
+      "module": "P21",
+      "file": "props/prop_planter.fbx",
+      "pos": [
+        -4.6,
+        0.0,
+        -4.8
+      ],
+      "rotY": 0.0,
+      "tag": "planter_sw"
+    },
+    {
+      "id": "P16_05",
+      "module": "P16",
+      "file": "props/prop_rug.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        -1.5
+      ],
+      "rotY": 0.0,
+      "tag": "rug_center"
+    },
+    {
+      "id": "P12_06",
+      "module": "P12",
+      "file": "props/prop_floor_candelabra.fbx",
+      "pos": [
+        -4.8,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": "floor_candle_sw"
+    },
+    {
+      "id": "P12_07",
+      "module": "P12",
+      "file": "props/prop_floor_candelabra.fbx",
+      "pos": [
+        4.8,
+        0.0,
+        -3.0
+      ],
+      "rotY": 0.0,
+      "tag": "floor_candle_se"
+    },
+    {
+      "id": "P15_08",
+      "module": "P15",
+      "file": "props/prop_wall_torch.fbx",
+      "pos": [
+        -5.85,
+        2.4,
+        1.5
+      ],
+      "rotY": 90.0,
+      "tag": "torch_w"
+    },
+    {
+      "id": "P15_09",
+      "module": "P15",
+      "file": "props/prop_wall_torch.fbx",
+      "pos": [
+        5.85,
+        2.4,
+        1.5
+      ],
+      "rotY": -90.0,
+      "tag": "torch_e"
+    },
+    {
+      "id": "P04_10",
+      "module": "P04",
+      "file": "props/prop_bench.fbx",
+      "pos": [
+        -4.2,
+        0.0,
+        -1.0
+      ],
+      "rotY": 90.0,
+      "tag": "bench_w"
+    },
+    {
+      "id": "P04_11",
+      "module": "P04",
+      "file": "props/prop_bench.fbx",
+      "pos": [
+        4.2,
+        0.0,
+        -1.0
+      ],
+      "rotY": 90.0,
+      "tag": "bench_e"
+    },
+    {
+      "id": "P23_12",
+      "module": "P23",
+      "file": "props/prop_rubble.fbx",
+      "pos": [
+        -4.9,
+        0.0,
+        3.6
+      ],
+      "rotY": 40.0,
+      "tag": "rubble_sw"
+    },
+    {
+      "id": "P23_13",
+      "module": "P23",
+      "file": "props/prop_rubble.fbx",
+      "pos": [
+        4.9,
+        0.0,
+        3.6
+      ],
+      "rotY": 0.0,
+      "tag": "rubble_se"
+    },
+    {
+      "id": "P09_14",
+      "module": "P09",
+      "file": "props/prop_chest.fbx",
+      "pos": [
+        2.6,
+        0.0,
+        6.0
+      ],
+      "rotY": 180.0,
+      "tag": "chest"
+    },
+    {
+      "id": "P18_15",
+      "module": "P18",
+      "file": "props/prop_banner.fbx",
+      "pos": [
+        -1.8,
+        2.5,
+        7.95
+      ],
+      "rotY": 180.0,
+      "tag": "banner_nw"
+    },
+    {
+      "id": "P18_16",
+      "module": "P18",
+      "file": "props/prop_banner.fbx",
+      "pos": [
+        1.8,
+        2.5,
+        7.95
+      ],
+      "rotY": 180.0,
+      "tag": "banner_ne"
+    },
+    {
+      "id": "P21_17",
+      "module": "P21",
+      "file": "props/prop_planter.fbx",
+      "pos": [
+        -4.6,
+        0.0,
+        5.4
+      ],
+      "rotY": 0.0,
+      "tag": "planter_nw"
+    },
+    {
+      "id": "P01_18",
+      "module": "P01",
+      "file": "props/prop_long_table.fbx",
+      "pos": [
+        -5.2,
+        0.0,
+        1.0
+      ],
+      "rotY": 90.0,
+      "tag": "bar_long_table"
+    },
+    {
+      "id": "P08_19",
+      "module": "P08",
+      "file": "props/prop_barrel.fbx",
+      "pos": [
+        -5.4,
+        0.0,
+        2.2
+      ],
+      "rotY": 0.0,
+      "tag": "barrel_a"
+    },
+    {
+      "id": "P08_20",
+      "module": "P08",
+      "file": "props/prop_barrel.fbx",
+      "pos": [
+        -5.0,
+        0.0,
+        0.2
+      ],
+      "rotY": 20.0,
+      "tag": "barrel_b"
+    },
+    {
+      "id": "P03_21",
+      "module": "P03",
+      "file": "props/prop_chair.fbx",
+      "pos": [
+        -4.9,
+        0.0,
+        0.6
+      ],
+      "rotY": 90.0,
+      "tag": "chair_a"
+    },
+    {
+      "id": "P03_22",
+      "module": "P03",
+      "file": "props/prop_chair.fbx",
+      "pos": [
+        -4.9,
+        0.0,
+        1.4
+      ],
+      "rotY": 90.0,
+      "tag": "chair_b"
+    },
+    {
+      "id": "P29_23",
+      "module": "P29",
+      "file": "props/prop_portal_decal.fbx",
+      "pos": [
+        5.94,
+        0.0,
+        4.5
+      ],
+      "rotY": -90.0,
+      "tag": "portal_east"
+    },
+    {
+      "id": "P29_24",
+      "module": "P29",
+      "file": "props/prop_portal_decal.fbx",
+      "pos": [
+        -5.94,
+        0.0,
+        4.5
+      ],
+      "rotY": 90.0,
+      "tag": "portal_west"
+    },
+    {
+      "id": "door_entrance",
+      "module": "P30",
+      "file": "props/prop_door_wood.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "rotY": 0.0,
+      "tag": null
+    },
+    {
+      "id": "door_exit",
+      "module": "P30",
+      "file": "props/prop_door_wood.fbx",
+      "pos": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "rotY": 180.0,
+      "tag": null
+    }
+  ],
+  "props_summary": [
+    {
+      "code": "P11",
+      "tag": "wall_candle_sw",
+      "pos": [
+        -3.0,
+        2.2,
+        -7.85
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P11",
+      "tag": "wall_candle_se",
+      "pos": [
+        3.0,
+        2.2,
+        -7.85
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P07",
+      "tag": "crate_a",
+      "pos": [
+        -3.8,
+        0,
+        -6.2
+      ],
+      "rotY": 18.0
+    },
+    {
+      "code": "P07",
+      "tag": "crate_b",
+      "pos": [
+        3.8,
+        0,
+        -6.2
+      ],
+      "rotY": -12.0
+    },
+    {
+      "code": "P21",
+      "tag": "planter_sw",
+      "pos": [
+        -4.6,
+        0,
+        -4.8
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P16",
+      "tag": "rug_center",
+      "pos": [
+        0,
+        0,
+        -1.5
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P12",
+      "tag": "floor_candle_sw",
+      "pos": [
+        -4.8,
+        0,
+        -3.0
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P12",
+      "tag": "floor_candle_se",
+      "pos": [
+        4.8,
+        0,
+        -3.0
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P15",
+      "tag": "torch_w",
+      "pos": [
+        -5.85,
+        2.4,
+        1.5
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P15",
+      "tag": "torch_e",
+      "pos": [
+        5.85,
+        2.4,
+        1.5
+      ],
+      "rotY": -90.0
+    },
+    {
+      "code": "P04",
+      "tag": "bench_w",
+      "pos": [
+        -4.2,
+        0,
+        -1.0
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P04",
+      "tag": "bench_e",
+      "pos": [
+        4.2,
+        0,
+        -1.0
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P23",
+      "tag": "rubble_sw",
+      "pos": [
+        -4.9,
+        0,
+        3.6
+      ],
+      "rotY": 40.0
+    },
+    {
+      "code": "P23",
+      "tag": "rubble_se",
+      "pos": [
+        4.9,
+        0,
+        3.6
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P09",
+      "tag": "chest",
+      "pos": [
+        2.6,
+        0,
+        6.0
+      ],
+      "rotY": 180.0
+    },
+    {
+      "code": "P18",
+      "tag": "banner_nw",
+      "pos": [
+        -1.8,
+        2.5,
+        7.95
+      ],
+      "rotY": 180.0
+    },
+    {
+      "code": "P18",
+      "tag": "banner_ne",
+      "pos": [
+        1.8,
+        2.5,
+        7.95
+      ],
+      "rotY": 180.0
+    },
+    {
+      "code": "P21",
+      "tag": "planter_nw",
+      "pos": [
+        -4.6,
+        0,
+        5.4
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P01",
+      "tag": "bar_long_table",
+      "pos": [
+        -5.2,
+        0,
+        1.0
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P08",
+      "tag": "barrel_a",
+      "pos": [
+        -5.4,
+        0,
+        2.2
+      ],
+      "rotY": 0.0
+    },
+    {
+      "code": "P08",
+      "tag": "barrel_b",
+      "pos": [
+        -5.0,
+        0,
+        0.2
+      ],
+      "rotY": 20.0
+    },
+    {
+      "code": "P03",
+      "tag": "chair_a",
+      "pos": [
+        -4.9,
+        0,
+        0.6
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P03",
+      "tag": "chair_b",
+      "pos": [
+        -4.9,
+        0,
+        1.4
+      ],
+      "rotY": 90.0
+    },
+    {
+      "code": "P29",
+      "tag": "portal_east",
+      "pos": [
+        5.94,
+        0,
+        4.5
+      ],
+      "rotY": -90.0
+    },
+    {
+      "code": "P29",
+      "tag": "portal_west",
+      "pos": [
+        -5.94,
+        0,
+        4.5
+      ],
+      "rotY": 90.0
+    }
+  ]
+}

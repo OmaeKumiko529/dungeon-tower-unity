@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -105,7 +105,11 @@ public class playerController : MonoBehaviour
         Kick,
         Draw,
         Sheathe,
-        SwordAttack
+        SwordAttack,
+        // T11 G1 三段攻击（与 TowerAttackSegments 的 actionKind 对应，勿改数值）
+        SlashA = 6,
+        SlashB = 7,
+        HeavySlash = 8
     }
 
     private Camera viewCamera;
@@ -152,6 +156,21 @@ public class playerController : MonoBehaviour
     // 剑是否已经拔出（决定左键是拔剑还是收剑）
     private bool swordArmed;
 
+    // ------------------------------------------------------------------
+    // T11 G1：三段攻击（SlashA→SlashB→HeavySlash），段表唯一来源 TowerAttackSegments
+    // ------------------------------------------------------------------
+    [Header("三段攻击（T11 G1）")]
+    [Tooltip("三段攻击剪辑播放倍速（段表按 1.0 设计）")]
+    [SerializeField] private float slashPlaybackSpeed = 1.0f;
+    [Tooltip("是否启用三段攻击；关掉则回退旧 SwordAttack 单段普攻")]
+    [SerializeField] private bool useSlashSegments = true;
+
+    // 段表索引 → 剪辑时长（CacheClipLengths 里从 Animator 实际 clip 读取）
+    private readonly float[] segmentClipLengths = new float[TowerAttackSegments.Count];
+    private int activeAttackSegment = TowerAttackSegments.None;
+    private bool attackComboQueued;
+    private float attackComboQueuedAt;
+
     private void Awake()
     {
         if (animator == null)
@@ -188,6 +207,9 @@ public class playerController : MonoBehaviour
 
         // 动作进行中：计时未到，或者动作还没真正结束（收剑要等动画状态播完）
         bool inAction = activeAction != ActionKind.None || Time.time < actionEndTime;
+
+        // 三个攻击段进行中：左键缓冲 / 连段窗口消费 / 闪避取消窗口
+        UpdateAttackInput(inAction);
 
         if (!inAction)
         {
@@ -258,6 +280,31 @@ public class playerController : MonoBehaviour
             {
                 swordAttackClipLength = clip.length;
             }
+            else if (clip.name == "SeletreaSlashA")
+            {
+                segmentClipLengths[TowerAttackSegments.SlashA] = clip.length;
+            }
+            else if (clip.name == "SeletreaSlashB")
+            {
+                segmentClipLengths[TowerAttackSegments.SlashB] = clip.length;
+            }
+            else if (clip.name == "SeletreaHeavySlash")
+            {
+                segmentClipLengths[TowerAttackSegments.HeavySlash] = clip.length;
+            }
+        }
+
+        // 段 2/3 剪辑未到货时用段 1（或旧普攻剪辑）兜底，保证 Animator 状态能播放
+        if (segmentClipLengths[TowerAttackSegments.SlashA] <= 0.05f)
+        {
+            segmentClipLengths[TowerAttackSegments.SlashA] = Mathf.Max(0.05f, swordAttackClipLength);
+        }
+        for (int i = 1; i < segmentClipLengths.Length; i++)
+        {
+            if (segmentClipLengths[i] <= 0.05f)
+            {
+                segmentClipLengths[i] = segmentClipLengths[0];
+            }
         }
 
         RecalculateSwordFrameThresholds();
@@ -313,13 +360,23 @@ public class playerController : MonoBehaviour
             }
             else
             {
-                BeginAction(ActionKind.SwordAttack, swordAttackClipLength, SwordAttackParam);
+                // T11 G1：三段攻击起始段（旧单段 SwordAttack 保留为 fallback）
+                if (useSlashSegments)
+                {
+                    StartAttackSegment(TowerAttackSegments.SlashA);
+                }
+                else
+                {
+                    BeginAction(ActionKind.SwordAttack, swordAttackClipLength, SwordAttackParam);
+                }
             }
         }
     }
 
     private void BeginAction(ActionKind kind, float clipLength, int trigger)
     {
+        activeAttackSegment = TowerAttackSegments.None;
+        attackComboQueued = false;
         activeAction = kind;
         actionElapsed = 0f;
         sheatheStateReached = false;
@@ -375,13 +432,164 @@ public class playerController : MonoBehaviour
 
         if (animator != null)
         {
-            animator.ResetTrigger(DiveParam);
-            animator.ResetTrigger(KickParam);
-            animator.ResetTrigger(DrawSwordParam);
-            animator.ResetTrigger(SheatheSwordParam);
-            animator.ResetTrigger(SwordAttackParam);
+            ResetAllActionTriggers();
             animator.SetTrigger(trigger);
             animator.speed = actionPlaybackSpeed;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // T11 G1：三段攻击 —— 段启动 / 输入缓冲 / 连段 / 闪避取消
+    // ------------------------------------------------------------------
+
+    private bool IsAttackSegmentAction(ActionKind kind)
+    {
+        return TowerAttackSegments.IsAttackActionKind((int)kind);
+    }
+
+    private float GetAttackProgress()
+    {
+        if (actionClipLength <= 0.01f)
+        {
+            return 0f;
+        }
+        return Mathf.Clamp01(actionElapsed * actionPlaybackSpeed / actionClipLength);
+    }
+
+    private void ResetAllActionTriggers()
+    {
+        if (animator == null)
+        {
+            return;
+        }
+        animator.ResetTrigger(DiveParam);
+        animator.ResetTrigger(KickParam);
+        animator.ResetTrigger(DrawSwordParam);
+        animator.ResetTrigger(SheatheSwordParam);
+        animator.ResetTrigger(SwordAttackParam);
+        for (int i = 0; i < TowerAttackSegments.Count; i++)
+        {
+            AttackSegmentProfile profile = TowerAttackSegments.Get(i);
+            if (profile != null)
+            {
+                animator.ResetTrigger(profile.triggerHash);
+            }
+        }
+    }
+
+    /// <summary>从段表启动一段攻击（索引见 TowerAttackSegments）。</summary>
+    private void StartAttackSegment(int segmentIndex)
+    {
+        AttackSegmentProfile profile = TowerAttackSegments.Get(segmentIndex);
+        if (profile == null)
+        {
+            return;
+        }
+
+        float clipLength = segmentClipLengths[segmentIndex];
+        if (clipLength <= 0.05f)
+        {
+            clipLength = Mathf.Max(0.05f, swordAttackClipLength);
+        }
+        BeginAttackSegment(segmentIndex, profile, clipLength);
+    }
+
+    private void BeginAttackSegment(int segmentIndex, AttackSegmentProfile profile, float clipLength)
+    {
+        activeAttackSegment = segmentIndex;
+        attackComboQueued = false;
+        activeAction = (ActionKind)profile.actionKind;
+        actionElapsed = 0f;
+        sheatheStateReached = false;
+        drawStateReached = false;
+        actionClipLength = Mathf.Max(0.05f, clipLength);
+        actionPlaybackSpeed = Mathf.Max(0.1f, slashPlaybackSpeed);
+        // exit=1.0：攻击段用满长退出，不做 0.9 提前截断
+        actionLength = actionClipLength / actionPlaybackSpeed;
+        actionEndTime = Time.time + actionLength;
+
+        diveProgress = 0f;
+        diveDistanceThisAction = diveDistance;
+        currentSpeed = 0f;
+
+        if (animator != null)
+        {
+            ResetAllActionTriggers();
+            animator.SetTrigger(profile.triggerHash);
+            animator.speed = actionPlaybackSpeed;
+        }
+
+        Debug.Log("[G1] 攻击段开始：" + profile.name + "，clip=" + profile.clipName
+                  + "，时长=" + actionClipLength.ToString("F3") + "s，倍率=" + profile.damageMultiplier.ToString("F2"));
+    }
+
+    /// <summary>攻击段进行中：左键缓冲（TTL 0.25s）→ 连段窗口消费；右键 Kick/空格 Dive 在闪避取消窗口打断。</summary>
+    private void UpdateAttackInput(bool inAction)
+    {
+        if (!inAction || !IsAttackSegmentAction(activeAction) || activeAttackSegment == TowerAttackSegments.None)
+        {
+            if (!inAction)
+            {
+                attackComboQueued = false;
+            }
+            return;
+        }
+
+        AttackSegmentProfile profile = TowerAttackSegments.Get(activeAttackSegment);
+        if (profile == null)
+        {
+            return;
+        }
+
+        var mouse = Mouse.current;
+        var keyboard = Keyboard.current;
+
+        bool attackPressed = mouse != null && mouse.leftButton.wasPressedThisFrame;
+        bool kickPressed = mouse != null && mouse.rightButton.wasPressedThisFrame;
+        bool divePressed = keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
+
+        if (attackPressed)
+        {
+            // 攻击中左键不丢：先缓存，到连段窗口起点消费（TTL 0.25s）
+            attackComboQueued = true;
+            attackComboQueuedAt = Time.time;
+        }
+        if (attackComboQueued && Time.time - attackComboQueuedAt > TowerAttackSegments.ComboInputBufferTtl)
+        {
+            attackComboQueued = false;
+        }
+
+        float progress = GetAttackProgress();
+
+        // 闪避取消：窗口起点之后才允许（重击前摇锁定，收招可取消）
+        if ((kickPressed || divePressed) && progress >= profile.dodgeCancelNormalized)
+        {
+            attackComboQueued = false;
+            if (kickPressed)
+            {
+                Debug.Log("[G1] 闪避取消：第 " + (activeAttackSegment + 1) + " 段在进度 " + progress.ToString("F2")
+                          + " 被 Kick 打断（取消点 " + profile.dodgeCancelNormalized.ToString("F2") + "）");
+                BeginAction(ActionKind.Kick, kickClipLength, KickParam);
+            }
+            else
+            {
+                Debug.Log("[G1] 闪避取消：第 " + (activeAttackSegment + 1) + " 段在进度 " + progress.ToString("F2")
+                          + " 被 Dive 打断（取消点 " + profile.dodgeCancelNormalized.ToString("F2") + "）");
+                BeginAction(ActionKind.Dive, diveClipLength, DiveParam);
+            }
+            return;
+        }
+
+        // 连段：缓冲窗内消费，无缝切下一段（旧段动作被新段覆盖，Animator 0.08s crossfade）
+        if (profile.nextSegment != TowerAttackSegments.None
+            && attackComboQueued
+            && progress >= profile.comboWindowStart)
+        {
+            AttackSegmentProfile next = TowerAttackSegments.Get(profile.nextSegment);
+            attackComboQueued = false;
+            Debug.Log("[G1] 连段：第 " + (activeAttackSegment + 1) + " 段进度 " + progress.ToString("F2")
+                      + " → " + (next != null ? next.name : "?"));
+            StartAttackSegment(profile.nextSegment);
         }
     }
 
@@ -444,6 +652,13 @@ public class playerController : MonoBehaviour
             if (activeAction == ActionKind.Draw)
             {
                 UpdateDrawSwordVisibility(true); // 收尾兜底：拔剑结束时剑一定是显示状态
+            }
+
+            if (IsAttackSegmentAction(activeAction))
+            {
+                // 无输入则动作满长后回 Idle/Walk；清掉段状态与残留缓冲
+                activeAttackSegment = TowerAttackSegments.None;
+                attackComboQueued = false;
             }
 
             activeAction = ActionKind.None;

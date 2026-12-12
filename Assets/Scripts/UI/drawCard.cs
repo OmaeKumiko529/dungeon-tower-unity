@@ -43,6 +43,15 @@ public class drawCard : MonoBehaviour
     {
         new cardFace { cardName = "PurityXI", displayName = "纯洁 XI", facePath = "UI/card/PurityXI" },
         new cardFace { cardName = "JusticeX", displayName = "正义 X", facePath = "UI/card/JusticeX" },
+        //T3b：大阿卡纳 8 张（art 贴图在 Assets/Resources/UI/card/，缺失时 LoadFaceSprite 返回 null 自动回退白描边空卡）
+        new cardFace { cardName = "Fool0", displayName = "愚者", facePath = "UI/card/Fool0" },
+        new cardFace { cardName = "StrengthVIII", displayName = "力量", facePath = "UI/card/StrengthVIII" },
+        new cardFace { cardName = "HermitIX", displayName = "隐者", facePath = "UI/card/HermitIX" },
+        new cardFace { cardName = "WheelX", displayName = "命运之轮", facePath = "UI/card/WheelX" },
+        new cardFace { cardName = "TowerXVI", displayName = "塔", facePath = "UI/card/TowerXVI" },
+        new cardFace { cardName = "StarXVII", displayName = "星星", facePath = "UI/card/StarXVII" },
+        new cardFace { cardName = "MoonXVIII", displayName = "月亮", facePath = "UI/card/MoonXVIII" },
+        new cardFace { cardName = "JudgementXX", displayName = "审判", facePath = "UI/card/JudgementXX" },
     };
 
     [Header("舞台")]

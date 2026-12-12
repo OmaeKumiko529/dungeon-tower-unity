@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "date": "2026-12-06",
+  "owner": "art-3",
+  "purpose": "塔层 P0 kit 白盒材质槽清单; 供 art-2 Toon Shader 接管时按名替换, 也供 engine 导入核对材质槽数量",
+  "notes": [
+    "Blender 内为 Principled BSDF; 下列 color 为线性值, unity_srgb_hex 为对应 sRGB 十六进制(导入 Unity 后视觉参考)",
+    "替换 Toon Shader 时保持 Material 名字不变, 仅换 shader 与 Ramp; 贴图槽 0 负担(纯色板, 后续可由 Tripo/P1 补图案)",
+    "色板约束: 白/金/深蓝(《认知报告》§2.2 三渲二方案), 环境件冷灰石+深木+深蓝布, 敌人黑曜石+青金裂痕",
+    "发光材质不参与 Toon Ramp, 指定 Unlit/Emissive, 由 VFX 或环境光统一曝光"
+  ],
+  "environments": [
+    {"name": "M_Env_Stone", "linear": [0.30, 0.28, 0.24], "unity_srgb_hex": "#959086", "rough": 0.88, "metal": 0.0, "usage": "墙体/地面/柱体主体", "used_by": ["E01", "E02", "E04", "E05", "E06", "E07", "E10", "E13", "E14", "E15", "E16"]},
+    {"name": "M_Env_StoneDark", "linear": [0.13, 0.12, 0.10], "unity_srgb_hex": "#656159", "rough": 0.92, "metal": 0.0, "usage": "墙裙/柱础/柱头/破损地砖/石缝", "used_by": ["E02", "E03", "E05", "E06", "E07", "E10", "E13", "E14", "E15", "E16"]},
+    {"name": "M_Env_Wood", "linear": [0.16, 0.09, 0.045], "unity_srgb_hex": "#6F553C", "rough": 0.75, "metal": 0.0, "usage": "桌子/长凳/木桶/门板", "used_by": ["P01", "P04", "P08", "P30"]},
+    {"name": "M_Env_WoodDark", "linear": [0.075, 0.040, 0.020], "unity_srgb_hex": "#4D3827", "rough": 0.80, "metal": 0.0, "usage": "桌腿/椅背/箱箍/门框木饰", "used_by": ["P01", "P03", "P07", "P08", "P30"]},
+    {"name": "M_Env_Fabric", "linear": [0.030, 0.045, 0.105], "unity_srgb_hex": "#303C5B", "rough": 0.95, "metal": 0.0, "usage": "旗帜布面/地毯底布", "used_by": ["P16", "P18"]},
+    {"name": "M_Env_FabricGold", "linear": [0.42, 0.30, 0.075], "unity_srgb_hex": "#AD954D", "rough": 0.60, "metal": 0.25, "usage": "地毯金纹/旗帜金纹/宝箱金饰", "used_by": ["P09", "P16", "P18"]},
+    {"name": "M_Env_Metal", "linear": [0.055, 0.060, 0.065], "unity_srgb_hex": "#424548", "rough": 0.45, "metal": 0.75, "usage": "铁箍/烛台金属/门板铁饰", "used_by": ["P08", "P12", "P15", "P30"]},
+    {"name": "M_Env_Foliage", "linear": [0.045, 0.150, 0.055], "unity_srgb_hex": "#3C6C42", "rough": 0.90, "metal": 0.0, "usage": "花丛/盆栽", "used_by": ["P21"]},
+    {"name": "M_Env_Emissive", "linear": [0.55, 0.75, 1.00], "unity_srgb_hex": "#C4E1FF", "rough": 0.40, "metal": 0.0, "emission": [0.55, 0.80, 1.0], "emission_strength": 6.0, "usage": "暗影结界 decal 边框/门开/火把焰", "used_by": ["P29", "P30"], "shader_hint": "Unlit/Emissive, 不受 Toon Ramp; HDR 强度 6 仅 Blender 预览, Unity 用 1.5~2.5 并关闭 Bloom 依赖前先确认"},
+    {"name": "M_Env_Deco", "linear": [0.50, 0.45, 0.36], "unity_srgb_hex": "#BCB3A2", "rough": 0.70, "metal": 0.0, "usage": "装饰线脚/墙檐", "used_by": ["E04", "E05", "E06"]}
+  ],
+  "enemy": [
+    {"name": "M_Enemy_Stone", "linear": [0.030, 0.036, 0.048], "unity_srgb_hex": "#30353E", "rough": 0.80, "metal": 0.0, "usage": "胶囊怪身体/头部/手臂（黑曜石）", "used_by": ["EN01"]},
+    {"name": "M_Enemy_Emissive", "linear": [0.35, 0.80, 1.00], "unity_srgb_hex": "#A0E7FF", "rough": 0.30, "metal": 0.0, "emission": [0.30, 0.75, 1.0], "emission_strength": 8.0, "usage": "眼睛/裂痕（青金）", "used_by": ["EN01"], "shader_hint": "Emissive, Unity 强度 2~3"}
+  ],
+  "slot_budget": {
+    "environment_module_max_slots": 2,
+    "prop_max_slots": 3,
+    "enemy_max_slots": 4,
+    "room_material_slots_total": 10,
+    "room_draw_call_estimate": "合并房间壳 1 + 道具实例(按材质分桶约 10) + 敌人 2 + 特效 ≤6, 1080p 目标 ≤40 draw call, 总预算 200"
+  },
+  "toon_handoff": {
+    "owner": "art-2",
+    "expectation": "按名替换为 Toon Shader(3 阶 Ramp + 描边); 环境描边宽 1~2px, 敌人 2~3px; 发光槽保留 Unlit",
+    "normal_map": "无; 所有白盒为纯色材质, 无需法线/贴图"
+  }
+}
